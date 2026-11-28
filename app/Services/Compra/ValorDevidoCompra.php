@@ -32,6 +32,7 @@ class ValorDevidoCompra
         // nem impedem o vinculo pelo valor fiscal original da Compra.
         // Uma devolucao D04 pendente continua bloqueando novas vinculacoes.
         if ($compra->devolucoes()
+            ->where('status', 'efetivada')
             ->where('modalidade', 'documental')
             ->where('situacao_financeira', '!=', 'aplicada')
             ->exists()) {

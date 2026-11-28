@@ -12,7 +12,8 @@ use InvalidArgumentException;
 class EstornarCompra
 {
     public function __construct(
-        private RegistrarSaida $registrarSaida
+        private RegistrarSaida $registrarSaida,
+        private ReverterDevolucoesNaCancelacao $reverterDevolucoes
     ) {
     }
 
@@ -32,14 +33,8 @@ class EstornarCompra
                 throw new InvalidArgumentException('Somente compras aprovadas podem ser estornadas.');
             }
 
-            // Devolucao parcial e estorno integral sao fluxos distintos.
-            // Evita baixar novamente unidades ja devolvidas.
-            if ($compra->devolucoes()->exists()) {
-                throw new InvalidArgumentException(
-                    'Esta compra possui devolucao registrada; estorno integral bloqueado. Regularize pelo fluxo de devolucoes.'
-                );
-            }
-
+            // As devolucoes serao compensadas na mesma transacao.
+            // Nunca remover documentos ou baixar em duplicidade unidades devolvidas.
             if ($compra->itens->isEmpty()) {
                 throw new InvalidArgumentException('A compra não possui itens para estorno.');
             }
@@ -59,6 +54,10 @@ class EstornarCompra
                 );
             }
 
+            // Compensa as saidas das devolucoes e cancela logicamente seus
+            // documentos antes de estornar a entrada original integral.
+            $this->reverterDevolucoes->execute($compra);
+
             $entradasEncontradas = 0;
 
             foreach ($compra->itens as $item) {
@@ -67,25 +66,25 @@ class EstornarCompra
                     && Quantidade::milessimos((string) ($item->quantidade_aceita ?? $item->quantidade_conferida)) === 0) {
                     continue;
                 }
-                $entrada = MovimentacaoEstoque::query()
+                $entradas = MovimentacaoEstoque::query()
                     ->where('tipo', 'entrada')
                     ->where('origem_type', $item->getMorphClass())
                     ->where('origem_id', $item->id)
-                    ->first();
+                    ->lockForUpdate()->get();
 
-                if (!$entrada) {
+                if ($entradas->count() !== 1) {
                     throw new InvalidArgumentException(
                         "O item '{$item->descricao}' não possui entrada de estoque para estornar. Verifique a integridade da compra."
                     );
                 }
 
+                $entrada = $entradas->first();
                 $entradasEncontradas++;
 
                 $estornoExistente = MovimentacaoEstoque::query()
                     ->where('tipo', 'saida')
                     ->where('origem_type', $item->getMorphClass())
                     ->where('origem_id', $item->id)
-                    ->where('observacoes', 'like', 'Estorno da entrada da Compra%')
                     ->exists();
 
                 if ($estornoExistente) {
@@ -125,6 +124,6 @@ class EstornarCompra
             ])->save();
 
             return $compra->fresh();
-        });
+        }, 3);
     }
 }
