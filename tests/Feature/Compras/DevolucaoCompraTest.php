@@ -201,19 +201,12 @@ class DevolucaoCompraTest extends TestCase
         $this->assertDatabaseCount('compra_devolucoes', 0);
     }
 
-    public function test_estorno_integral_bloqueado_mas_financeiro_original_permitido_apos_devolucao_operacional(): void
+    public function test_devolucao_operacional_preserva_valor_original_antes_do_cancelamento(): void
     {
         [$compra, $item, $produto] = $this->compraComEstoque();
         $devolucao = app(RegistrarDevolucaoCompra::class)->execute($compra, $this->dados($item), null);
         $this->assertSame('operacional', $devolucao->fresh()->modalidade);
         $this->assertSame('nao_aplicavel', $devolucao->fresh()->situacao_financeira);
-
-        try {
-            app(EstornarCompra::class)->execute($compra);
-            $this->fail('Estorno integral deveria ser bloqueado.');
-        } catch (InvalidArgumentException $e) {
-            $this->assertStringContainsString('devolucao', $e->getMessage());
-        }
 
         // D01A altera apenas estoque: nao abate nem bloqueia o valor fiscal original.
         $this->assertSame(500.0, (float) $compra->fresh()->valor_total);

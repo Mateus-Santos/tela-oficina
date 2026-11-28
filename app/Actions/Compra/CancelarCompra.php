@@ -8,6 +8,10 @@ use InvalidArgumentException;
 
 class CancelarCompra
 {
+    public function __construct(private ReverterDevolucoesNaCancelacao $reverterDevolucoes)
+    {
+    }
+
     public function execute(Compra $compra): Compra
     {
         return DB::transaction(function () use ($compra) {
@@ -60,6 +64,10 @@ class CancelarCompra
                 );
             }
 
+            // Sem entrada de estoque: apenas devolucoes documentais de itens
+            // recusados podem existir aqui. Preserva documentos e desfaz efeitos.
+            $this->reverterDevolucoes->execute($compra);
+
             // Preserva a chave no historico, libera UNIQUE ativo no mesmo UPDATE.
             $compra->forceFill([
                 'status' => Compra::STATUS_CANCELADA,
@@ -68,6 +76,6 @@ class CancelarCompra
             ])->save();
 
             return $compra->fresh();
-        });
+        }, 3);
     }
 }

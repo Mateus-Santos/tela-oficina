@@ -32,7 +32,7 @@
             <div class="col-12 col-md-4">
                 <div class="border rounded p-3 h-100">
                     <div class="small text-body-secondary">Aguardando conciliação</div>
-                    <strong class="fs-5">{{ $compra->devolucoes->where('modalidade', 'documental')->where('situacao_financeira', 'pendente')->count() }}</strong>
+                    <strong class="fs-5">{{ $compra->devolucoes->where('status', 'efetivada')->where('modalidade', 'documental')->where('situacao_financeira', 'pendente')->count() }}</strong>
                 </div>
             </div>
         </div>
@@ -41,7 +41,9 @@
                 <div class="d-flex justify-content-between flex-wrap gap-2">
                     <strong>Devolução #{{ $devolucao->id }} — {{ $devolucao->referencia_documento }}</strong>
                     <span class="badge bg-secondary">{{ $devolucao->status }}</span>
-                    @if ($devolucao->modalidade === 'documental')
+                    @if ($devolucao->status === 'cancelada')
+                        <span class="badge bg-secondary">Cancelada · sem efeito financeiro ativo</span>
+                    @elseif ($devolucao->modalidade === 'documental')
                         <span class="badge {{ $devolucao->situacao_financeira === 'aplicada' ? 'bg-success' : 'bg-warning text-dark' }}">
                             {{ $devolucao->situacao_financeira === 'aplicada' ? 'Abatimento aplicado' : 'Conciliação financeira pendente' }}
                         </span>

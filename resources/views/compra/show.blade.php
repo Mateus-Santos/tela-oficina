@@ -53,6 +53,7 @@
         ->valorLiquidoCentavos($compra) / 100;
     $d04Pendentes = $compra->devolucoes()
         ->where('modalidade', 'documental')
+        ->where('status', 'efetivada')
         ->where('situacao_financeira', 'pendente')->count();
 @endphp
 @if ($compra->devolucoes()->where('modalidade', 'documental')->exists())
@@ -70,6 +71,7 @@
         ->valorLiquidoCentavos($compra) / 100;
     $d04Pendentes = $compra->devolucoes()
         ->where('modalidade', 'documental')
+        ->where('status', 'efetivada')
         ->where('situacao_financeira', 'pendente')->count();
 @endphp
 @if ($compra->devolucoes()->where('modalidade', 'documental')->exists())
