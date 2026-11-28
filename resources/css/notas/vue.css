@@ -407,3 +407,26 @@
 .sos-vue-notas-shell .sos-produtos-resultados .sos-produto-opcao--referencia .sos-produto-opcao__detalhes a:focus-visible {outline:3px solid #1855ad;outline-offset:3px;}
 .sos-vue-notas-shell .sos-produtos-resultados .sos-produto-opcao__detalhes small {font-size:.82rem;line-height:1.45;}
 .sos-vue-notas-shell .sos-produtos-resultados .sos-produto-opcao__alerta {color:#80520e !important;font-size:.84rem;line-height:1.45;}
+
+
+/* FEUX_NOTAS_CONTRASTE_CLARO_G07_20261128
+ * Atalhos de cadastro no modal claro da Central de Notas.
+ * O amarelo global da marca (#f9fd00) nao e legivel em fundo branco.
+ */
+.sos-vue-notas-shell .sos-quick-creates a,
+.sos-vue-notas-shell .sos-quick-creates a:visited {
+    color: #1855ad !important;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    font-weight: 750;
+}
+.sos-vue-notas-shell .sos-quick-creates a:hover {
+    color: #113d7f !important;
+}
+.sos-vue-notas-shell .sos-quick-creates a:focus-visible {
+    outline: 3px solid #1855ad;
+    outline-offset: 3px;
+}
+.sos-vue-notas-shell .sos-quick-creates a .bi {
+    color: inherit;
+}
