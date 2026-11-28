@@ -6,6 +6,7 @@ import UiFilterDrawer from '../../components/sos/UiFilterDrawer.vue';
 import NotaCard from './components/NotaCard.vue';
 import NotaForm from './components/NotaForm.vue';
 import NotaAnexoForm from './components/NotaAnexoForm.vue';
+import NotaItemDetalhe from './components/NotaItemDetalhe.vue';
 import { formatarDataNota } from './validarAnexoNota.mjs';
 import { urlDuplicacaoNota } from './urlDuplicacaoNota.mjs';
 const props = defineProps({
@@ -536,6 +537,44 @@ onBeforeUnmount(() => { ++boardGeneration; ++detailGeneration; ++batchGeneration
             <div v-if="pending && !detalhes && modalMode==='show'" class="sos-skeleton" role="status"><span class="spinner-border"/> {{ pending }}</div>
             <NotaForm v-else-if="modalMode==='create' || modalMode==='edit'" :key="modalMode+'-'+(detalhes?.id||'nova')" :api="api" :nota="modalMode==='edit'?detalhes:null" :loading="!!pending" :server-error="formError" :busca-itens-url="props.buscaItensUrl" :cadastros="{cliente:props.createCliente,veiculo:props.createVeiculo,produto:props.createProduto}" @sujo="formDirty=$event" @cancelar="closeNote" @salvar="saveNote"/>
             <div v-else-if="detalhes" class="sos-detail">
+                <nav v-if="!finalizeOpen" class="sos-note-actions" aria-label="Ações da Nota">
+                    <div class="sos-note-actions__quick">
+                        <button v-if="detalhes.pode_editar" class="sos-btn sos-btn--secondary" type="button" :disabled="!!pending" @click="editNote"><i class="bi bi-pencil"/> Editar</button>
+                        <button v-if="detalhes.pode_finalizar" class="sos-btn sos-btn--primary" type="button" :disabled="!!pending" @click="openFinalizar"><i class="bi bi-check2-circle"/> Finalizar</button>
+                        <a :href="detalhes.urls.pdf" target="_blank" rel="noopener noreferrer" class="sos-btn sos-btn--quiet"><i class="bi bi-file-earmark-pdf"/> Ver PDF</a>
+                        <a :href="detalhes.urls.pdf_download" class="sos-btn sos-btn--quiet"><i class="bi bi-download"/> Baixar PDF</a>
+                        <details class="sos-note-actions__more">
+                            <summary class="sos-btn sos-btn--quiet"><i class="bi bi-three-dots"/> Mais ações</summary>
+                            <div class="sos-note-actions__menu">
+                                <a v-if="urlDuplicar" :href="urlDuplicar" target="_blank" rel="noopener noreferrer" class="sos-btn sos-btn--secondary"><i class="bi bi-copy"/> Duplicar Nota (fluxo oficial)</a>
+                                <a v-if="detalhes.urls.conta" :href="detalhes.urls.conta" class="sos-btn sos-btn--quiet"><i class="bi bi-wallet2"/> Conta a receber</a>
+                                <a :href="detalhes.urls.show_legado" target="_blank" rel="noopener noreferrer" class="sos-btn sos-btn--quiet"><i class="bi bi-folder2-open"/> Anexos e operações avançadas</a>
+                                <form class="sos-pdf-interno" method="POST" target="_blank" :action="detalhes.urls.pdf_interno" aria-label="PDF interno protegido por senha">
+                                    <input type="hidden" name="_token" :value="csrf()" />
+                                    <input type="password" name="senha" aria-label="Senha do PDF interno" placeholder="Senha PDF interno" minlength="4" maxlength="64" autocomplete="new-password" required />
+                                    <button class="sos-btn sos-btn--quiet" type="submit"><i class="bi bi-file-earmark-lock"/> PDF interno</button>
+                                </form>
+                                <div v-if="detalhes.pode_cancelar || detalhes.pode_excluir" class="sos-note-actions__danger">
+                                    <button v-if="detalhes.pode_cancelar" class="sos-btn sos-btn--danger" type="button" :disabled="!!pending" @click="cancelNote">Cancelar Nota</button>
+                                    <button v-if="detalhes.pode_excluir" class="sos-btn sos-btn--danger" type="button" :disabled="!!pending" @click="deleteNote">Excluir Nota</button>
+                                </div>
+                            </div>
+                        </details>
+                    </div>
+                </nav>
+                <section v-if="finalizeOpen" class="sos-finalize">
+                    <h3>Confirmar finalização real</h3><p>A Nota só passa para a última etapa depois da confirmação, da validação de estoque, O.S. e financeiro e do registro da finalização.</p>
+                    <template v-if="!detalhes.conta_receber"><label class="sos-field">Categoria de entrada<select v-model="categoria"><option value="">Selecione</option><option v-for="c in categorias" :key="c.id" :value="String(c.id)">{{ c.nome }}</option></select></label>
+                    <div v-for="(p,index) in parcelas" :key="index" class="sos-parcela-row">
+                        <label class="sos-field">Parcela #{{ index+1 }} · Valor (R$)<input v-model.number="p.valor" type="number" step="0.01" min="0.01" /></label>
+                        <label class="sos-field">Vencimento<input v-model="p.data_vencimento" type="date" /></label>
+                        <button type="button" class="sos-icon-button" :disabled="parcelas.length<=1" :aria-label="`Remover parcela ${index+1}`" @click="removerParcela(index)"><i class="bi bi-trash"/></button>
+                    </div>
+                    <button type="button" class="sos-btn sos-btn--secondary" @click="adicionarParcela"><i class="bi bi-plus-circle"/> Adicionar parcela</button>
+                    <p :class="{'sos-parcela-error':Math.abs(somaParcelas-Number(detalhes.total))>.001}">Soma das parcelas: <strong>{{ money(somaParcelas) }}</strong> · Total esperado: {{ money(detalhes.total) }}</p></template>
+                    <p v-else>Será utilizada a Conta a Receber já vinculada.</p>
+                    <div class="sos-modal-actions"><button class="sos-btn sos-btn--quiet" type="button" :disabled="!!pending" @click="finalizeOpen=false">Voltar</button><button class="sos-btn sos-btn--primary" type="button" :disabled="!!pending || (!detalhes.conta_receber && (!categoria || !parcelas.length || parcelas.some(p => !p.data_vencimento || Number(p.valor)<=0) || Math.abs(somaParcelas-Number(detalhes.total))>.001))" @click="finishNote">Confirmar finalização</button></div>
+                </section>
                 <p v-if="['Finalizado','Concluido'].includes(detalhes.status) && etapas.some(e=>e.tipo==='final' && String(e.id)===String(detalhes.etapa_id))" class="sos-detail__finished" role="status"><i class="bi bi-check-circle-fill" /> Nota finalizada · última etapa operacional</p>
                 <p v-else-if="['Finalizado','Concluido'].includes(detalhes.status)" class="sos-alert sos-alert--error" role="alert">Nota finalizada com etapa operacional divergente. Execute a auditoria de finalizadas.</p>
                 <div class="sos-detail__main"><div><span class="sos-label">CLIENTE / CONTATO</span><h3>{{ detalhes.cliente }}</h3><div class="sos-contact"><span>{{ detalhes.telefone || 'Telefone não informado' }}</span><a v-if="detalhes.whatsapp" :href="detalhes.whatsapp" target="_blank" rel="noopener noreferrer"><i class="bi bi-whatsapp"/> WhatsApp</a></div></div>
@@ -545,9 +584,10 @@ onBeforeUnmount(() => { ++boardGeneration; ++detailGeneration; ++batchGeneration
                     <a :href="detalhes.urls.show_legado" class="sos-btn sos-btn--secondary" target="_blank" rel="noopener noreferrer"><i class="bi bi-box-arrow-up-right"/> Abrir atendimento completo</a>
                 </div>
                 <div class="sos-detail__grid"><div><small>Veículo</small><strong>{{ detalhes.veiculo || 'Não informado' }}</strong></div><div><small>Placa</small><strong>{{ detalhes.placa || '—' }}</strong></div><div><small>KM atual</small><strong>{{ detalhes.km ?? '—' }}</strong></div><div><small>Próxima troca</small><strong>{{ detalhes.km_proxima_troca_oleo ?? '—' }}</strong></div></div>
-                <h3>Itens da Nota</h3><div class="sos-detail__items"><div v-for="i in detalhes.itens" :key="i.id"><div><strong>{{ i.itemable_type.endsWith('OrdemServico') ? `O.S. #${i.itemable_id}` : 'Peça' }}</strong><p>{{ i.descricao }}</p><small>{{ i.quantidade }} × {{ money(i.valor_unitario) }} <span v-if="i.desconto">· desconto {{ money(i.desconto) }}</span></small>
-                    <small v-if="i.estoque_atual !== null && i.estoque_atual !== undefined" class="sos-detail__stock">Estoque atual: {{ numbers(i.estoque_atual) }} unidade(s)</small>
-                    <small v-if="Number(i.garantia_dias) > 0" class="sos-detail__guarantee">Garantia: {{ i.garantia_dias }} dia(s)</small></div><strong>{{ money(i.valor_total) }}</strong></div></div>
+                <h3>Itens da Nota <span class="sos-note-products-count">({{ detalhes.itens.length }})</span></h3>
+                <div class="sos-detail__items sos-detail__items--catalog">
+                    <NotaItemDetalhe v-for="i in detalhes.itens" :key="i.id" :item="i" :money="money" :numbers="numbers" />
+                </div>
                 <p v-if="!detalhes.itens.length" class="sos-empty">Nenhum item.</p>
                 <div v-if="Number(detalhes.desconto)>0" class="sos-detail__discounts" aria-label="Subtotal e descontos da Nota">
                     <span>Subtotal: {{ money(detalhes.subtotal) }}</span>
@@ -580,36 +620,9 @@ onBeforeUnmount(() => { ++boardGeneration; ++detailGeneration; ++batchGeneration
                     :nota-id="detalhes.id" :action-template="props.attachmentsTemplate"
                     :csrf-token="csrf()" :permitido="detalhes.status === 'Aberto' && detalhes.pode_editar"
                     :show-url="detalhes.urls.show_legado" :disabled="!!pending" />
-                <section v-if="finalizeOpen" class="sos-finalize">
-                    <h3>Confirmar finalização real</h3><p>A Nota só passa para a última etapa depois da confirmação, da validação de estoque, O.S. e financeiro e do registro da finalização.</p>
-                    <template v-if="!detalhes.conta_receber"><label class="sos-field">Categoria de entrada<select v-model="categoria"><option value="">Selecione</option><option v-for="c in categorias" :key="c.id" :value="String(c.id)">{{ c.nome }}</option></select></label>
-                    <div v-for="(p,index) in parcelas" :key="index" class="sos-parcela-row">
-                        <label class="sos-field">Parcela #{{ index+1 }} · Valor (R$)<input v-model.number="p.valor" type="number" step="0.01" min="0.01" /></label>
-                        <label class="sos-field">Vencimento<input v-model="p.data_vencimento" type="date" /></label>
-                        <button type="button" class="sos-icon-button" :disabled="parcelas.length<=1" :aria-label="`Remover parcela ${index+1}`" @click="removerParcela(index)"><i class="bi bi-trash"/></button>
-                    </div>
-                    <button type="button" class="sos-btn sos-btn--secondary" @click="adicionarParcela"><i class="bi bi-plus-circle"/> Adicionar parcela</button>
-                    <p :class="{'sos-parcela-error':Math.abs(somaParcelas-Number(detalhes.total))>.001}">Soma das parcelas: <strong>{{ money(somaParcelas) }}</strong> · Total esperado: {{ money(detalhes.total) }}</p></template>
-                    <p v-else>Será utilizada a Conta a Receber já vinculada.</p>
-                    <div class="sos-modal-actions"><button class="sos-btn sos-btn--quiet" type="button" :disabled="!!pending" @click="finalizeOpen=false">Voltar</button><button class="sos-btn sos-btn--primary" type="button" :disabled="!!pending || (!detalhes.conta_receber && (!categoria || !parcelas.length || parcelas.some(p => !p.data_vencimento || Number(p.valor)<=0) || Math.abs(somaParcelas-Number(detalhes.total))>.001))" @click="finishNote">Confirmar finalização</button></div>
-                </section>
+
                 <div v-if="pending" class="sos-pending" role="status"><span class="spinner-border spinner-border-sm"/> {{ pending }}</div>
-                <footer v-if="!finalizeOpen" class="sos-modal-actions sos-modal-actions--wrap">
-                    <a :href="detalhes.urls.pdf" target="_blank" rel="noopener noreferrer" class="sos-btn sos-btn--quiet"><i class="bi bi-file-earmark-pdf"/> Ver PDF</a>
-                    <a :href="detalhes.urls.pdf_download" class="sos-btn sos-btn--quiet"><i class="bi bi-download"/> Baixar PDF</a>
-                    <a v-if="urlDuplicar" :href="urlDuplicar" class="sos-btn sos-btn--secondary" target="_blank" rel="noopener noreferrer"><i class="bi bi-copy"/> Duplicar Nota (fluxo oficial)</a>
-                    <form class="sos-pdf-interno" method="POST" target="_blank" :action="detalhes.urls.pdf_interno" aria-label="PDF interno protegido por senha">
-                        <input type="hidden" name="_token" :value="csrf()" />
-                        <input type="password" name="senha" aria-label="Senha do PDF interno" placeholder="Senha do PDF interno" minlength="4" maxlength="64" autocomplete="new-password" required />
-                        <button class="sos-btn sos-btn--quiet" type="submit"><i class="bi bi-file-earmark-lock"/> PDF interno</button>
-                    </form>
-                    <a v-if="detalhes.urls.conta" :href="detalhes.urls.conta" class="sos-btn sos-btn--quiet"><i class="bi bi-wallet2"/> Conta a receber</a>
-                    <a :href="detalhes.urls.show_legado" class="sos-btn sos-btn--quiet" title="Recursos avançados ainda disponíveis durante a transição">Anexos e operações avançadas</a>
-                    <button v-if="detalhes.pode_editar" class="sos-btn sos-btn--secondary" type="button" :disabled="!!pending" @click="editNote"><i class="bi bi-pencil"/> Editar</button>
-                    <button v-if="detalhes.pode_finalizar" class="sos-btn sos-btn--primary" type="button" :disabled="!!pending" @click="openFinalizar"><i class="bi bi-check2-circle"/> Finalizar</button>
-                    <button v-if="detalhes.pode_cancelar" class="sos-btn sos-btn--danger" type="button" :disabled="!!pending" @click="cancelNote">Cancelar Nota</button>
-                    <button v-if="detalhes.pode_excluir" class="sos-btn sos-btn--danger" type="button" :disabled="!!pending" @click="deleteNote">Excluir</button>
-                </footer>
+
             </div>
         </UiModal>
     </div>
