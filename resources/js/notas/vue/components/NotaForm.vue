@@ -1,6 +1,7 @@
 <script setup>
 import { ref, computed, watch, onMounted, onBeforeUnmount } from 'vue';
 import { ehReferenciaCatalogo, podeSelecionarProduto, precoProduto, statusEstoqueProduto, urlInternaSegura } from '../buscaProdutosParidade.mjs';
+import { distribuirDescontoCategoria, resumoCategoria } from '../descontoGeralNota.mjs';
 const props = defineProps({ nota: { type: Object, default: null }, api: { type: String, required: true }, loading: Boolean, serverError: { type: String, default: '' }, cadastros: { type: Object, default: () => ({}) }, buscaItensUrl: { type: String, default: '' } });
 const emit = defineEmits(['salvar', 'cancelar', 'sujo']);
 const OS = 'App\\Models\\OrdemServico';
@@ -18,6 +19,8 @@ const money = n => Number(n ?? 0).toLocaleString('pt-BR', { style: 'currency', c
 const total = computed(() => form.value.itens.reduce((v, i) => v + Math.max(0, Number(i.quantidade) * Number(i.valor_unitario) - Number(i.desconto || 0)), 0));
 const totalBruto = computed(() => form.value.itens.reduce((v, i) => v + Number(i.quantidade || 0) * Number(i.valor_unitario || 0), 0));
 const descontos = computed(() => form.value.itens.reduce((v, i) => v + Number(i.desconto || 0), 0));
+const descontoCategoria = ref('produto'), descontoModo = ref('valor'), descontoValor = ref(0), descontoAviso = ref('');
+const resumoDesconto = computed(() => resumoCategoria(form.value.itens, descontoCategoria.value));
 const isEdit = computed(() => !!props.nota?.id);
 // Mesma regra do formulário legado: KM atual + distância = próxima troca.
 const diferencaTrocaOleo = computed({
@@ -218,6 +221,15 @@ function remover(index) {
     markDirty();
     form.value.itens.splice(index, 1);
 }
+function aplicarDescontoGeral() {
+    erro.value = ''; descontoAviso.value = '';
+    try {
+        form.value.itens = distribuirDescontoCategoria(form.value.itens,
+            descontoCategoria.value, descontoModo.value, descontoValor.value);
+        markDirty();
+        descontoAviso.value = 'Desconto distribuído entre os itens da categoria. Confira os valores antes de salvar.';
+    } catch (e) { erro.value = e.message; }
+}
 function enviar() {
     erro.value = '';
     if (!form.value.itens.length) { erro.value = 'Adicione ao menos um item.'; return; }
@@ -348,6 +360,29 @@ function enviar() {
                 <span>Descontos dos itens: <strong>{{ money(descontos) }}</strong></span>
                 <span>Total da Nota: <strong>{{ money(total) }}</strong></span>
             </div>
+        </section>
+        <section class="sos-form-section sos-discount-parity" aria-label="Gerenciar desconto geral">
+            <h3><i class="bi bi-percent" aria-hidden="true"/> Desconto geral</h3>
+            <p class="sos-field__hint">Aplica o desconto proporcionalmente aos itens da categoria, como no formulário legado. Substitui os descontos individuais dessa categoria; os demais itens são preservados.</p>
+            <div class="sos-form-grid">
+                <label class="sos-field">Categoria
+                    <select v-model="descontoCategoria" :disabled="loading"><option value="produto">Peças</option><option value="os">Serviços / O.S.</option></select>
+                </label>
+                <label class="sos-field">Modalidade
+                    <select v-model="descontoModo" :disabled="loading"><option value="valor">Valor em reais (R$)</option><option value="percentual">Percentual (%)</option></select>
+                </label>
+                <label class="sos-field">{{ descontoModo === 'percentual' ? 'Percentual (%)' : 'Valor (R$)' }}
+                    <input v-model.number="descontoValor" type="number" min="0" :max="descontoModo==='percentual'?100:undefined" step="0.01" :disabled="loading" />
+                </label>
+                <div class="sos-discount-parity__summary" role="status">
+                    <span>{{ resumoDesconto.quantidade }} item(ns) · Subtotal {{ money(resumoDesconto.bruto) }}</span>
+                    <strong>Desconto atual: {{ money(resumoDesconto.descontos) }}</strong>
+                </div>
+            </div>
+            <button type="button" class="sos-btn sos-btn--secondary" :disabled="loading || !resumoDesconto.quantidade" @click="aplicarDescontoGeral">
+                <i class="bi bi-check2-circle" aria-hidden="true"/> Aplicar desconto na categoria
+            </button>
+            <p v-if="descontoAviso" class="sos-field__hint" role="status">{{ descontoAviso }}</p>
         </section>
         <footer class="sos-modal-actions">
             <button type="button" class="sos-btn sos-btn--quiet" @click="emit('cancelar')" :disabled="loading">Fechar sem salvar</button>

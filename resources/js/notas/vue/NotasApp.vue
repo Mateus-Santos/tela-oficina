@@ -7,6 +7,7 @@ import NotaCard from './components/NotaCard.vue';
 import NotaForm from './components/NotaForm.vue';
 import NotaAnexoForm from './components/NotaAnexoForm.vue';
 import { formatarDataNota } from './validarAnexoNota.mjs';
+import { urlDuplicacaoNota } from './urlDuplicacaoNota.mjs';
 const props = defineProps({
     api: { type: String, required: true },
     base: { type: String, required: true },
@@ -35,6 +36,8 @@ let batchGeneration = 0;
 
 const categoria = ref(''), parcelas = ref([]), formError = ref('');
 const formDirty = ref(false);
+const urlDuplicar = computed(() => detalhes.value?.id
+    ? urlDuplicacaoNota(detalhes.value?.urls?.show_legado, detalhes.value.id, window.location.origin) : '');
 const somaParcelas = computed(() => Math.round(parcelas.value.reduce((s,p) => s + Number(p.valor || 0), 0) * 100) / 100);
 function dividirParcelas() {
     if (!detalhes.value || !parcelas.value.length) return;
@@ -543,9 +546,17 @@ onBeforeUnmount(() => { ++boardGeneration; ++detailGeneration; ++batchGeneration
                 </div>
                 <div class="sos-detail__grid"><div><small>Veículo</small><strong>{{ detalhes.veiculo || 'Não informado' }}</strong></div><div><small>Placa</small><strong>{{ detalhes.placa || '—' }}</strong></div><div><small>KM atual</small><strong>{{ detalhes.km ?? '—' }}</strong></div><div><small>Próxima troca</small><strong>{{ detalhes.km_proxima_troca_oleo ?? '—' }}</strong></div></div>
                 <h3>Itens da Nota</h3><div class="sos-detail__items"><div v-for="i in detalhes.itens" :key="i.id"><div><strong>{{ i.itemable_type.endsWith('OrdemServico') ? `O.S. #${i.itemable_id}` : 'Peça' }}</strong><p>{{ i.descricao }}</p><small>{{ i.quantidade }} × {{ money(i.valor_unitario) }} <span v-if="i.desconto">· desconto {{ money(i.desconto) }}</span></small>
-                    <small v-if="i.estoque_atual !== null && i.estoque_atual !== undefined" class="sos-detail__stock">Estoque atual: {{ numbers(i.estoque_atual) }} unidade(s)</small></div><strong>{{ money(i.valor_total) }}</strong></div></div>
+                    <small v-if="i.estoque_atual !== null && i.estoque_atual !== undefined" class="sos-detail__stock">Estoque atual: {{ numbers(i.estoque_atual) }} unidade(s)</small>
+                    <small v-if="Number(i.garantia_dias) > 0" class="sos-detail__guarantee">Garantia: {{ i.garantia_dias }} dia(s)</small></div><strong>{{ money(i.valor_total) }}</strong></div></div>
                 <p v-if="!detalhes.itens.length" class="sos-empty">Nenhum item.</p>
+                <div v-if="Number(detalhes.desconto)>0" class="sos-detail__discounts" aria-label="Subtotal e descontos da Nota">
+                    <span>Subtotal: {{ money(detalhes.subtotal) }}</span>
+                    <strong>Descontos: −{{ money(detalhes.desconto) }}</strong>
+                </div>
                 <div class="sos-detail__total"><span>Total da Nota</span><strong>{{ money(detalhes.total) }}</strong></div>
+                <section v-if="detalhes.observacoes" class="sos-detail__observations">
+                    <h3>Observações</h3><p>{{ detalhes.observacoes }}</p>
+                </section>
                 <section v-if="detalhes.conta_receber" class="sos-detail__finance" aria-label="Resumo financeiro da Nota">
                     <h3><i class="bi bi-wallet2"/> Conta a receber #{{ detalhes.conta_receber.id }}</h3>
                     <div class="sos-detail__finance-grid">
@@ -586,6 +597,7 @@ onBeforeUnmount(() => { ++boardGeneration; ++detailGeneration; ++batchGeneration
                 <footer v-if="!finalizeOpen" class="sos-modal-actions sos-modal-actions--wrap">
                     <a :href="detalhes.urls.pdf" target="_blank" rel="noopener noreferrer" class="sos-btn sos-btn--quiet"><i class="bi bi-file-earmark-pdf"/> Ver PDF</a>
                     <a :href="detalhes.urls.pdf_download" class="sos-btn sos-btn--quiet"><i class="bi bi-download"/> Baixar PDF</a>
+                    <a v-if="urlDuplicar" :href="urlDuplicar" class="sos-btn sos-btn--secondary" target="_blank" rel="noopener noreferrer"><i class="bi bi-copy"/> Duplicar Nota (fluxo oficial)</a>
                     <form class="sos-pdf-interno" method="POST" target="_blank" :action="detalhes.urls.pdf_interno" aria-label="PDF interno protegido por senha">
                         <input type="hidden" name="_token" :value="csrf()" />
                         <input type="password" name="senha" aria-label="Senha do PDF interno" placeholder="Senha do PDF interno" minlength="4" maxlength="64" autocomplete="new-password" required />
