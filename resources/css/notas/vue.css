@@ -430,3 +430,16 @@
 .sos-vue-notas-shell .sos-quick-creates a .bi {
     color: inherit;
 }
+
+/* FEUX_G08_PARIDADE_DESCONTOS — somente na Central de Notas Vue. */
+.sos-vue-notas-shell .sos-discount-parity {display:grid;gap:12px;}
+.sos-vue-notas-shell .sos-discount-parity > h3 {margin-bottom:0;}
+.sos-vue-notas-shell .sos-discount-parity__summary {display:flex;flex-direction:column;gap:4px;justify-content:end;padding:8px 2px;color:var(--sos-text-secondary);font-size:.85rem;}
+.sos-vue-notas-shell .sos-discount-parity__summary strong {color:var(--sos-text-value);}
+.sos-vue-notas-shell .sos-discount-parity > .sos-btn {justify-self:start;}
+.sos-vue-notas-shell .sos-detail__discounts {display:flex;gap:12px;justify-content:flex-end;flex-wrap:wrap;margin-top:12px;color:var(--sos-text-secondary);font-size:.88rem;}
+.sos-vue-notas-shell .sos-detail__discounts strong {color:var(--sos-text-value);}
+.sos-vue-notas-shell .sos-detail__guarantee {display:block;color:var(--sos-text-info)!important;font-size:.82rem!important;font-weight:750;}
+.sos-vue-notas-shell .sos-detail__observations {margin-top:18px;padding:14px;border:1px solid var(--sos-line);border-radius:12px;background:#f7faff;overflow-wrap:anywhere;}
+.sos-vue-notas-shell .sos-detail__observations p {color:var(--sos-text-primary);white-space:pre-wrap;margin:0;font-size:.87rem;}
+@media(max-width:650px){.sos-vue-notas-shell .sos-discount-parity > .sos-btn {width:100%;}.sos-vue-notas-shell .sos-detail__discounts {justify-content:flex-start;}}
