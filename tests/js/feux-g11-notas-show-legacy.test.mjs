@@ -5,6 +5,7 @@ const api = read('app/Http/Controllers/NotasVueController.php','utf8');
 const legacy = read('app/Http/Controllers/NotaController.php','utf8');
 const show = read('resources/js/notas/vue/NotasApp.vue','utf8');
 const item = read('resources/js/notas/vue/components/NotaItemDetalhe.vue','utf8');
+const midia = read('resources/js/notas/vue/components/NotaProdutoMidia.vue','utf8');
 const css = read('resources/css/notas/vue.css','utf8');
 
 test('G11: dados legados confirmados no Show e no contrato Vue',()=>{
@@ -19,7 +20,7 @@ test('G11: dados legados confirmados no Show e no contrato Vue',()=>{
 test('G11: imagem, marca, codigos e estoque aparecem no componente',()=>{
   for(const field of ['item.marca','item.codigo','item.codigo_fabricante','item.codigo_barras','item.imagem_url','item.estoque_minimo','item.estoque_atual','item.garantia_dias'])
     assert.ok(item.includes(field),field);
-  assert.match(item,/@error="falhaImagem=true"/);
+  assert.match(midia,/@error="falhaImagem=true"/);
 });
 test('G11: acoes do show estao no topo sem perder operacoes oficiais',()=>{
   assert.ok(show.indexOf('class="sos-note-actions"') < show.indexOf('<h3>Itens da Nota'));
