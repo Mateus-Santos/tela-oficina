@@ -60,3 +60,24 @@
 :is(h2,h3,h4,h5,h6) {
     color: #fff;
 }
+
+
+/* FEUX_NOTAS_CONTRASTE_CLARO_G07_20261128
+ * Rotulos de Notas legadas sobre cartoes claros; nao altera H1 em fundo escuro,
+ * elementos de status coloridos, menu ou telas de outros modulos.
+ */
+.cadastro.feux-notas-formulario.feux-workspace-redesign.feux-moderno
+:is(.feux-nota-seletores, #form-os-itens) .form-label,
+.cadastro.feux-notas-formulario.feux-workspace-redesign.feux-moderno
+#form-os-itens .campos label {
+    color: #243449 !important;
+    background-image: none;
+    text-shadow: none;
+}
+
+.cadastro.feux-notas-formulario.feux-workspace-redesign.feux-moderno
+:is(.feux-nota-seletores, #form-os-itens) .form-label .bi,
+.cadastro.feux-notas-formulario.feux-workspace-redesign.feux-moderno
+#form-os-itens .campos label .bi {
+    color: inherit !important;
+}
