@@ -1,7 +1,7 @@
 @extends('layouts.layout')
 
 @section('content')
-<div class="container cadastro feux-moderno">
+<div class="container cadastro feux-moderno" data-feux-est-g26>
     <x-list-header
         title="SAÍDA DE ESTOQUE"
         icon="bi-box-arrow-right"
@@ -9,6 +9,13 @@
         create-text="Voltar"
         create-icon="bi-arrow-left"
     />
+
+    {{-- G26: orientacao visual; formulario e endpoint originais permanecem. --}}
+    <nav class="feux-est-g26__nav" aria-label="Navegação desta operação">
+        <a href="#feux-est-g26-resumo-produto"><i class="bi bi-box-seam" aria-hidden="true"></i> Conferir produto</a>
+        <a href="#feux-est-g26-operacao"><i class="bi bi-pencil-square" aria-hidden="true"></i> Preencher operação</a>
+    </nav>
+    <p class="feux-est-g26__aviso" role="note">A saída registra uma movimentação de baixa após a confirmação. Confira o saldo atual e a quantidade informada antes de enviar.</p>
 
     @if ($errors->any())
         <div class="alert alert-danger">
@@ -20,7 +27,8 @@
         </div>
     @endif
 
-    <div class="card">
+    <span id="feux-est-g26-resumo-produto" class="feux-est-g26__ancora" aria-hidden="true"></span>
+    <div class="card feux-est-g26__form-card">
         <div class="card-body">
             <div class="mb-4">
                 <h5 class="mb-1">
@@ -68,6 +76,7 @@
                 </div>
             </div>
 
+            <span id="feux-est-g26-operacao" class="feux-est-g26__ancora" aria-hidden="true"></span>
             <form data-feux-form="true"
                 method="POST"
                 action="{{ route('estoque.registrarSaida', $produto) }}"

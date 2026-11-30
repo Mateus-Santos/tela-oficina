@@ -6,7 +6,7 @@
 
 @section('content')
 
-<div class="container cadastro">
+<div class="container cadastro" data-feux-produtos-g24 data-feux-produtos-g24-list>
 
     <x-list-header
         title="LISTA DE PRODUTOS"
@@ -15,6 +15,14 @@
         create-text="Novo Produto"
         create-icon="bi-plus-lg"
     />
+
+    {{-- G24: atalhos visuais; nenhum filtro ou origem de dados alterado. --}}
+    <nav class="feux-prod-g24__nav" aria-label="Navegação de produtos">
+        <a href="#feux-prod-g24-filtros"><i class="bi bi-funnel" aria-hidden="true"></i> Filtros</a>
+        <a href="#feux-prod-g24-resultados"><i class="bi bi-grid" aria-hidden="true"></i> Produtos encontrados</a>
+    </nav>
+    <p class="feux-prod-g24__aviso" role="note">Produtos da oficina têm estoque físico próprio. Referências de catálogo externo são apenas consulta; a disponibilidade do fornecedor exige confirmação.</p>
+    <span id="feux-prod-g24-filtros" class="feux-prod-g24__anchor" aria-hidden="true"></span>
 
     <x-filtros-container
         action="{{ route('produtos.index') }}"
@@ -307,15 +315,22 @@
 
     </x-filtros-container>
 
+    <span id="feux-prod-g24-resultados" class="feux-prod-g24__anchor" aria-hidden="true"></span>
     <p class="text-body-secondary mb-3">
         {{ number_format($produtos->total(), 0, ',', '.') }} produtos encontrados.
         Itens sem cadastro de estoque sao referencias disponiveis para consulta, nao saldo fisico.
     </p>
 
     @forelse($produtos as $item)
-        <article class="produto-container mb-3">
+        <article class="produto-container mb-3" data-feux-produtos-g24-card>
             <div class="produto-cabecalho">
                 <div class="produto-cabecalho-identificacao">
+                    {{-- Apenas informa a origem que ja existe na listagem unificada. --}}
+                    @if($item->operacional)
+                        <span class="badge text-bg-primary">Cadastro da oficina</span>
+                    @else
+                        <span class="badge text-bg-secondary">Referência externa · sem estoque físico cadastrado</span>
+                    @endif
                     <span class="produto-referencia">
                         @if($item->codigo) Código {{ $item->codigo }} · @endif
                         Ref. {{ $item->referencia ?: 'Não informada' }}

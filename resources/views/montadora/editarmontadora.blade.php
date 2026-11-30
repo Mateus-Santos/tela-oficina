@@ -8,82 +8,28 @@
 
 @section('content')
 
-<section class="container cadastro">
-
-```
-<h1>
-    <i class="bi bi-gear"></i> EDITAR MONTADORA
-</h1>
-
-<div class="campos">
-
+<section class="container cadastro feux-moderno feux-montadoras-g17">
+    <x-list-header title="EDITAR MONTADORA" icon="bi-pencil-square" />
+    <p class="feux-montadoras-g17__intro-text">Atualizando a montadora #{{ $montadora->id }}. Nomes duplicados são rejeitados pelo Laravel.</p>
     @if ($errors->any())
-
-        <div class="alert alert-danger">
-
-            <ul class="mb-0">
-
-                @foreach ($errors->all() as $error)
-                    <li>{{ $error }}</li>
-                @endforeach
-
-            </ul>
-
+        <div class="alert alert-danger text-start" role="alert">
+            <strong>Verifique o nome informado.</strong>
+            <ul class="mb-0">@foreach ($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul>
         </div>
-
     @endif
-
-    <form
-        action="{{ route('montadoras.update', $montadora->id) }}"
-        method="POST"
-    >
-
+    <form method="POST" action="{{ route('montadoras.update', $montadora->id) }}" data-feux-montadora-form>
         @csrf
         @method('PUT')
-
-        <div class="row mb-3">
-
-            <div class="col-md-6">
-
-                <label
-                    class="form-label"
-                    for="nome"
-                >
-                    Montadora:*
-                </label>
-
-                <input
-                    type="text"
-                    class="form-control"
-                    id="nome"
-                    name="nome"
-                    value="{{ old('nome', $montadora->nome) }}"
-                    placeholder="Digite o nome da montadora"
-                    maxlength="255"
-                    required
-                >
-
-            </div>
-
-        </div>
-
-        <div class="col text-center mt-4">
-
-            <button
-                type="submit"
-                class="btn btn-info"
-            >
-                <i class="bi bi-pencil-square"></i>
-                Editar Montadora
+        @include('montadora._form', ['montadoraAtual' => $montadora])
+        <div class="feux-montadoras-g17__form-acoes">
+            <a class="btn btn-outline-secondary" href="{{ route('montadoras.index') }}">
+                <i class="bi bi-arrow-left" aria-hidden="true"></i> Voltar
+            </a>
+            <button type="submit" class="btn btn-primary">
+                <i class="bi bi-check-lg" aria-hidden="true"></i> Salvar alterações
             </button>
-
         </div>
-
     </form>
-
-</div>
-```
-
 </section>
 
 @endsection

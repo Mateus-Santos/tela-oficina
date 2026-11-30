@@ -99,7 +99,7 @@
         ?? collect();
 @endphp
 
-<section class="container cadastro">
+<section class="container cadastro" data-feux-produtos-g24>
 
     {{-- CABEÇALHO --}}
     <div
@@ -179,6 +179,15 @@
 
     </div>
 
+    {{-- G24: navegação por seções já existentes, sem reordenar dados ou alterar ações. --}}
+    <nav class="feux-prod-g24__nav" aria-label="Seções do produto da oficina">
+        <a href="#feux-prod-g24-resumo"><i class="bi bi-image" aria-hidden="true"></i> Resumo e fotos</a>
+        <a href="#feux-prod-g24-catalogo"><i class="bi bi-cloud" aria-hidden="true"></i> Catálogo</a>
+        <a href="#feux-prod-g24-atributos"><i class="bi bi-list-check" aria-hidden="true"></i> Características</a>
+        <a href="#feux-prod-g24-aplicacoes"><i class="bi bi-car-front" aria-hidden="true"></i> Aplicações</a>
+    </nav>
+
+    <span id="feux-prod-g24-resumo" class="feux-prod-g24__anchor" aria-hidden="true"></span>
     {{-- PRINCIPAL --}}
     <div class="card mb-4">
 
@@ -553,6 +562,7 @@
 
     </div>
 
+    <span id="feux-prod-g24-catalogo" class="feux-prod-g24__anchor" aria-hidden="true"></span>
     {{-- DADOS DO CATÁLOGO --}}
     @if($possuiCatalogo && $catalogoPrincipal)
 
@@ -664,6 +674,7 @@
 
     @endif
 
+    <span id="feux-prod-g24-atributos" class="feux-prod-g24__anchor" aria-hidden="true"></span>
     {{-- ATRIBUTOS --}}
     @if($atributos->isNotEmpty())
 
@@ -845,6 +856,7 @@
 
     </div>
 
+    <span id="feux-prod-g24-aplicacoes" class="feux-prod-g24__anchor" aria-hidden="true"></span>
     {{-- APLICAÇÕES JAIME --}}
     <div class="card mb-4">
 

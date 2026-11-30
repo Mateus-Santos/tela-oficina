@@ -2,7 +2,7 @@
 
 @section('content')
 
-<section class="container cadastro">
+<section class="container cadastro feux-moderno feux-fp-g21">
 
 <h1>
     <i class="bi bi-credit-card-fill"></i>
@@ -25,14 +25,27 @@
     </div>
 @endif
 
-<form
+    <nav class="feux-fp-g21__nav" aria-label="Navegação no formulário">
+        <a href="#nome"><i class="bi bi-credit-card" aria-hidden="true"></i> Nome</a>
+        <a href="#ativo"><i class="bi bi-toggle-on" aria-hidden="true"></i> Status</a>
+    </nav>
+
+<div class="feux-fp-g21__toolbar" role="group" aria-label="Ações da forma de pagamento">
+    <a class="btn btn-outline-secondary" href="{{ route('formas-pagamento.index') }}">
+        <i class="bi bi-arrow-left" aria-hidden="true"></i> Voltar à lista
+    </a>
+    <button class="btn btn-primary" type="submit" form="feux-fp-g21-form">
+        <i class="bi bi-check-lg" aria-hidden="true"></i> Cadastrar</button>
+</div>
+
+<form id="feux-fp-g21-form"
     action="{{ route('formas-pagamento.store') }}"
     method="POST"
     class="row g-3"
 >
     @csrf
 
-    <div class="campos">
+    <div class="campos feux-fp-g21__form-campos">
 
         <div class="row mb-3">
 

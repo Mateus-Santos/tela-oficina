@@ -1,7 +1,7 @@
 @extends('layouts.layout')
 
 @section('content')
-    <div class="container cadastro">
+    <div class="container cadastro" data-feux-us-g27>
         <div class="d-flex justify-content-between align-items-center mb-4">
             <h1>DETALHES DO USUÁRIO</h1>
 
@@ -23,7 +23,13 @@
             </div>
         </div>
 
-        <div class="campos">
+        {{-- G27: apenas atalhos para secoes originais, sem duplicar endpoints. --}}
+        <nav class="feux-us-g27__nav" aria-label="Navegação dos detalhes do usuário">
+            <a href="#feux-us-g27-dados"><i class="bi bi-person-vcard" aria-hidden="true"></i> Dados pessoais</a>
+            <a href="#feux-us-g27-enderecos"><i class="bi bi-geo-alt" aria-hidden="true"></i> Endereços</a>
+        </nav>
+        <span id="feux-us-g27-dados" class="feux-us-g27__ancora" aria-hidden="true"></span>
+        <div class="campos feux-us-g27__dados">
             <div class="row mb-3">
                 <div class="col-md-6">
                     <label
@@ -167,6 +173,7 @@
             </div>
         </div>
 
+        <span id="feux-us-g27-enderecos" class="feux-us-g27__ancora" aria-hidden="true"></span>
         <hr class="my-4">
 
         @if ($enderecos->isEmpty())
@@ -199,8 +206,8 @@
                 </a>
             </div>
 
-            <div class="table-responsive">
-                <table class="table table-striped table-hover">
+            <div class="table-responsive feux-us-g27__enderecos-tabela">
+                <table class="table table-striped table-hover feux-us-g27__enderecos-table">
                     <thead>
                         <tr>
                             <th>ID</th>

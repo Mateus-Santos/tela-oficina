@@ -1,7 +1,7 @@
 @extends('layouts.layout')
 
 @section('content')
-<div class="container cadastro feux-moderno">
+<div class="container cadastro feux-moderno" data-feux-cr-g22 data-feux-cr-g22-list>
     <x-list-header
         title="LISTAR CONTAS A RECEBER"
         icon="bi-cash-stack"
@@ -9,6 +9,13 @@
         create-text="Nova Conta"
         create-icon="bi-plus-lg"
     />
+
+    {{-- G22: navegacao de leitura, sem alterar filtros, valores ou operacoes financeiras. --}}
+    <nav class="feux-cr-g22__nav" aria-label="Seções de contas a receber">
+        <a href="#feux-cr-g22-resumo"><i class="bi bi-graph-up" aria-hidden="true"></i> Resumo</a>
+        <a href="#filtros-contas-receber"><i class="bi bi-funnel" aria-hidden="true"></i> Filtros</a>
+        <a href="#feux-cr-g22-agenda"><i class="bi bi-calendar-check" aria-hidden="true"></i> Agenda</a>
+    </nav>
 
     @if(session('success'))
         <div class="alert alert-success alert-dismissible fade show" role="alert">
@@ -37,7 +44,7 @@
     @endif
 
     {{-- RESUMO --}}
-    <div class="row g-3 mb-4">
+    <div class="row g-3 mb-4" id="feux-cr-g22-resumo">
         <div class="col-12 col-md-6 col-xl-3">
             <div class="card h-100 shadow-sm border-0">
                 <div class="card-body">
@@ -183,7 +190,7 @@
             $gruposPorVencimento = $parcelasReceber->getCollection()->groupBy(fn ($parcela) => $parcela->data_vencimento->format('Y-m-d'));
         @endphp
 
-        <div class="d-flex align-items-center justify-content-between mb-3">
+        <div class="d-flex align-items-center justify-content-between mb-3" id="feux-cr-g22-agenda">
             <div>
                 <h5 class="mb-1">Agenda de recebimentos</h5>
                 <div class="text-muted small">
@@ -249,7 +256,7 @@
                     </div>
                 </div>
 
-                <div class="table-responsive">
+                <div class="table-responsive feux-cr-g22__agenda-table">
                     <table class="table table-hover align-middle mb-0">
                         <thead>
                             <tr>

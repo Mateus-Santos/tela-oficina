@@ -1,7 +1,7 @@
 @extends('layouts.layout')
 
 @section('content')
-<div class="container cadastro feux-moderno">
+<div class="container cadastro feux-moderno" data-feux-est-g26>
     <x-list-header
         title="AJUSTE DE ESTOQUE"
         icon="bi-sliders"
@@ -10,6 +10,13 @@
         create-text="Voltar"
         create-icon="bi-arrow-left"
     />
+
+    {{-- G26: orientacao visual; formulario e endpoint originais permanecem. --}}
+    <nav class="feux-est-g26__nav" aria-label="Navegação desta operação">
+        <a href="#feux-est-g26-resumo-produto"><i class="bi bi-box-seam" aria-hidden="true"></i> Conferir produto</a>
+        <a href="#feux-est-g26-operacao"><i class="bi bi-pencil-square" aria-hidden="true"></i> Preencher operação</a>
+    </nav>
+    <p class="feux-est-g26__aviso" role="note">O ajuste usa o saldo físico final, não a diferença a somar ou subtrair. Confira o saldo atual e registre o motivo antes de confirmar.</p>
 
     @if ($errors->any())
         <div class="alert alert-danger">
@@ -21,7 +28,8 @@
         </div>
     @endif
 
-    <div class="card">
+    <span id="feux-est-g26-resumo-produto" class="feux-est-g26__ancora" aria-hidden="true"></span>
+    <div class="card feux-est-g26__form-card">
         <div class="card-body">
             <div class="mb-4">
                 <h5 class="mb-1">
@@ -73,6 +81,7 @@
                 </div>
             </div>
 
+            <span id="feux-est-g26-operacao" class="feux-est-g26__ancora" aria-hidden="true"></span>
             <form data-feux-form="true"
                 method="POST"
                 action="{{ route('estoque.registrarAjuste', $notaOrigem

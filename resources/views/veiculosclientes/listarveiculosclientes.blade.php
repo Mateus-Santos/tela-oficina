@@ -2,7 +2,7 @@
 
 @section('content')
 
-<div class="container cadastro">
+<div class="container cadastro feux-moderno feux-veiculos-clientes">
 
     <x-list-header
         title="LISTAR VEÍCULOS DE CLIENTES"
@@ -11,6 +11,14 @@
         create-text="Novo Veículo"
         create-icon="bi-plus-lg"
     />
+
+    <section class="feux-vc-g19__resumo" aria-label="Resumo dos veículos encontrados">
+        <div>
+            <strong>{{ number_format($veiculosclientes->total(), 0, ',', '.') }}</strong>
+            <span>{{ $veiculosclientes->total() === 1 ? 'veículo encontrado' : 'veículos encontrados' }}</span>
+        </div>
+        <p class="mb-0">Consulte placa, modelo, montadora e responsáveis. A edição mantém os vínculos oficiais.</p>
+    </section>
 
     @if (session('success'))
 
@@ -267,7 +275,7 @@
 
     @if ($veiculosclientes->isNotEmpty())
 
-        <div class="table-responsive">
+        <div class="table-responsive d-none d-lg-block feux-vc-g19__desktop">
 
             <table
                 class="table table-striped table-hover align-middle"
@@ -474,6 +482,59 @@
             </table>
 
         </div>
+
+        {{-- G19: visual mobile adicional; a tabela e suas operacoes permanecem no desktop. --}}
+        <section class="feux-vc-g19__mobile d-lg-none" aria-label="Veículos dos clientes em cartões">
+            <div class="row g-3">
+                @foreach ($veiculosclientes as $veiculoscliente)
+                    <div class="col-12 col-md-6">
+                        <article class="card feux-vc-g19__card h-100" aria-label="Veículo {{ $veiculoscliente->placa ?? $veiculoscliente->id }}">
+                            <div class="card-body d-flex flex-column gap-3">
+                                <div class="d-flex justify-content-between align-items-start gap-2">
+                                    <div class="min-w-0">
+                                        <h2 class="h6 mb-1 text-break">{{ $veiculoscliente->veiculo?->nome ?? 'Modelo não informado' }}</h2>
+                                        <p class="small text-body-secondary mb-0 text-break">{{ $veiculoscliente->veiculo?->montadora?->nome ?? 'Montadora não informada' }}</p>
+                                    </div>
+                                    <span class="badge text-bg-secondary">#{{ $veiculoscliente->id }}</span>
+                                </div>
+                                <dl class="feux-vc-g19__dados mb-0">
+                                    <div><dt>Placa</dt><dd class="fw-semibold">{{ $veiculoscliente->placa ?: 'Não informada' }}</dd></div>
+                                    <div><dt>Ano</dt><dd>{{ $veiculoscliente->ano ?? 'Não informado' }}</dd></div>
+                                    <div><dt>Cor</dt><dd>{{ $veiculoscliente->cor ?: 'Não informada' }}</dd></div>
+                                </dl>
+                                <div class="feux-vc-g19__responsaveis">
+                                    <h3 class="h6 mb-2">Responsáveis</h3>
+                                    @forelse ($veiculoscliente->clientes as $cliente)
+                                        <a class="d-block text-break mb-2" href="{{ route('clientes.show', $cliente->id) }}">
+                                            <i class="bi bi-person" aria-hidden="true"></i>
+                                            {{ $cliente->pessoa?->nome ?? 'Cliente sem nome' }}
+                                            <span class="small">· Abrir ficha</span>
+                                        </a>
+                                    @empty
+                                        <span class="text-body-secondary small">Nenhum responsável vinculado.</span>
+                                    @endforelse
+                                </div>
+                                <div class="feux-vc-g19__acoes mt-auto">
+                                    <a href="{{ route('veiculosclientes.edit', $veiculoscliente->id) }}"
+                                       class="btn btn-outline-primary" aria-label="Editar veículo {{ $veiculoscliente->placa ?? $veiculoscliente->id }}">
+                                        <i class="bi bi-pencil-square" aria-hidden="true"></i> Editar
+                                    </a>
+                                    <form action="{{ route('veiculosclientes.destroy', $veiculoscliente->id) }}" method="POST"
+                                          onsubmit="return confirm('Tem certeza que deseja excluir este veículo?');">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="btn btn-outline-danger w-100"
+                                                aria-label="Excluir veículo {{ $veiculoscliente->placa ?? $veiculoscliente->id }}">
+                                            <i class="bi bi-trash3" aria-hidden="true"></i> Excluir
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        </article>
+                    </div>
+                @endforeach
+            </div>
+        </section>
 
         @if ($veiculosclientes->hasPages())
 

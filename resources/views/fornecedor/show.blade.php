@@ -2,7 +2,7 @@
 
 @section('content')
 
-<div class="container cadastro">
+<div class="container cadastro feux-moderno feux-forn-g20">
 
     <x-list-header
         title="VISUALIZAR FORNECEDOR"
@@ -23,7 +23,13 @@
         </div>
     @endif
 
-    <div class="card shadow-sm mb-4">
+    <nav class="feux-forn-g20__show-nav" aria-label="Seções da ficha do fornecedor">
+        <a href="#feux-forn-g20-ficha"><i class="bi bi-building" aria-hidden="true"></i> Dados</a>
+        <a href="#feux-forn-g20-vinculos"><i class="bi bi-box-seam" aria-hidden="true"></i> Vínculos</a>
+        <a href="{{ route('fornecedores.edit', $fornecedor) }}"><i class="bi bi-pencil-square" aria-hidden="true"></i> Editar</a>
+    </nav>
+
+    <div id="feux-forn-g20-ficha" class="card shadow-sm mb-4">
         <div class="card-body">
 
             <h2 class="h5 mb-4">
@@ -92,7 +98,7 @@
         </div>
     </div>
 
-    <div class="row g-3 mb-4">
+    <div id="feux-forn-g20-vinculos" class="row g-3 mb-4">
 
         <div class="col-12 col-md-6">
             <div class="card shadow-sm h-100">

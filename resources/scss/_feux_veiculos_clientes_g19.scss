@@ -1,0 +1,64 @@
+// FEUX G19 — Apenas o cadastro/lista administrativa de veiculos de clientes.
+.feux-veiculos-clientes,
+.feux-vc-g19 {
+    min-width: 0;
+    .row, .col, .card, .card-body, .campos { min-width: 0; }
+    .btn { min-height: 2.75rem; overflow-wrap: anywhere; }
+    .form-control, .form-select { min-height: 2.75rem; }
+    & .table-responsive { max-width: 100%; }
+}
+.feux-veiculos-clientes {
+    .feux-vc-g19__resumo {
+        display: flex; flex-wrap: wrap; gap: .4rem 1rem;
+        align-items: center; justify-content: space-between;
+        border: 1px solid #d5dee9; border-radius: .85rem;
+        background: #fff; color: #203042;
+        padding: .9rem 1.1rem; margin-bottom: 1rem;
+        strong { font-size: 1.25rem; }
+        p { color: #526171; font-size: .9rem; max-width: 35rem; }
+    }
+    .feux-vc-g19__card { border: 1px solid #d4dce5; border-radius: .9rem; }
+    .feux-vc-g19__card :is(h2, h3, dd, a) { overflow-wrap: anywhere; }
+    .feux-vc-g19__dados {
+        display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .6rem;
+        > div { min-width: 0; }
+        dt { font-size: .78rem; color: #526171; font-weight: 600; }
+        dd { margin: 0; }
+    }
+    .feux-vc-g19__responsaveis { border-top: 1px solid #dce2e9; padding-top: .75rem; }
+    .feux-vc-g19__acoes {
+        display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem;
+        > :is(a, form) { min-width: 0; width: 100%; }
+        .btn { display: flex; gap: .35rem; justify-content: center; align-items: center; width: 100%; }
+    }
+}
+.feux-vc-g19 {
+    .feux-vc-g19__ancora { display: block; scroll-margin-top: 8.5rem; }
+    .feux-vc-g19__toolbar {
+        display: flex; align-items: center; justify-content: space-between;
+        flex-wrap: wrap; gap: .75rem; padding: .8rem;
+        margin-bottom: 1.25rem; border-radius: .85rem;
+        border: 1px solid #d5dee9; background: #fff;
+    }
+    .feux-vc-g19__nav { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; }
+    .feux-vc-g19__nav a {
+        display: inline-flex; align-items: center; gap: .35rem;
+        min-height: 2.75rem; padding: .45rem .7rem;
+        text-decoration: none; border-radius: .55rem;
+        color: #174c92; background: #f3f7fc;
+        border: 1px solid #c9d9ef; font-weight: 600;
+        &:hover { background: #e6f0fd; }
+        &:focus-visible { outline: 2px solid #205bb0; outline-offset: 2px; }
+    }
+    .campos h5 { color: #1e2d3c; font-weight: 700; }
+    .campos > hr { border-color: #c6d1df; opacity: 1; }
+}
+@media (max-width: 575.98px) {
+    .feux-veiculos-clientes .feux-vc-g19__dados { grid-template-columns: repeat(2, minmax(0,1fr)); }
+    .feux-vc-g19 .feux-vc-g19__toolbar > .btn { width: 100%; }
+    .feux-vc-g19 .feux-vc-g19__nav { width: 100%; }
+    .feux-vc-g19 .feux-vc-g19__nav a { flex: 1 1 auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .feux-vc-g19 .feux-vc-g19__ancora { scroll-behavior: auto; }
+}

@@ -2,7 +2,7 @@
 
 @section('content')
 
-<section class="container cadastro">
+<section class="container cadastro feux-moderno feux-fp-g21">
 
 <h1>
     <i class="bi bi-credit-card-fill"></i>
@@ -21,9 +21,14 @@
     </div>
 @endif
 
-<div class="campos">
+<nav class="feux-fp-g21__show-nav" aria-label="Seções da forma de pagamento">
+    <a href="#feux-fp-g21-dados">Dados principais</a>
+    <a href="#feux-fp-g21-historico">Datas</a>
+</nav>
 
-    <div class="row mb-3">
+<div class="campos feux-fp-g21__ficha">
+
+    <div class="row mb-3" id="feux-fp-g21-dados">
 
         <div class="col-md-2">
 
@@ -82,7 +87,7 @@
 
     </div>
 
-    <div class="row mb-3">
+    <div class="row mb-3" id="feux-fp-g21-historico">
 
         <div class="col-md-6">
 

@@ -1,7 +1,7 @@
 @extends('layouts.layout')
 
 @section('content')
-    <div class="container cadastro">
+    <div class="container cadastro" data-feux-us-g27>
         <div class="d-flex justify-content-between align-items-center mb-4">
             <h1>LISTAR USUÁRIOS</h1>
 
@@ -14,14 +14,25 @@
             </a>
         </div>
 
+        {{-- G27: navegação e contagem; o toggle Livewire continua unico por usuario. --}}
+        <nav class="feux-us-g27__nav" aria-label="Navegação de usuários">
+            <a href="#feux-us-g27-lista"><i class="bi bi-people" aria-hidden="true"></i> Lista de usuários</a>
+            <a href="{{ route('users.create') }}"><i class="bi bi-person-plus" aria-hidden="true"></i> Cadastrar usuário</a>
+        </nav>
+        <p class="feux-us-g27__nota" role="status">
+            <strong>{{ $users->count() }}</strong> {{ $users->count() === 1 ? 'usuário encontrado' : 'usuários encontrados' }}.
+            O bloqueio de acesso e a exclusão seguem as permissões atuais do sistema.
+        </p>
+
         @if (session('success'))
             <div class="alert alert-success">
                 {{ session('success') }}
             </div>
         @endif
 
-        <div class="table-responsive">
-            <table class="table table-striped table-hover align-middle">
+        <span id="feux-us-g27-lista" class="feux-us-g27__ancora" aria-hidden="true"></span>
+        <div class="table-responsive feux-us-g27__tabela">
+            <table class="table table-striped table-hover align-middle feux-us-g27__table">
                 <thead>
                     <tr>
                         <th>ID</th>

@@ -8,81 +8,27 @@
 
 @section('content')
 
-<section class="container cadastro">
-
-```
-<h1>
-    <i class="bi bi-gear"></i> CADASTRO DE MONTADORA
-</h1>
-
-<div class="campos">
-
+<section class="container cadastro feux-moderno feux-montadoras-g17">
+    <x-list-header title="CADASTRAR MONTADORA" icon="bi-building" />
+    <p class="feux-montadoras-g17__intro-text">Cadastre uma montadora para disponibilizá-la no cadastro de modelos de veículos.</p>
     @if ($errors->any())
-
-        <div class="alert alert-danger">
-
-            <ul class="mb-0">
-
-                @foreach ($errors->all() as $error)
-                    <li>{{ $error }}</li>
-                @endforeach
-
-            </ul>
-
+        <div class="alert alert-danger text-start" role="alert">
+            <strong>Verifique o nome informado.</strong>
+            <ul class="mb-0">@foreach ($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul>
         </div>
-
     @endif
-
-    <form
-        action="{{ route('montadoras.store') }}"
-        method="POST"
-    >
-
+    <form method="POST" action="{{ route('montadoras.store') }}" data-feux-montadora-form>
         @csrf
-
-        <div class="row mb-3">
-
-            <div class="col-md-6">
-
-                <label
-                    class="form-label"
-                    for="nome"
-                >
-                    Montadora:*
-                </label>
-
-                <input
-                    type="text"
-                    class="form-control"
-                    id="nome"
-                    name="nome"
-                    value="{{ old('nome') }}"
-                    placeholder="Digite o nome da montadora"
-                    maxlength="255"
-                    required
-                >
-
-            </div>
-
-        </div>
-
-        <div class="col text-center mt-4">
-
-            <button
-                type="submit"
-                class="btn btn-success"
-            >
-                <i class="bi bi-check-lg"></i>
-                Cadastrar Montadora
+        @include('montadora._form', ['montadoraAtual' => null])
+        <div class="feux-montadoras-g17__form-acoes">
+            <a class="btn btn-outline-secondary" href="{{ route('montadoras.index') }}">
+                <i class="bi bi-arrow-left" aria-hidden="true"></i> Voltar
+            </a>
+            <button type="submit" class="btn btn-primary">
+                <i class="bi bi-check-lg" aria-hidden="true"></i> Cadastrar montadora
             </button>
-
         </div>
-
     </form>
-
-</div>
-```
-
 </section>
 
 @endsection

@@ -1,8 +1,17 @@
 @extends('layouts.layout')
 
 @section('content')
-<section class="container cadastro feux-moderno">
+<section class="container cadastro feux-moderno" data-feux-cr-g22>
     <h1><i class="bi bi-cash-stack"></i> CONTA A RECEBER #{{ str_pad($contaReceber->id, 6, '0', STR_PAD_LEFT) }}</h1>
+
+    {{-- G22: atalhos somente de leitura; formulários de anexos e estorno não são duplicados. --}}
+    <nav class="feux-cr-g22__nav" aria-label="Seções da conta a receber">
+        <a href="#feux-cr-g22-resumo"><i class="bi bi-graph-up" aria-hidden="true"></i> Resumo</a>
+        <a href="#feux-cr-g22-dados"><i class="bi bi-info-circle" aria-hidden="true"></i> Dados</a>
+        <a href="#feux-cr-g22-anexos"><i class="bi bi-paperclip" aria-hidden="true"></i> Anexos</a>
+        <a href="#feux-cr-g22-parcelas"><i class="bi bi-calendar-check" aria-hidden="true"></i> Parcelas</a>
+        <a href="#feux-cr-g22-recebimentos"><i class="bi bi-wallet2" aria-hidden="true"></i> Recebimentos</a>
+    </nav>
 
     @if(session('success'))
         <div class="alert alert-success">{{ session('success') }}</div>
@@ -23,7 +32,7 @@
     @endif
 
     {{-- RESUMO FINANCEIRO --}}
-    <div class="row mb-4">
+    <div class="row mb-4 feux-cr-g22__resumo" id="feux-cr-g22-resumo">
         <div class="col-md-3 mb-3">
             <div class="card h-100">
                 <div class="card-body">
@@ -62,7 +71,7 @@
     </div>
 
     {{-- DADOS DA CONTA --}}
-    <div class="card mb-4">
+    <div class="card mb-4 feux-cr-g22__secao" id="feux-cr-g22-dados">
         <div class="card-header"><i class="bi bi-info-circle"></i> Dados da Conta</div>
         <div class="card-body">
             <div class="row">
@@ -143,7 +152,7 @@
     </div>
 
     {{-- DOCUMENTOS E ANEXOS --}}
-    <div class="card mb-4">
+    <div class="card mb-4 feux-cr-g22__secao" id="feux-cr-g22-anexos">
         <div class="card-header d-flex justify-content-between align-items-center gap-2 flex-wrap">
             <span>
                 <i class="bi bi-paperclip"></i>
@@ -505,7 +514,7 @@
     </div>
 
     {{-- PARCELAS --}}
-    <div class="card mb-4">
+    <div class="card mb-4 feux-cr-g22__secao" id="feux-cr-g22-parcelas">
         <div class="card-header">
             <i class="bi bi-calendar-check"></i> Parcelas
             <span class="badge bg-secondary ms-1">{{ $contaReceber->parcelas->count() }}</span>
@@ -578,7 +587,7 @@
     </div>
 
     {{-- HISTÓRICO DE RECEBIMENTOS --}}
-    <div class="card mb-4">
+    <div class="card mb-4 feux-cr-g22__secao" id="feux-cr-g22-recebimentos">
         <div class="card-header"><i class="bi bi-wallet2"></i> Histórico de Recebimentos</div>
 
         <div class="card-body p-0">

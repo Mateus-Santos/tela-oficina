@@ -2,7 +2,7 @@
 
 @section('content')
 
-<section class="container cadastro feux-moderno">
+<section class="container cadastro feux-moderno" data-feux-cr-g22>
 
 
 <h1>
@@ -27,6 +27,14 @@
         {{ session('success') }}
     </div>
 @endif
+
+{{-- G22: links internos sem nova rota nem envio financeiro adicional. --}}
+<nav class="feux-cr-g22__nav" aria-label="Campos da edição da conta a receber">
+    <a href="#cliente_id"><i class="bi bi-person" aria-hidden="true"></i> Cliente e nota</a>
+    <a href="#categoria_financeira_id"><i class="bi bi-card-text" aria-hidden="true"></i> Dados financeiros</a>
+    <a href="#data_vencimento"><i class="bi bi-calendar3" aria-hidden="true"></i> Vencimento</a>
+    <a href="#feux-cr-g22-editar-acoes"><i class="bi bi-check2-circle" aria-hidden="true"></i> Conferir e salvar</a>
+</nav>
 
 <form data-feux-form="true"
     action="{{ route('contas-receber.update', $contaReceber) }}"
@@ -278,7 +286,7 @@
     </div>
 
     {{-- Botões --}}
-    <div class="col text-center">
+    <div class="col text-center" id="feux-cr-g22-editar-acoes">
 
         <a
             href="{{ route('contas-receber.show', $contaReceber) }}"
