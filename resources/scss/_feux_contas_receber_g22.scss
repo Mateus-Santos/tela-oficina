@@ -1,0 +1,78 @@
+/* FEUX G22 - exclusivamente as quatro telas administrativas de Contas a Receber.
+   Nao recalcula parcelas, saldos, recebimentos, descontos ou valores. */
+.cadastro[data-feux-cr-g22] {
+    min-width: 0;
+    text-align: left;
+    --feux-cr-g22-border: #cbd7e4;
+    :is(.card, .card-body, .table-responsive, .row, .campos) { min-width: 0; }
+    .feux-cr-g22__nav {
+        display: flex; flex-wrap: wrap; gap: .55rem;
+        padding: .7rem; margin: .75rem 0 1.15rem;
+        border: 1px solid var(--feux-cr-g22-border);
+        border-radius: .8rem; background: #fff;
+        a { display: inline-flex; align-items: center; gap: .4rem;
+            min-height: 2.75rem; padding: .5rem .8rem; border-radius: .55rem;
+            border: 1px solid #cddcee; background: #f3f8fe;
+            color: #174877; font-weight: 650; text-decoration: none;
+            &:hover { background: #e6f1fd; }
+            &:focus-visible { outline: 2px solid #205bb0; outline-offset: 2px; }
+        }
+    }
+    .feux-cr-g22__aviso { padding: .65rem .85rem; margin-bottom: 1rem;
+        background: #f7f9fc; border-left: 3px solid #5280b5; color: #3c5268; }
+    .feux-cr-g22__secao { scroll-margin-top: 7.5rem; }
+    :is(#feux-cr-g22-resumo, #feux-cr-g22-agenda, #feux-cr-g22-editar-acoes,
+        #filtros-contas-receber, #btn-cadastrar-conta) { scroll-margin-top: 7.5rem; }
+    .feux-cr-g22__resumo :is(h4, .fs-4) { overflow-wrap: anywhere; }
+    .feux-cr-g22__agenda-table { max-width: 100%; }
+    .feux-cr-g22__agenda-table .btn-group { flex-wrap: wrap; gap: .25rem; }
+    .feux-cr-g22__agenda-table .btn { min-height: 2.25rem; }
+    .feux-cr-g22__secao .table-responsive { max-width: 100%; overflow-x: auto; }
+}
+@media (max-width: 767.98px) {
+    .cadastro[data-feux-cr-g22] .feux-cr-g22__nav { padding: .6rem; }
+    .cadastro[data-feux-cr-g22] .feux-cr-g22__nav a { flex: 1 1 auto; justify-content: center; }
+    .cadastro[data-feux-cr-g22-list] .feux-cr-g22__agenda-table { overflow: visible; }
+    .cadastro[data-feux-cr-g22-list] .feux-cr-g22__agenda-table table { display: block; width: 100%; }
+    .cadastro[data-feux-cr-g22-list] .feux-cr-g22__agenda-table thead {
+        position: absolute; width: 1px; height: 1px; overflow: hidden;
+        clip-path: inset(50%); white-space: nowrap;
+    }
+    .cadastro[data-feux-cr-g22-list] .feux-cr-g22__agenda-table tbody {
+        display: grid; gap: .8rem; padding: .7rem;
+    }
+    .cadastro[data-feux-cr-g22-list] .feux-cr-g22__agenda-table tbody tr {
+        display: block; padding: .75rem; background: #fff;
+        border: 1px solid var(--feux-cr-g22-border); border-radius: .75rem;
+        box-shadow: 0 2px 8px rgba(20,42,66,.05);
+    }
+    .cadastro[data-feux-cr-g22-list] .feux-cr-g22__agenda-table tbody td {
+        display: grid; grid-template-columns: minmax(5.5rem,33%) minmax(0,1fr);
+        gap: .5rem; align-items: start; padding: .42rem 0;
+        min-width: 0; text-align: left !important;
+        border: 0; overflow-wrap: anywhere; white-space: normal;
+    }
+    .cadastro[data-feux-cr-g22-list] .feux-cr-g22__agenda-table tbody td::before {
+        color: #536579; font-size: .8rem; font-weight: 700;
+        align-self: center; line-height: 1.4;
+    }
+    .cadastro[data-feux-cr-g22-list] .feux-cr-g22__agenda-table tbody td:nth-child(1)::before { content: 'Conta'; }
+    .cadastro[data-feux-cr-g22-list] .feux-cr-g22__agenda-table tbody td:nth-child(2)::before { content: 'Parcela'; }
+    .cadastro[data-feux-cr-g22-list] .feux-cr-g22__agenda-table tbody td:nth-child(3)::before { content: 'Cliente'; }
+    .cadastro[data-feux-cr-g22-list] .feux-cr-g22__agenda-table tbody td:nth-child(4)::before { content: 'Descrição'; }
+    .cadastro[data-feux-cr-g22-list] .feux-cr-g22__agenda-table tbody td:nth-child(5)::before { content: 'Nota'; }
+    .cadastro[data-feux-cr-g22-list] .feux-cr-g22__agenda-table tbody td:nth-child(6)::before { content: 'Valor'; }
+    .cadastro[data-feux-cr-g22-list] .feux-cr-g22__agenda-table tbody td:nth-child(7)::before { content: 'Recebido'; }
+    .cadastro[data-feux-cr-g22-list] .feux-cr-g22__agenda-table tbody td:nth-child(8)::before { content: 'Saldo'; }
+    .cadastro[data-feux-cr-g22-list] .feux-cr-g22__agenda-table tbody td:nth-child(9)::before { content: 'Status'; }
+    .cadastro[data-feux-cr-g22-list] .feux-cr-g22__agenda-table tbody td:nth-child(10)::before { content: 'Ações'; }
+    .cadastro[data-feux-cr-g22-list] .feux-cr-g22__agenda-table .btn-group {
+        display: flex; justify-content: flex-start; align-items: stretch;
+        flex-wrap: wrap; gap: .45rem; width: 100%;
+    }
+    .cadastro[data-feux-cr-g22-list] .feux-cr-g22__agenda-table .btn-group > :is(form,a) { min-width: 2.75rem; }
+    .cadastro[data-feux-cr-g22-list] .feux-cr-g22__agenda-table .btn-group .btn { min-height: 2.75rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .cadastro[data-feux-cr-g22] { scroll-behavior: auto; }
+}
