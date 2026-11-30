@@ -36,6 +36,7 @@
 <section
     class="container cadastro feux-moderno"
     id="cadastro-conta-receber"
+    data-feux-cr-g22
     data-clientes-endpoint="{{ route('api.contas-receber.clientes.buscar') }}"
     data-notas-endpoint="{{ route('api.contas-receber.notas.buscar') }}"
 >
@@ -60,6 +61,15 @@
         </div>
     @endif
 
+    {{-- G22: atalhos visuais preservam o unico formulario oficial e o JS de parcelamento. --}}
+    <nav class="feux-cr-g22__nav" aria-label="Etapas do cadastro da conta a receber">
+        <a href="#feux-cr-g22-cliente-nota"><i class="bi bi-person-vcard" aria-hidden="true"></i> Cliente e nota</a>
+        <a href="#feux-cr-g22-dados"><i class="bi bi-file-earmark-text" aria-hidden="true"></i> Dados e valores</a>
+        <a href="#feux-cr-g22-parcelas"><i class="bi bi-calendar2-range" aria-hidden="true"></i> Parcelamento</a>
+        <a href="#btn-cadastrar-conta"><i class="bi bi-check2-circle" aria-hidden="true"></i> Conferir e cadastrar</a>
+    </nav>
+    <p class="feux-cr-g22__aviso">Confira cliente, nota, valores e parcelas antes de cadastrar. O servidor valida o registro.</p>
+
     <form data-feux-form="true"
         action="{{ route('contas-receber.store') }}"
         method="POST"
@@ -71,7 +81,7 @@
              CLIENTE E NOTA
         ========================================================== --}}
 
-        <div class="card mb-4">
+        <div class="card mb-4 feux-cr-g22__secao" id="feux-cr-g22-cliente-nota">
             <div class="card-header">
                 <h5 class="mb-0">
                     <i class="bi bi-person-vcard"></i>
@@ -304,7 +314,7 @@
              DADOS DA CONTA
         ========================================================== --}}
 
-        <div class="card mb-4">
+        <div class="card mb-4 feux-cr-g22__secao" id="feux-cr-g22-dados">
             <div class="card-header">
                 <h5 class="mb-0">
                     <i class="bi bi-card-text"></i>
@@ -485,7 +495,7 @@
              PARCELAMENTO
         ========================================================== --}}
 
-        <div class="card mb-4">
+        <div class="card mb-4 feux-cr-g22__secao" id="feux-cr-g22-parcelas">
             <div class="card-header">
                 <h5 class="mb-0">
                     <i class="bi bi-calendar2-range"></i>

@@ -8,7 +8,7 @@
 
 @section('content')
 
-<section class="container cadastro feux-moderno">
+<section class="container cadastro feux-moderno feux-vc-g19">
 
     <h1>
         <i class="bi bi-pencil-square"></i>
@@ -25,6 +25,18 @@
 
         @csrf
         @method('PATCH')
+
+        {-- G19: atalhos do mesmo formulario, sem alterar o POST/PATCH oficial. --}
+        <div class="feux-vc-g19__toolbar" aria-label="Navegação pelo formulário">
+            <nav class="feux-vc-g19__nav" aria-label="Seções do veículo">
+                <a href="#feux-vc-g19-responsaveis"><i class="bi bi-people" aria-hidden="true"></i> Responsáveis</a>
+                <a href="#feux-vc-g19-modelo"><i class="bi bi-car-front" aria-hidden="true"></i> Modelo</a>
+                <a href="#feux-vc-g19-dados"><i class="bi bi-card-text" aria-hidden="true"></i> Placa e dados</a>
+            </nav>
+            <button type="submit" class="btn btn-primary">
+                <i class="bi bi-check-lg" aria-hidden="true"></i> Salvar alterações
+            </button>
+        </div>
 
         @include('veiculosclientes._form')
 

@@ -2,7 +2,7 @@
 
 @section('content')
 
-<div class="container cadastro feux-moderno">
+<div class="container cadastro feux-moderno" data-feux-est-g26>
 
     <x-list-header
         title="ESTOQUE"
@@ -12,6 +12,15 @@
         create-icon="bi-plus-lg"
     />
 
+    {{-- G26: atalhos de leitura, sem registrar movimentacoes nem duplicar a tabela. --}}
+    <nav class="feux-est-g26__nav" aria-label="Navegação do estoque">
+        <a href="#feux-est-g26-resumo"><i class="bi bi-speedometer2" aria-hidden="true"></i> Resumo</a>
+        <a href="#feux-est-g26-filtros"><i class="bi bi-funnel" aria-hidden="true"></i> Filtros</a>
+        <a href="#feux-est-g26-produtos"><i class="bi bi-boxes" aria-hidden="true"></i> Produtos e ações</a>
+    </nav>
+    <p class="feux-est-g26__aviso" role="note">Esta listagem apresenta o estoque físico cadastrado na oficina. Consulte o histórico de cada produto para conferir entradas, saídas e ajustes já registrados.</p>
+
+    <span id="feux-est-g26-resumo" class="feux-est-g26__ancora" aria-hidden="true"></span>
     <div class="row g-3 mb-4">
 
         <div class="col-12 col-sm-6 col-lg-3">
@@ -95,6 +104,7 @@
         </div>
     @endif
 
+    <span id="feux-est-g26-filtros" class="feux-est-g26__ancora" aria-hidden="true"></span>
     <x-filtros-container
         action="{{ route('estoque.index') }}"
         id="filtros-estoque"
@@ -395,6 +405,13 @@
 
     </x-filtros-container>
 
+    <span id="feux-est-g26-produtos" class="feux-est-g26__ancora" aria-hidden="true"></span>
+    <p class="feux-est-g26__contagem" role="status">
+        <strong>{{ number_format($produtos->total(), 0, ',', '.') }}</strong>
+        {{ $produtos->total() === 1 ? 'produto encontrado' : 'produtos encontrados' }}.
+        <span>Ações individuais seguem as permissões e rotas existentes.</span>
+    </p>
+
     @if($produtos->isEmpty())
 
         @php
@@ -426,9 +443,9 @@
 
     @else
 
-        <div class="table-responsive">
+        <div class="table-responsive feux-est-g26__tabela">
 
-            <table class="table table-hover align-middle">
+            <table class="table table-hover align-middle feux-est-g26__table">
 
                 <thead>
 

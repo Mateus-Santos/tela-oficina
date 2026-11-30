@@ -1,0 +1,45 @@
+/* G24: apenas páginas internas de Produto, sem CSS global de catálogo/portal. */
+.cadastro[data-feux-produtos-g24] {
+    min-width: 0;
+    :is(.card, .card-body, .row, .produto-container, .produto-conteudo, .produto-item) { min-width: 0; }
+    .feux-prod-g24__nav {
+        display: flex; align-items: center; flex-wrap: wrap; gap: .55rem;
+        margin: .75rem 0 1rem; padding: .7rem;
+        border: 1px solid #ccdae9; border-radius: .8rem; background: #fff;
+        a { display: inline-flex; align-items: center; justify-content: center; gap: .4rem;
+            padding: .5rem .85rem; min-height: 2.75rem; color: #164b80;
+            background: #f0f6ff; border: 1px solid #cbdcef;
+            border-radius: .55rem; font-weight: 600; text-decoration: none;
+            &:hover { background: #e3eefc; }
+            &:focus-visible { outline: 2px solid #205bb0; outline-offset: 2px; }
+        }
+    }
+    .feux-prod-g24__aviso {
+        margin: 0 0 1rem; padding: .65rem .85rem;
+        border-left: 3px solid #547dab; background: #f5f8fc; color: #34506b;
+        overflow-wrap: anywhere;
+    }
+    .feux-prod-g24__anchor { display: block; position: relative; top: -7rem; visibility: hidden; }
+    #form-produto { scroll-margin-top: 7rem; }
+    .feux-prod-g24__nav a { overflow-wrap: anywhere; }
+    .produto-cabecalho-identificacao .badge { white-space: normal; max-width: 100%; text-align: left; }
+    .produto-container :is(.produto-nome, .produto-referencia, .produto-metrica) { overflow-wrap: anywhere; }
+    .produto-acoes :is(a, button) { min-height: 2.75rem; white-space: normal; }
+    .table-responsive { max-width: 100%; }
+    .pagination { flex-wrap: wrap; justify-content: center; }
+    :is(img, video) { max-width: 100%; height: auto; }
+}
+@media (max-width: 767.98px) {
+    .cadastro[data-feux-produtos-g24] {
+        .feux-prod-g24__nav { padding: .55rem; }
+        .feux-prod-g24__nav a { flex: 1 1 auto; }
+        .produto-acoes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
+        .produto-acoes > :is(a, form, button) { width: 100%; min-width: 0; }
+        .produto-acoes > form > button { width: 100%; }
+        .produto-container .produto-item-img { object-fit: contain; }
+        #form-produto { min-width: 0; }
+    }
+}
+@media (max-width: 420px) {
+    .cadastro[data-feux-produtos-g24-list] .produto-acoes { grid-template-columns: minmax(0, 1fr); }
+}

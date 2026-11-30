@@ -2,12 +2,12 @@
 
 @section('content')
 
-<section class="container cadastro py-4 feux-moderno">
+<section class="container cadastro py-4 feux-moderno feux-clientes-g18">
     <h1 class="mb-4">CADASTRO DE CLIENTE</h1>
 
     {{-- Exibição de erros de validação --}}
     @if ($errors->any())
-        <div class="alert alert-danger mb-4">
+        <div class="alert alert-danger mb-4" role="alert" tabindex="-1">
             <ul class="mb-0">
                 @foreach ($errors->all() as $error)
                     <li>{{ $error }}</li>
@@ -19,8 +19,31 @@
     <form data-feux-form="true" action="{{ route('clientes.store') }}" method="POST">
         @csrf
 
+        <div class="feux-clientes-g18__formtop" role="group" aria-label="Ações do cadastro de cliente">
+            <div>
+                <strong>Cadastro de cliente</strong>
+                <small>Preencha os dados e confirme as informações para salvar.</small>
+            </div>
+            <div class="feux-clientes-g18__formtop-actions">
+                <a href="{{ route('clientes.index') }}" class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-left" aria-hidden="true"></i> Voltar
+                </a>
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-check-circle" aria-hidden="true"></i> Cadastrar cliente
+                </button>
+            </div>
+        </div>
+        <nav class="feux-clientes-g18__nav" aria-label="Seções do cadastro">
+            @if(isset($pessoasSemCliente) && $pessoasSemCliente->count() > 0)
+                <a href="#feux-cliente-pessoa">Pessoa existente</a>
+            @endif
+            <a href="#feux-cliente-dados">Dados pessoais</a>
+            <a href="#feux-cliente-fidelidade">Fidelidade</a>
+            <a href="#feux-cliente-confirmacao">Confirmação</a>
+        </nav>
+
         @if(isset($pessoasSemCliente) && $pessoasSemCliente->count() > 0)
-            <div class="card mb-4 border-info">
+            <div id="feux-cliente-pessoa" class="card mb-4 border-info">
                 <div class="card-header bg-info text-black fw-bold">
                     Opção A: Transformar uma Pessoa já cadastrada em Cliente
                 </div>
@@ -44,7 +67,7 @@
         @endif
 
         {{-- Form para Nova Pessoa --}}
-        <div class="card mb-4">
+        <div id="feux-cliente-dados" class="card mb-4">
             <div class="card-header bg-dark text-white fw-bold">
                 Dados Pessoais (Nova Pessoa)
             </div>
@@ -99,7 +122,7 @@
         </div>
 
         {{-- Dados do Cliente (Pontos) --}}
-        <div class="card mb-4">
+        <div id="feux-cliente-fidelidade" class="card mb-4">
             <div class="card-header bg-secondary text-white fw-bold">
                 Dados do Cliente
             </div>
@@ -114,7 +137,7 @@
         </div>
 
         {{-- Confirmação e Submissão --}}
-        <div class="row mb-3">
+        <div id="feux-cliente-confirmacao" class="row mb-3">
             <div class="col">
                 <div class="form-check">
                     <input class="form-check-input" type="checkbox" id="confirmacao" required>

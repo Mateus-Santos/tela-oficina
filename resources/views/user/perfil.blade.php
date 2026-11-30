@@ -1,11 +1,23 @@
 @extends('layouts.layout')
 
 @section('content')
-    <section class="container cadastro py-4">
-        <h1 class="mb-4">
+    <section class="container cadastro py-4 feux-pf-g29" data-feux-perfil-g29>
+        <h1 class="mb-4 feux-pf-g29__titulo">
             <i class="bi bi-person-gear"></i>
             MEU PERFIL
         </h1>
+
+        {{-- FEUX G29: atalhos visuais; uma unica operacao de atualizacao permanece no formulario original. --}}
+        <nav class="feux-pf-g29__atalhos" aria-label="Navegação do meu perfil">
+            <a href="#feux-pf-g29-identidade"><i class="bi bi-person" aria-hidden="true"></i> Identificação</a>
+            <a href="#feux-pf-g29-contato"><i class="bi bi-telephone" aria-hidden="true"></i> Documentos e contato</a>
+            <a href="#feux-pf-g29-acesso"><i class="bi bi-shield-lock" aria-hidden="true"></i> Acesso</a>
+            <a href="#feux-pf-g29-salvar"><i class="bi bi-check-circle" aria-hidden="true"></i> Salvar</a>
+        </nav>
+        <p class="feux-pf-g29__aviso" role="note">
+            <i class="bi bi-info-circle" aria-hidden="true"></i>
+            Atualize seus dados de contato. O perfil de acesso não pode ser modificado nesta página.
+        </p>
 
         @if ($errors->any())
             <div class="alert alert-danger">
@@ -26,13 +38,13 @@
         <form
             action="{{ route('perfil.update') }}"
             method="POST"
-            class="row g-3"
+            class="row g-3 feux-pf-g29__form"
         >
             @csrf
             @method('PUT')
 
-            <div class="campos">
-                <div class="row mb-3">
+            <div class="campos feux-pf-g29__campos">
+                <div id="feux-pf-g29-identidade" class="row mb-3 feux-pf-g29__secao">
                     <div class="col-md-6">
                         <label
                             class="form-label"
@@ -78,7 +90,7 @@
                     </div>
                 </div>
 
-                <div class="row mb-3">
+                <div id="feux-pf-g29-contato" class="row mb-3 feux-pf-g29__secao">
                     <div class="col-md-3">
                         <label
                             class="form-label"
@@ -164,7 +176,7 @@
                     </div>
                 </div>
 
-                <div class="row mb-3">
+                <div id="feux-pf-g29-acesso" class="row mb-3 feux-pf-g29__secao">
                     <div class="col-md-3">
                         <label
                             class="form-label"
@@ -204,7 +216,7 @@
                 </div>
             </div>
 
-            <div class="col text-center">
+            <div id="feux-pf-g29-salvar" class="col text-center feux-pf-g29__salvar">
                 <button
                     type="submit"
                     class="btn btn-success"

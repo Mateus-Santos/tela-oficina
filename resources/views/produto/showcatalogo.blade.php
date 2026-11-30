@@ -1,11 +1,19 @@
 @extends('layouts.layout')
 
 @section('content')
-<section class="container cadastro py-3">
+<section class="container cadastro py-3" data-feux-produtos-g24>
     <div class="d-flex justify-content-between align-items-center gap-3 mb-4">
         <h1 class="h3 mb-0"><i class="bi bi-box-seam"></i> Detalhes do produto</h1>
         <a href="{{ route('produtos.index') }}" class="btn btn-secondary">Voltar à lista</a>
     </div>
+
+    {{-- G24: catálogo externo segue em modo de consulta até habilitação explícita. --}}
+    <nav class="feux-prod-g24__nav" aria-label="Seções da referência de catálogo">
+        <a href="#feux-prod-g24-catalogo-detalhes"><i class="bi bi-info-circle" aria-hidden="true"></i> Referência</a>
+        <a href="#feux-prod-g24-catalogo-aplicacoes"><i class="bi bi-car-front" aria-hidden="true"></i> Aplicações informadas</a>
+    </nav>
+    <p class="feux-prod-g24__aviso" role="note">Referência externa: preço sugerido e estoque observado no fornecedor não representam preço manual nem disponibilidade física confirmada na oficina.</p>
+    <span id="feux-prod-g24-catalogo-detalhes" class="feux-prod-g24__anchor" aria-hidden="true"></span>
 
     <div class="card mb-4">
         <div class="card-body">
@@ -99,6 +107,7 @@
         </div>
     @endif
 
+    <span id="feux-prod-g24-catalogo-aplicacoes" class="feux-prod-g24__anchor" aria-hidden="true"></span>
     <div class="card mb-4">
         <div class="card-header"><strong><i class="bi bi-car-front"></i> Aplicações veiculares ({{ $aplicacoesTecnicas->total() }})</strong></div>
         <div class="card-body">

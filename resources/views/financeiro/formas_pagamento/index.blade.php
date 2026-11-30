@@ -2,9 +2,8 @@
 
 @section('content')
 
-<section class="container cadastro">
+<section class="container cadastro feux-moderno feux-fp-g21">
 
-```
 <h1>
     <i class="bi bi-credit-card-fill"></i> FORMAS DE PAGAMENTO
 </h1>
@@ -31,6 +30,13 @@
     </div>
 @endif
 
+<section class="feux-fp-g21__resumo" aria-label="Resultado da consulta de formas de pagamento">
+    <div><strong>{{ number_format($formasPagamento->total(), 0, ',', '.') }}</strong>
+        <span>{{ $formasPagamento->total() === 1 ? 'forma de pagamento cadastrada' : 'formas de pagamento cadastradas' }}</span>
+    </div>
+    <p class="mb-0">O status ativo/inativo influencia a seleção em operações financeiras. Confira antes de editar ou excluir.</p>
+</section>
+
 <div class="d-flex justify-content-end mb-4">
     <a href="{{ route('formas-pagamento.create') }}" class="btn btn-success">
         <i class="bi bi-plus-circle"></i>
@@ -38,7 +44,7 @@
     </a>
 </div>
 
-<div class="table-responsive">
+<div class="table-responsive d-none d-lg-block feux-fp-g21__desktop">
 
     <table class="table table-striped table-hover align-middle">
 
@@ -139,12 +145,53 @@
 
 </div>
 
+
+{{-- G21: representacao mobile dos mesmos registros, sem nova consulta ou operacao. --}}
+<div class="feux-fp-g21__mobile d-lg-none" aria-label="Formas de pagamento em cartões">
+    <div class="row g-3">
+        @foreach ($formasPagamento as $formaPagamento)
+            <div class="col-12 col-md-6">
+                <article class="card feux-fp-g21__card h-100" aria-label="Forma de pagamento {{ $formaPagamento->nome }}">
+                    <div class="card-body d-flex flex-column gap-3">
+                        <div class="d-flex justify-content-between align-items-start gap-2">
+                            <h2 class="h6 mb-0 text-break">{{ $formaPagamento->nome }}</h2>
+                            @if ($formaPagamento->ativo)
+                                <span class="badge text-bg-success">Ativo</span>
+                            @else
+                                <span class="badge text-bg-secondary">Inativo</span>
+                            @endif
+                        </div>
+                        <dl class="feux-fp-g21__dados mb-0">
+                            <div><dt>ID</dt><dd>#{{ $formaPagamento->id }}</dd></div>
+                            <div><dt>Cadastrado</dt><dd>{{ $formaPagamento->created_at?->format('d/m/Y') ?: 'Não informado' }}</dd></div>
+                        </dl>
+                        <div class="feux-fp-g21__acoes mt-auto">
+                            <a class="btn btn-outline-primary" href="{{ route('formas-pagamento.edit', $formaPagamento) }}"
+                               aria-label="Editar forma de pagamento {{ $formaPagamento->nome }}">
+                                <i class="bi bi-pencil-square" aria-hidden="true"></i> Editar
+                            </a>
+                            <form action="{{ route('formas-pagamento.destroy', $formaPagamento) }}" method="POST"
+                                  onsubmit="return confirm('Tem certeza que deseja excluir esta forma de pagamento?');">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="btn btn-outline-danger w-100"
+                                        aria-label="Excluir forma de pagamento {{ $formaPagamento->nome }}">
+                                    <i class="bi bi-trash" aria-hidden="true"></i> Excluir
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </article>
+            </div>
+        @endforeach
+    </div>
+</div>
+
 @if ($formasPagamento->hasPages())
     <div class="d-flex justify-content-center mt-4">
         {{ $formasPagamento->links() }}
     </div>
 @endif
-```
 
 </section>
 

@@ -23,9 +23,23 @@
 @use './_feux_compras_conferencia_v3.scss';
 @use './_feux_compras_aprovacao_v4.scss';
 
+@use './_feux_veiculos_clientes_g19.scss';
+@use './_feux_fornecedores_g20.scss';
+@use './_feux_formas_pagamento_g21.scss';
+@use './_feux_contas_receber_g22.scss';
+@use './_feux_contas_pagar_g23.scss';
+@use './_feux_produtos_g24.scss';
+@use './_feux_movimentacoes_estoque_g25.scss';
+@use './_feux_estoque_g26.scss';
+@use './_feux_usuarios_g27.scss';
+@use './_feux_portal_notas_cliente_g28.scss';
+@use './_feux_perfil_g29.scss';
 @use './_feux_contraste_claro.scss';
+@use './_feux_clientes_g18.scss';
 @use './_feux_compras_visual_g10.scss';
 @use './_feux_os_nucleo_g13.scss';
 @use './_feux_compras_fluxo_g14.scss';
 @use './_feux_devolucoes_g15.scss';
 @use './_feux_veiculos_g16.scss';
+@use './_feux_montadoras_g17.scss';
+@use './_feux_ui_base_p00.scss';

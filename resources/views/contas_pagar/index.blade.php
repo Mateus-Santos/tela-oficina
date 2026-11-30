@@ -1,7 +1,7 @@
 @extends('layouts.layout')
 
 @section('content')
-<div class="container cadastro feux-moderno">
+<div class="container cadastro feux-moderno" data-feux-cp-g23 data-feux-cp-g23-list>
     <x-list-header
         title="LISTAR CONTAS A PAGAR"
         icon="bi-wallet2"
@@ -9,6 +9,13 @@
         create-text="Nova Conta"
         create-icon="bi-plus-lg"
     />
+
+    {{-- G23: atalhos apenas de navegacao; status e valores originais preservados. --}}
+    <nav class="feux-cp-g23__nav" aria-label="Seções de contas a pagar">
+        <a href="#feux-cp-g23-resumo"><i class="bi bi-graph-up" aria-hidden="true"></i> Resumo</a>
+        <a href="#feux-cp-g23-filtros"><i class="bi bi-funnel" aria-hidden="true"></i> Filtros</a>
+        <a href="#feux-cp-g23-agenda"><i class="bi bi-calendar-check" aria-hidden="true"></i> Agenda</a>
+    </nav>
 
     @if(session('success'))
         <div class="alert alert-success alert-dismissible fade show" role="alert">
@@ -26,7 +33,7 @@
         </div>
     @endif
 
-    <div class="row g-3 mb-4">
+    <div class="row g-3 mb-4 feux-cp-g23__resumo" id="feux-cp-g23-resumo">
         <div class="col-12 col-md-6 col-xl-3">
             <div class="card h-100 shadow-sm border-0">
                 <div class="card-body">
@@ -92,6 +99,7 @@
         </div>
     </div>
 
+    <span id="feux-cp-g23-filtros" class="feux-cp-g23__anchor" aria-hidden="true"></span>
     <x-filtros-container action="{{ route('contas-pagar.index') }}">
         <div class="row g-3">
             <div class="col-12 col-md-4">
@@ -240,7 +248,7 @@
                 );
         @endphp
 
-        <div class="d-flex align-items-center justify-content-between mb-3">
+        <div class="d-flex align-items-center justify-content-between mb-3" id="feux-cp-g23-agenda">
             <div>
                 <h5 class="mb-1">
                     Agenda de pagamentos
@@ -374,7 +382,7 @@
                     </div>
                 </div>
 
-                <div class="table-responsive">
+                <div class="table-responsive feux-cp-g23__agenda-table">
                     <table class="table table-hover align-middle mb-0">
                         <thead>
                             <tr>
