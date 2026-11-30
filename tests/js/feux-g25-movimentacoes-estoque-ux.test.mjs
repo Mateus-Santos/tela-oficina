@@ -18,7 +18,9 @@ test('G25 modifica somente a view administrativa de movimentacoes com CSS propri
 test('G25 preserva todos os filtros e rotas de navegacao existentes',()=>{
  const s=read(p),o=before(p);
  assert.deepEqual(fields(s),fields(o));
- assert.deepEqual(routes(s),[...routes(o),'estoque.index'].sort());
+ assert.deepEqual(routes(s),routes(o));
+ const antesG25 = execFileSync('git',['show',`2b12af7b42874c02ad9926548f2a60afd5d7c2f6:${p}`],{encoding:'utf8'});
+ assert.deepEqual(routes(s),[...routes(antesG25),'estoque.index'].sort());
  for(const f of ['produto_id','produto','tipo','data_inicio','data_fim']) assert.match(s,new RegExp(`name="${f}"`));
  assert.equal(count(s,'<x-filtros-container'),count(o,'<x-filtros-container'));
  assert.equal(count(s,'<x-slot:primary>'),count(o,'<x-slot:primary>'));
