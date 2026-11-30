@@ -2,7 +2,7 @@
 
 @section('content')
 
-<div class="container cadastro feux-moderno feux-compras-visual-g10">
+<div class="container cadastro feux-moderno feux-compras-g14 feux-compras-visual-g10">
 
 @php
     $itensParaEstoque = $compra->itens->filter(
@@ -35,18 +35,34 @@
 @endphp
 
 <x-list-header title="VISUALIZAR COMPRA" icon="bi-cart-check" />
-<nav class="feux-compras-v2__navegacao mb-4" aria-label="Seções da compra">
-    <a href="#feux-compra-situacao"><i class="bi bi-clipboard-check" aria-hidden="true"></i> Situação</a>
-    <a href="#devolucoes-compra-titulo"><i class="bi bi-arrow-return-left" aria-hidden="true"></i> Devoluções</a>
+<nav class="feux-compras-g14__show-toolbar" aria-label="Acoes rapidas da compra">
+    <div class="feux-compras-g14__show-heading">
+        <strong>Compra #{{ $compra->id }}</strong>
+        <span>{{ ucfirst($compra->status) }} · NF {{ $compra->numero_nf }}</span>
+    </div>
+    <div class="feux-compras-g14__show-actions">
+        <a href="{{ route('compras.index') }}" class="btn btn-outline-secondary"><i class="bi bi-arrow-left" aria-hidden="true"></i> Voltar</a>
+        @if ($compra->status === 'pendente')
+            <a href="{{ route('compras.edit', $compra) }}" class="btn btn-primary"><i class="bi bi-pencil" aria-hidden="true"></i> Editar</a>
+        @elseif ($compra->status === 'conferindo')
+            <a href="#feux-compra-g14-itens" class="btn btn-primary"><i class="bi bi-clipboard-check" aria-hidden="true"></i> Conferir itens</a>
+            @if ($todosItensConferidos)
+                <button type="button" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#modalAprovarCompra"><i class="bi bi-check-circle" aria-hidden="true"></i> Aprovar</button>
+            @endif
+        @endif
+        <a href="{{ route('compras.duplicar', $compra) }}" class="btn btn-outline-primary"><i class="bi bi-files" aria-hidden="true"></i> Duplicar</a>
+        <a href="#feux-compra-g14-acoes" class="btn btn-outline-secondary">Mais operacoes</a>
+    </div>
+</nav>
+<nav class="feux-compras-v2__navegacao feux-compras-g14__sections mb-4" aria-label="Secoes da compra">
+    <a href="#feux-compra-situacao"><i class="bi bi-clipboard-check" aria-hidden="true"></i> Situacao</a>
+    <a href="#feux-compra-g14-itens"><i class="bi bi-box-seam" aria-hidden="true"></i> Produtos</a>
+    <a href="#feux-compra-g14-anexos"><i class="bi bi-paperclip" aria-hidden="true"></i> Anexos</a>
+    <a href="#devolucoes-compra-titulo"><i class="bi bi-arrow-return-left" aria-hidden="true"></i> Devolucoes</a>
     @if($compra->status === 'aprovada')
-        <a href="#feux-compra-integracoes"><i class="bi bi-box-seam" aria-hidden="true"></i> Estoque e financeiro</a>
+        <a href="#feux-compra-integracoes"><i class="bi bi-diagram-3" aria-hidden="true"></i> Estoque e financeiro</a>
     @endif
 </nav>
-<div class="d-flex justify-content-end mb-3">
-    <a href="{{ route('compras.duplicar', $compra) }}" class="btn btn-outline-primary">
-        <i class="bi bi-files"></i> Duplicar Compra
-    </a>
-</div>
 
 @php
     $d04ValorLiquido = app(\App\Services\Compra\ValorDevidoCompra::class)
@@ -358,6 +374,7 @@
     </div>
 @endif
 
+<span id="feux-compra-g14-anexos" class="feux-compras-g14__anchor" tabindex="-1"></span>
 {{-- ANEXOS --}}
 <div class="card shadow-sm mb-4">
     <div class="card-body">
@@ -786,6 +803,7 @@
     </div>
 </div>
 
+<span id="feux-compra-g14-itens" class="feux-compras-g14__anchor" tabindex="-1"></span>
 {{-- ITENS --}}
 <div class="card shadow-sm mb-4">
     <div class="card-body">
@@ -819,6 +837,13 @@
                     data-feux-conferencia-v3
                 >
                     @csrf
+                    <div class="feux-compras-g14__conferencia-head">
+                        <div>
+                            <strong>Conferencia dos itens</strong>
+                            <small>Informe as quantidades e revise a previa. O registro so ocorre ao salvar.</small>
+                        </div>
+                        <button type="submit" class="btn btn-primary"><i class="bi bi-save" aria-hidden="true"></i> Salvar conferencia</button>
+                    </div>
                     <div class="alert alert-secondary mt-3 mb-3" role="status" aria-live="polite" data-feux-conferencia-resumo>
                         Conferência física: informe recebido, avarias e aceite. Divergências exigem justificativa (mínimo de 5 caracteres).
                     </div>
@@ -1095,6 +1120,7 @@
     </div>
 @endif
 
+<span id="feux-compra-g14-acoes" class="feux-compras-g14__anchor" tabindex="-1"></span>
 {{-- AÇÕES DA COMPRA --}}
 <div class="card shadow-sm mb-4">
     <div class="card-body">

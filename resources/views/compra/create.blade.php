@@ -2,7 +2,7 @@
 
 @section('content')
 
-<div class="container cadastro feux-compra feux-moderno">
+<div class="container cadastro feux-compra feux-moderno feux-compras-g14">
 
     <x-list-header
         title="CADASTRAR COMPRA"

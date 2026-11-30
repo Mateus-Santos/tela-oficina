@@ -23,6 +23,31 @@
     <script type="application/json" id="compra-erros-json">@json($errors->getMessages())</script>
 @endif
 
+{{-- G14: acoes de salvamento duplicadas visualmente, mesmo submit Laravel. --}}
+<nav class="feux-compras-g14__toolbar" aria-label="Acoes rapidas do formulario de compra">
+    <div class="feux-compras-g14__summary" role="status" aria-live="polite" aria-atomic="true">
+        <strong>{{ $isEdit ? 'Editar Compra #'.$compra->id : 'Nova Compra' }}</strong>
+        <span data-feux-g14-qtd>Itens: carregando...</span>
+        <span data-feux-g14-total>Valor: calculando...</span>
+    </div>
+    <div class="feux-compras-g14__links" aria-label="Ir para secao">
+        <a href="#feux-compra-g14-dados">Dados</a>
+        <a href="#feux-compra-g14-itens">Produtos</a>
+        <a href="#feux-compra-g14-valores">Valores</a>
+        @unless($isEdit)
+            <a href="#feux-compra-g14-anexos">Anexos</a>
+        @endunless
+    </div>
+    <div class="feux-compras-g14__cta">
+        <a class="btn btn-outline-secondary" href="{{ $isEdit ? route('compras.show', $compra) : route('compras.index') }}">Voltar sem salvar</a>
+        <button class="btn btn-primary" type="submit" data-feux-g14-salvar-topo>
+            <i class="bi bi-check-lg" aria-hidden="true"></i>
+            {{ $isEdit ? 'Atualizar Compra' : 'Cadastrar Compra' }}
+        </button>
+    </div>
+</nav>
+
+<span id="feux-compra-g14-dados" class="feux-compras-g14__anchor" tabindex="-1"></span>
 {{-- DADOS DA COMPRA --}}
 <div class="row g-3">
 
@@ -162,6 +187,7 @@
     </div>
 </div>
 
+<span id="feux-compra-g14-itens" class="feux-compras-g14__anchor" tabindex="-1"></span>
 {{-- ITENS --}}
 <div class="mt-4">
     <div class="d-flex align-items-center justify-content-between gap-2 mb-3">
@@ -438,6 +464,7 @@
     </div>
 </div>
 
+<span id="feux-compra-g14-valores" class="feux-compras-g14__anchor" tabindex="-1"></span>
 {{-- VALORES --}}
 <div class="card shadow-sm mt-4">
     <div class="card-body">
@@ -590,6 +617,7 @@
     >{{ old('observacoes', $compra->observacoes ?? '') }}</textarea>
 </div>
 
+<span id="feux-compra-g14-anexos" class="feux-compras-g14__anchor" tabindex="-1"></span>
 {{-- ANEXOS --}}
 @if (!$isEdit)
     @php
