@@ -1,0 +1,47 @@
+/* FEUX G17 - exclusivo das telas administrativas de Montadora. */
+.cadastro.feux-montadoras-g17 {
+  .feux-montadoras-g17__intro {
+    display:flex; align-items:center; justify-content:space-between;
+    gap:12px; flex-wrap:wrap; margin:6px 0 20px;
+  }
+  .feux-montadoras-g17__intro p { color:#42576c; margin:0; line-height:1.6; }
+  .feux-montadoras-g17__filtros {
+    padding:16px; background:#fff; border:1px solid #d5dfea;
+    border-radius:14px; margin-bottom:14px;
+  }
+  .feux-montadoras-g17__filtros-linha { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+  .feux-montadoras-g17__filtros-linha .form-control { flex:1 1 230px; min-width:0; }
+  .feux-montadoras-g17__resumo {
+    display:flex; align-items:center; justify-content:space-between; gap:8px;
+    flex-wrap:wrap; background:#fff; color:#1e3954; border:1px solid #d5dfea;
+    border-radius:12px; padding:11px 15px; margin-bottom:16px;
+  }
+  .feux-montadoras-g17__resumo strong { font-size:1.16rem; }
+  .feux-montadoras-g17__resumo small { color:#42576c; }
+  .feux-montadoras-g17__mobile { display:grid; gap:12px; margin-bottom:14px; }
+  .feux-montadoras-g17__card {
+    padding:16px; border:1px solid #d1ddea; border-radius:14px;
+    background:#fff; min-width:0; overflow-wrap:anywhere;
+  }
+  .feux-montadoras-g17__card small { display:block; font-size:.8rem; color:#52677b; }
+  .feux-montadoras-g17__card h2 { font-size:1.1rem; color:#17314e; margin:8px 0 16px; }
+  .feux-montadoras-g17__acoes { display:flex; gap:8px; flex-wrap:wrap; }
+  .feux-montadoras-g17__acoes form { margin:0; display:flex; }
+  .feux-montadoras-g17__aviso { font-size:.86rem; color:#43586c; margin:12px 0 0; }
+  .feux-montadoras-g17__intro-text { color:#42576c; margin-bottom:18px; line-height:1.55; }
+  .feux-montadoras-g17__formulario h2 { font-size:1.08rem; color:#18324e; margin-bottom:8px; }
+  .feux-montadoras-g17__form-acoes {
+    display:flex; gap:10px; flex-wrap:wrap; justify-content:flex-end; margin:20px 0 2px;
+  }
+  :is(.feux-montadoras-g17__acoes,.feux-montadoras-g17__form-acoes) .btn:focus-visible {
+    outline:3px solid #175fb1; outline-offset:2px;
+  }
+  [aria-invalid="true"] { border-color:#b42318; }
+}
+@media(max-width:767.98px) {
+  .cadastro.feux-montadoras-g17 {
+    .feux-montadoras-g17__filtros-linha > :is(.btn,.form-control) { width:100%; flex:1 1 100%; }
+    .feux-montadoras-g17__form-acoes { justify-content:stretch; }
+    .feux-montadoras-g17__form-acoes > .btn { flex:1 1 145px; }
+  }
+}
