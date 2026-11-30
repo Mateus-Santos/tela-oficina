@@ -77,7 +77,8 @@ jobs:
         run: |
           bash -n scripts/deploy.sh scripts/production/deploy_release.sh scripts/production/database_release.sh \
             scripts/production/backup_release.sh scripts/production/storage_release.sh \
-            scripts/production/mysql_restore_check.sh
+            scripts/production/mysql_restore_check.sh scripts/production/ensaio_schema_release.sh
+          php -l scripts/production/verificar_migrations_release.php
           bash tests/deploy/test_deploy.sh
           BACKUP_TEST_MYSQL=1 bash tests/deploy/test_backup_gate.sh
           bash -n scripts/production/diagnosticar_conta_pagar_readonly.sh
@@ -324,10 +325,14 @@ jobs:
           bash -n scripts/production/backup_release.sh
           bash -n scripts/production/storage_release.sh
           bash -n scripts/production/mysql_restore_check.sh
+          bash -n scripts/production/ensaio_schema_release.sh
+          php -l scripts/production/verificar_migrations_release.php
           bash -n scripts/deploy.sh
           test -f tests/deploy/test_deploy.sh
           test -f tests/deploy/test_backup_gate.sh
           test -f scripts/production/preflight_l02c.php
+          test -f scripts/production/ensaio_schema_release.sh
+          test -f scripts/production/verificar_migrations_release.php
           php -l scripts/production/preflight_l02c.php
           test -f compose.prod.yml
           test -f docker/production/Dockerfile.app
@@ -504,6 +509,8 @@ jobs:
             scripts/production/backup_release.sh \
             scripts/production/storage_release.sh \
             scripts/production/mysql_restore_check.sh \
+            scripts/production/ensaio_schema_release.sh \
+            scripts/production/verificar_migrations_release.php \
             scripts/production/preflight_l02c.php \
             "$REMOTE_USER@$REMOTE_HOST:$DEPLOY_DIR/releases/$TAG/"
 
