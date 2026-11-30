@@ -24,7 +24,7 @@ idx=[s.index(x) for x in points]
 if idx != sorted(idx): raise SystemExit('RELEASE_PRECUT_BLOQUEADO: ordem incorreta')
 if 'bash "$RELEASE/database_release.sh" migrate "$TAG"' in s:
     raise SystemExit('RELEASE_PRECUT_BLOQUEADO: migration depois da troca')
-for x in ['--no-deps --no-build --pull never --entrypoint php app',
+for x in ['--no-deps --pull never --entrypoint php app',
           'verificar_migrations_release.php antes',
           'verificar_migrations_release.php depois']:
     if x not in bs: raise SystemExit('RELEASE_PRECUT_BLOQUEADO: '+x)
@@ -45,5 +45,19 @@ scp=w.partition('      - name: Enviar somente configuracao e script')[2].partiti
 for x in ['scripts/production/ensaio_schema_release.sh',
           'scripts/production/verificar_migrations_release.php']:
     if scp.count(x)!=1: raise SystemExit('RELEASE_PRECUT_BLOQUEADO: scp precisa enviar '+x)
+# Regressao real do parser CLI, sem tocar no daemon, MySQL ou VPS.
+# O Compose run nao possui --no-build (essa flag pertence a up/create).
+import subprocess
+help_result = subprocess.run(
+    ['docker', 'compose', 'run', '--help'],
+    check=True, capture_output=True, text=True
+)
+for flag in ['--rm', '--no-deps', '--pull', '--entrypoint']:
+    if flag not in help_result.stdout:
+        raise SystemExit(f'RELEASE_PRECUT_BLOQUEADO: Compose run sem {flag}')
+precut_section = bs.split('elif [[ "$MODO" == precut ]]', 1)[1].split('\nelse\n', 1)[0]
+if '--no-build' in precut_section:
+    raise SystemExit('RELEASE_PRECUT_BLOQUEADO: --no-build invalido em compose run')
+print('COMPOSE_RUN_FLAGS_REAIS=APROVADAS')
 print('TESTE_RELEASE_PRECUT_OK: backup -> clone -> migration -> troca de imagens -> HTTPS')
 PY_TEST
