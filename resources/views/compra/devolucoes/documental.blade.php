@@ -1,7 +1,7 @@
 @extends('layouts.layout')
 
 @section('content')
-<div class="container cadastro feux-compra">
+<div class="container cadastro feux-compra feux-compras-visual-g10">
     <x-list-header title="DEVOLUÇÃO DOCUMENTADA DE COMPRA" icon="bi-arrow-return-left" />
 
     <div class="alert alert-warning text-start" role="alert">

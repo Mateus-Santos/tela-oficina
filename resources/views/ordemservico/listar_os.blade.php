@@ -2,7 +2,7 @@
 
 @section('content')
 
-<div class="container cadastro feux-moderno">
+<div class="container cadastro feux-moderno feux-os-g13">
 
     <x-list-header
         title="LISTAR ORDENS DE SERVIÇO"
@@ -33,6 +33,13 @@
         </div>
 
     @endif
+
+    <nav class="feux-os-g13__shortcuts" aria-label="Acesso ao núcleo do atendimento">
+        <a class="btn btn-outline-primary" href="{{ route('notas.workspace') }}">
+            <i class="bi bi-clipboard-check" aria-hidden="true"></i> Abrir Central de Notas e Atendimentos
+        </a>
+        <span>O.S. vinculadas são administradas pelo atendimento; esta listagem mantém as operações oficiais.</span>
+    </nav>
 
     <x-filtros-container
         action="{{ route('ordemservicos.index') }}"
@@ -397,7 +404,8 @@
 
     @if ($ordemservicos->isNotEmpty())
 
-        <div class="table-responsive">
+        <p class="feux-os-g13__scroll-hint d-lg-none" role="note">Deslize a tabela para o lado para consultar todos os campos e ações.</p>
+        <div class="table-responsive feux-os-g13__table-wrap">
 
             <table
                 class="table table-striped table-hover align-middle"

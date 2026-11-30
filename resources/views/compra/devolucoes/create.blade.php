@@ -1,7 +1,7 @@
 @extends('layouts.layout')
 
 @section('content')
-<div class="container cadastro">
+<div class="container cadastro feux-compras-visual-g10">
     <x-list-header title="DEVOLUÇÃO DE COMPRA — CONTROLE INTERNO" icon="bi-arrow-return-left" />
     <div class="alert alert-warning" role="alert">
         Este registro movimenta o estoque da oficina, mas <strong>não emite NF-e</strong>,

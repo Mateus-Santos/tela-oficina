@@ -2,7 +2,7 @@
 
 @section('content')
 
-<div class="container cadastro feux-moderno">
+<div class="container cadastro feux-moderno feux-compras-visual-g10">
 
 @php
     $itensParaEstoque = $compra->itens->filter(

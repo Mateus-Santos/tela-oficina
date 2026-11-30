@@ -8,7 +8,7 @@
 
 @section('content')
 
-<div class="container cadastro feux-moderno">
+<div class="container cadastro feux-moderno feux-os-g13">
 
     <h1>
         <i class="bi bi-clipboard2-plus"></i>
