@@ -19,7 +19,7 @@ test('visual moderno restrito a trinta telas e preserva nome da classe cadastro'
   for (const [modulo,nomes] of Object.entries(telas)) {
     for (const nome of nomes) {
       const view=file(`resources/views/${modulo}/${nome}.blade.php`);
-      assert.match(view, /class="container cadastro[^"\n]* feux-moderno"/);
+      assert.match(view, /class="container cadastro[^"\n]* feux-moderno(?: [^"\n]*)?"/);
       count++;
     }
   }

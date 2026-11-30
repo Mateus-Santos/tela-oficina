@@ -2,7 +2,7 @@
 
 @section('content')
 
-<section class="container cadastro feux-listagem-clientes">
+<section class="container cadastro feux-listagem-clientes feux-moderno feux-clientes-g18">
 
     <x-list-header
         title="LISTAR CLIENTES"
@@ -11,6 +11,17 @@
         create-text="Novo Cliente"
         create-icon="bi-plus-lg"
     />
+
+    {{-- G18: indicador de consulta, sem novos filtros nem consultas ao banco. --}}
+    <div class="feux-clientes-g18__resumo" role="status" aria-live="polite">
+        <strong><i class="bi bi-people" aria-hidden="true"></i>
+            {{ number_format($clientes->total(), 0, ',', '.') }}
+            {{ $clientes->total() === 1 ? 'cliente encontrado' : 'clientes encontrados' }}
+        </strong>
+        <span>{{ request()->filled('nome') || request()->filled('cpf') || request()->filled('telefone')
+            ? 'Resultado dos filtros aplicados.'
+            : 'Consulte a ficha, edite ou vincule um veículo pelo cadastro oficial.' }}</span>
+    </div>
 
     @if ($errors->any())
 

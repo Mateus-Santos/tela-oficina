@@ -1,0 +1,99 @@
+/* FEUX G26 — Escopo exclusivo: consulta de saldo e operacoes ja existentes. */
+.cadastro[data-feux-est-g26] {
+    min-width: 0;
+    .feux-est-g26__nav {
+        display: flex; flex-wrap: wrap; align-items: stretch; gap: .5rem;
+        margin: .3rem 0 .9rem;
+        a {
+            display: inline-flex; align-items: center; gap: .4rem;
+            min-height: 2.75rem; padding: .5rem .8rem;
+            border: 1px solid var(--bs-border-color, #cdd8e3);
+            border-radius: .55rem;
+            background: var(--bs-tertiary-bg, #f5f8fc);
+            color: var(--bs-body-color, #20364d);
+            text-decoration: none; font-weight: 600;
+            &:hover { background: var(--bs-secondary-bg, #e9eff5); }
+            &:focus-visible { outline: 2px solid var(--bs-primary, #2469b7); outline-offset: 2px; }
+        }
+    }
+    .feux-est-g26__ancora { display: block; position: relative; top: -7rem; visibility: hidden; }
+    .feux-est-g26__aviso {
+        border-left: 3px solid var(--bs-primary, #2469b7);
+        padding: .65rem .85rem; margin: 0 0 1rem;
+        background: var(--bs-tertiary-bg, #f5f8fc);
+        color: var(--bs-body-color, #20364d);
+        overflow-wrap: anywhere;
+    }
+    .feux-est-g26__contagem {
+        display: flex; flex-wrap: wrap; align-items: baseline; gap: .35rem;
+        margin: .75rem 0 1rem;
+        color: var(--bs-secondary-color, #42596d);
+        overflow-wrap: anywhere;
+    }
+    .feux-est-g26__table {
+        width: 100%;
+        td { vertical-align: middle; }
+        td:nth-child(2), td:nth-child(3) { overflow-wrap: anywhere; }
+        .btn { min-height: 2.5rem; }
+    }
+    .pagination { flex-wrap: wrap; justify-content: center; }
+    .feux-est-g26__form-card {
+        min-width: 0;
+        .card-body { min-width: 0; }
+        input, textarea { max-width: 100%; }
+        .btn { min-height: 2.75rem; }
+    }
+}
+@media (max-width: 767.98px) {
+    .cadastro[data-feux-est-g26] {
+        .feux-est-g26__nav a { flex: 1 1 auto; justify-content: center; }
+        .feux-est-g26__tabela { overflow: visible; }
+        .feux-est-g26__table {
+            display: block; border: 0;
+            thead {
+                position: absolute; width: 1px; height: 1px;
+                padding: 0; margin: -1px; overflow: hidden;
+                clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+            }
+            tbody { display: grid; grid-template-columns: minmax(0, 1fr); gap: .75rem; }
+            tr {
+                display: block; min-width: 0;
+                border: 1px solid var(--bs-border-color, #d6dfe9);
+                border-radius: .8rem; padding: .3rem .75rem;
+                background: var(--bs-body-bg, #fff);
+            }
+            td {
+                display: block; min-width: 0; width: 100%;
+                border-bottom: 1px solid var(--bs-border-color, #e6ebf1);
+                padding: .6rem .2rem;
+                white-space: normal !important;
+                text-align: left !important;
+                overflow-wrap: anywhere;
+                &:last-child { border-bottom: 0; }
+                &::before {
+                    display: block; margin-bottom: .2rem;
+                    font-size: .76rem; letter-spacing: .02em; font-weight: 700;
+                    color: var(--bs-secondary-color, #48617a);
+                    text-transform: uppercase;
+                }
+                &:nth-child(1)::before { content: 'Foto'; }
+                &:nth-child(2)::before { content: 'Produto'; }
+                &:nth-child(3)::before { content: 'Códigos'; }
+                &:nth-child(4)::before { content: 'Saldo físico'; }
+                &:nth-child(5)::before { content: 'Mínimo'; }
+                &:nth-child(6)::before { content: 'Situação'; }
+                &:nth-child(7)::before { content: 'Cadastro'; }
+                &:nth-child(8)::before { content: 'Ações'; }
+            }
+            .text-nowrap { white-space: normal !important; }
+            .badge { white-space: normal; max-width: 100%; }
+            td:last-child .btn { min-width: 2.75rem; min-height: 2.75rem; }
+            td:last-child .d-flex { justify-content: flex-start !important; }
+            img { max-width: 4rem; height: auto; }
+        }
+        .feux-est-g26__form-card .d-flex.gap-2 { flex-wrap: wrap; }
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .cadastro[data-feux-est-g26] { scroll-behavior: auto; }
+}

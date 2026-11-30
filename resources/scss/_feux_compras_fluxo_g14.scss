@@ -1,0 +1,74 @@
+/* FEUX G14 — somente cadastro/edicao e Show de Compras; sem CSS global. */
+.cadastro.feux-compras-g14 {
+  --g14-ink:#20334b; --g14-border:#d2dfed; --g14-soft:#f4f8fd;
+  --g14-focus:#195eb1;
+  .feux-compras-g14__anchor { display:block;scroll-margin-top:12rem; }
+  .feux-compras-g14__toolbar, .feux-compras-g14__show-toolbar {
+    display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;
+    gap:12px;position:sticky;top:5.6rem;z-index:7;
+    padding:12px 14px;margin:0 0 17px;border:1px solid var(--g14-border);
+    border-radius:13px;background:rgba(255,255,255,.98);
+    box-shadow:0 5px 18px rgba(26,52,83,.10);
+  }
+  .feux-compras-g14__summary, .feux-compras-g14__show-heading {
+    display:grid;gap:2px;min-width:0;line-height:1.4;
+  }
+  .feux-compras-g14__summary strong, .feux-compras-g14__show-heading strong {
+    color:var(--g14-ink);font-size:.96rem;
+  }
+  .feux-compras-g14__summary span, .feux-compras-g14__show-heading span {
+    font-size:.81rem;color:#475d77;overflow-wrap:anywhere;
+  }
+  .feux-compras-g14__links, .feux-compras-g14__cta, .feux-compras-g14__show-actions {
+    display:flex;align-items:center;gap:7px;flex-wrap:wrap;min-width:0;
+  }
+  .feux-compras-g14__links a {
+    display:inline-flex;align-items:center;min-height:40px;padding:8px 10px;
+    background:var(--g14-soft);border:1px solid var(--g14-border);
+    border-radius:10px;color:#174b88;font-size:.84rem;font-weight:700;text-decoration:none;
+  }
+  .feux-compras-g14__links a:hover {background:#e5effc;color:#123968;}
+  :is(.feux-compras-g14__toolbar,.feux-compras-g14__show-toolbar) .btn {min-height:42px;}
+  :is(.feux-compras-g14__toolbar,.feux-compras-g14__show-toolbar) :is(button,a):focus-visible,
+  .feux-compras-g14__links a:focus-visible {outline:3px solid var(--g14-focus);outline-offset:2px;}
+  .feux-compras-g14__sections {margin-bottom:18px;}
+  .feux-compras-g14__conferencia-head {
+    display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;
+    margin:12px 0 0;padding:13px 14px;background:var(--g14-soft);
+    border:1px solid var(--g14-border);border-radius:12px;
+  }
+  .feux-compras-g14__conferencia-head > div {display:grid;gap:5px;min-width:0;}
+  .feux-compras-g14__conferencia-head strong {color:var(--g14-ink);}
+  .feux-compras-g14__conferencia-head small {color:#4c6079;}
+  #modalAprovarCompra[data-feux-aprovacao-v4] {
+    .modal-content {overflow:hidden;border-radius:15px;}
+    .modal-body {max-height:min(64dvh,600px);overflow-y:auto;overscroll-behavior:contain;}
+    .modal-footer {background:#fff;border-top:1px solid var(--g14-border);}
+    .modal-footer .btn {min-height:43px;}
+  }
+}
+@media(max-width:900px) {
+  .cadastro.feux-compras-g14 {
+    .feux-compras-g14__toolbar,.feux-compras-g14__show-toolbar {top:5.1rem;}
+    .feux-compras-g14__links {width:100%;order:3;}
+  }
+}
+@media(max-width:575.98px) {
+  .cadastro.feux-compras-g14 {
+    .feux-compras-g14__toolbar,.feux-compras-g14__show-toolbar {
+      top:4.7rem;padding:10px;margin-inline:-4px;gap:9px;
+    }
+    .feux-compras-g14__summary, .feux-compras-g14__show-heading {flex:1 1 100%;}
+    .feux-compras-g14__cta, .feux-compras-g14__show-actions {width:100%;}
+    .feux-compras-g14__cta .btn, .feux-compras-g14__show-actions .btn {
+      flex:1 1 120px;white-space:normal;
+    }
+    .feux-compras-g14__links {gap:5px;}
+    .feux-compras-g14__links a {flex:1 1 75px;justify-content:center;padding:7px;}
+    .feux-compras-g14__conferencia-head > .btn {width:100%;}
+    #modalAprovarCompra[data-feux-aprovacao-v4] .modal-footer .btn {flex:1 1 100%;}
+  }
+}
+@media(prefers-reduced-motion:reduce) {
+  .cadastro.feux-compras-g14 * {scroll-behavior:auto;}
+}

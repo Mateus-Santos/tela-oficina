@@ -6,6 +6,7 @@ cd "$(dirname "$0")/../.."
 bash -n scripts/deploy.sh scripts/production/database_release.sh \
   scripts/production/deploy_release.sh
 bash scripts/deploy.sh --help | grep -q 'Uso:'
+bash tests/deploy/test_release_precut.sh
 
 test -f .github/workflows/deploy.yml
 grep -Fq 'backup_release.sh' scripts/production/deploy_release.sh

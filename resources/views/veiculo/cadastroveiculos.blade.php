@@ -8,85 +8,23 @@
 
 @section('content')
 
-<section class="container cadastro">
-
-
-<h1>
-    <i class="bi bi-gear"></i> CADASTRO DE VEÍCULOS
-</h1>
-
-<div class="campos">
-
+<section class="container cadastro feux-moderno feux-veiculos-g16">
+    <x-list-header title="CADASTRAR VEÍCULO" icon="bi-car-front" />
+    <p class="feux-veiculos-g16__lead">Cadastre o modelo e selecione sua montadora.</p>
     @if ($errors->any())
-        <div class="alert alert-danger">
-            <ul class="mb-0">
-                @foreach ($errors->all() as $error)
-                    <li>{{ $error }}</li>
-                @endforeach
-            </ul>
+        <div class="alert alert-danger text-start" role="alert">
+            <strong>Revise os campos destacados.</strong>
+            <ul class="mb-0">@foreach ($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul>
         </div>
     @endif
-
-    <form action="{{ route('veiculos.store') }}" method="POST">
+    <form action="{{ route('veiculos.store') }}" method="POST" data-feux-veiculo-form>
         @csrf
-
-        <div class="row mb-3">
-
-            <div class="col-md-6">
-                <label class="form-label" for="montadora_id">
-                    Montadora:*
-                </label>
-
-                <select
-                    class="form-control"
-                    id="montadora_id"
-                    name="montadora_id"
-                    required
-                >
-                    <option value="">Escolher...</option>
-
-                    @foreach ($montadoras as $montadora)
-                        <option
-                            value="{{ $montadora->id }}"
-                            @selected(old('montadora_id') == $montadora->id)
-                        >
-                            {{ $montadora->nome }}
-                        </option>
-                    @endforeach
-                </select>
-            </div>
-
-            <div class="col-md-6">
-                <label class="form-label" for="nome">
-                    Veículo:*
-                </label>
-
-                <input
-                    type="text"
-                    class="form-control"
-                    id="nome"
-                    name="nome"
-                    value="{{ old('nome') }}"
-                    placeholder="Digite o nome do veículo"
-                    maxlength="255"
-                >
-            </div>
-
+        @include('veiculo._form', ['veiculo' => null])
+        <div class="feux-veiculos-g16__actions">
+            <a href="{{ route('veiculos.index') }}" class="btn btn-outline-secondary"><i class="bi bi-arrow-left" aria-hidden="true"></i> Cancelar</a>
+            <button class="btn btn-primary" type="submit"><i class="bi bi-check-lg" aria-hidden="true"></i> Cadastrar veículo</button>
         </div>
-
-        <div class="col text-center mt-4">
-            <button
-                type="submit"
-                class="btn btn-success"
-            >
-                Cadastrar Veículo
-            </button>
-        </div>
-
     </form>
-
-</div>
-
 </section>
 
 @endsection

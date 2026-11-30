@@ -14,6 +14,7 @@
             value="{{ old('nome', $fornecedor->nome ?? '') }}"
             maxlength="255"
             required
+            autocomplete="organization"
             autofocus
         >
     </div>
@@ -31,6 +32,8 @@
             class="form-control"
             value="{{ old('cnpj', $fornecedor->cnpj ?? '') }}"
             maxlength="18"
+            inputmode="numeric"
+            autocomplete="off"
             placeholder="00.000.000/0000-00"
         >
     </div>
@@ -48,6 +51,8 @@
             class="form-control"
             value="{{ old('telefone', $fornecedor->telefone ?? '') }}"
             maxlength="20"
+            inputmode="tel"
+            autocomplete="tel"
             placeholder="(00) 00000-0000"
         >
     </div>
@@ -65,6 +70,7 @@
             class="form-control"
             value="{{ old('email', $fornecedor->email ?? '') }}"
             maxlength="255"
+            autocomplete="email"
             placeholder="fornecedor@empresa.com"
         >
     </div>

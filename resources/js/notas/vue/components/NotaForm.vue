@@ -2,6 +2,9 @@
 import { ref, computed, watch, onMounted, onBeforeUnmount } from 'vue';
 import { ehReferenciaCatalogo, podeSelecionarProduto, precoProduto, statusEstoqueProduto, urlInternaSegura } from '../buscaProdutosParidade.mjs';
 import { distribuirDescontoCategoria, resumoCategoria } from '../descontoGeralNota.mjs';
+import NotaProdutoMidia from './NotaProdutoMidia.vue';
+import { validarFormularioNota } from '../validarFormularioNota.mjs';
+import { interpretarOpcoesNota } from '../interpretarOpcoesNota.mjs';
 const props = defineProps({ nota: { type: Object, default: null }, api: { type: String, required: true }, loading: Boolean, serverError: { type: String, default: '' }, cadastros: { type: Object, default: () => ({}) }, buscaItensUrl: { type: String, default: '' } });
 const emit = defineEmits(['salvar', 'cancelar', 'sujo']);
 const OS = 'App\\Models\\OrdemServico';
@@ -13,6 +16,7 @@ const tipoItem = ref('produto'), quantidade = ref(1), valorItem = ref(0), descon
 const setorId = ref(''), descricaoOs = ref(''), erro = ref('');
 const form = ref({ cliente_id: null, veiculo_cliente_id: null, km: null, km_proxima_troca_oleo: null, itens: [] });
 const novoCliente = ref(null);
+const avisoInclusaoItem = ref('');
 let clientTimer, itemTimer, clientToken = 0, itemToken = 0, vehicleToken = 0, draft = -1;
 let itemAbort = null;
 const money = n => Number(n ?? 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
@@ -42,6 +46,8 @@ const diferencaTrocaOleo = computed({
 const urlReferencia = link => urlInternaSegura(link, window.location.origin);
 
 function markDirty() { emit('sujo', true); }
+// Item existente recebe os metadados do Show G11; item novo usa os da pesquisa oficial.
+const metadadosProduto = item => item._produto || item;
 function initialize() {
     clearTimeout(clientTimer);
     clearTimeout(itemTimer);
@@ -57,19 +63,24 @@ function initialize() {
     };
     buscaCliente.value = n?.cliente_id ? (n.cliente || '') : '';
     novoCliente.value = n?.cliente_id ? { id: n.cliente_id, nome: n.cliente } : null;
-    erro.value = '';
+    erro.value = ''; avisoInclusaoItem.value = '';
     if (n?.cliente_id) void carregarVeiculos();
 }
 watch(() => props.nota, initialize, { immediate: true });
+// Resultados de O.S. sao vinculados a cliente/veiculo; nunca reutilizar
+// uma busca anterior quando o atendimento muda.
+watch(() => [form.value.cliente_id, form.value.veiculo_cliente_id], () => {
+    if (tipoItem.value === 'os') invalidarBuscaItens();
+}, { flush: 'sync' });
 onMounted(async () => { await carregarSetores(); });
 onBeforeUnmount(() => { clearTimeout(clientTimer); clearTimeout(itemTimer); itemAbort?.abort(); ++clientToken; ++itemToken; ++vehicleToken; });
 async function fetchOpts(tipo, params = {}) {
     const url = new URL(`${props.api}/opcoes`, window.location.origin);
     url.searchParams.set('tipo', tipo);
     Object.entries(params).forEach(([key, val]) => { if (val !== null && val !== '' && val !== undefined) url.searchParams.set(key, String(val)); });
+    if (url.origin !== window.location.origin) throw new Error('Rota de consulta invalida.');
     const r = await fetch(url, { credentials: 'same-origin', headers: { Accept: 'application/json' } });
-    if (!r.ok) throw new Error('Não foi possível consultar '+tipo);
-    return (await r.json()).data || [];
+    return interpretarOpcoesNota(r, tipo);
 }
 async function carregarSetores() { try { setores.value = await fetchOpts('setores'); } catch(e) { erro.value = e.message; } }
 function procurarCliente() {
@@ -119,6 +130,13 @@ async function carregarVeiculos() {
         if (generation === vehicleToken) erro.value = e.message;
     }
 }
+function invalidarBuscaItens() {
+    clearTimeout(itemTimer);
+    itemAbort?.abort(); itemAbort = null;
+    ++itemToken;
+    resultados.value = []; procurando.value = false;
+    buscaItensErro.value = ''; buscaItensFeita.value = false;
+}
 function mudarTipoItem(tipo) {
     clearTimeout(itemTimer); itemAbort?.abort(); itemAbort = null;
     ++itemToken;
@@ -150,6 +168,7 @@ function procurarItens() {
     resultados.value = [];
     procurando.value = false;
     buscaItensFeita.value = false; buscaItensErro.value = '';
+    avisoInclusaoItem.value = '';
     if (tipoItem.value === 'nova_os') return;
     const q = buscaItem.value.trim();
     if (q.length < 2 && tipoItem.value !== 'os') return;
@@ -198,6 +217,7 @@ function selecionarItem(item) {
             codigo_barras:item.codigo_barras, imagem_url:item.imagem_url, estoque_atual:item.estoque_atual,
             estoque_minimo:item.estoque_minimo, disponivel:item.disponivel},
     });
+    avisoInclusaoItem.value = `${os ? 'O.S.' : 'Produto'} ${item.id} adicionado a Nota.`;
     buscaItem.value = ''; resultados.value = []; buscaItensFeita.value = false;
     buscaItensErro.value = ''; erro.value = '';
 }
@@ -214,12 +234,14 @@ function adicionarOs() {
         descricao: descricaoOs.value.trim(), quantidade: 1, valor_unitario: Number(valorItem.value),
         desconto: 0, garantia_dias: null, os_nova_setor_servico_id: Number(setorId.value) });
     descricaoOs.value = ''; valorItem.value = 0; erro.value = '';
+    avisoInclusaoItem.value = 'O.S. em rascunho adicionada a Nota.';
 }
 function remover(index) {
     const item = form.value.itens[index];
     if (item.id && item.itemable_type === OS) { erro.value = 'O.S. vinculada não pode ser removida.'; return; }
     markDirty();
     form.value.itens.splice(index, 1);
+    avisoInclusaoItem.value = 'Item removido da Nota.';
 }
 function aplicarDescontoGeral() {
     erro.value = ''; descontoAviso.value = '';
@@ -232,10 +254,8 @@ function aplicarDescontoGeral() {
 }
 function enviar() {
     erro.value = '';
-    if (!form.value.itens.length) { erro.value = 'Adicione ao menos um item.'; return; }
-    if (form.value.itens.some(i => !i.descricao?.trim() || !Number.isInteger(Number(i.quantidade)) || Number(i.quantidade) < 1 || Number(i.valor_unitario) < 0 || Number(i.desconto) < 0 || Number(i.desconto) > Number(i.quantidade) * Number(i.valor_unitario))) {
-        erro.value = 'Corrija as quantidades, descrições e valores dos itens.'; return;
-    }
+    const mensagemValidacao = validarFormularioNota(form.value);
+    if (mensagemValidacao) { erro.value = mensagemValidacao; return; }
     const payload = {
         cliente_id: form.value.cliente_id || null,
         veiculo_cliente_id: form.value.veiculo_cliente_id || null,
@@ -256,6 +276,16 @@ function enviar() {
 </script>
 <template>
     <form class="sos-edit-form" @submit.prevent="enviar" @input.capture="markDirty" @change.capture="markDirty">
+        <header class="sos-note-form-toolbar" aria-label="Ações para salvar a Nota">
+            <div class="sos-note-form-toolbar__summary">
+                <span>{{ isEdit ? 'Editando Nota' : 'Nova Nota' }} · {{ form.itens.length }} item(ns)</span>
+                <strong>Total previsto: {{ money(total) }}</strong>
+            </div>
+            <div class="sos-note-form-toolbar__actions">
+                <button type="button" class="sos-btn sos-btn--quiet" @click="emit('cancelar')" :disabled="loading">Fechar sem salvar</button>
+                <button type="submit" class="sos-btn sos-btn--primary" :disabled="loading || !form.itens.length"><span v-if="loading" class="spinner-border spinner-border-sm"/> {{ loading ? 'Salvando…' : isEdit ? 'Salvar alterações' : 'Criar Nota' }}</button>
+            </div>
+        </header>
         <div v-if="erro || serverError" role="alert" class="sos-alert sos-alert--error">{{ serverError || erro }}</div>
         <section class="sos-form-section">
             <h3>Atendimento</h3>
@@ -267,7 +297,8 @@ function enviar() {
             </nav>
             <div class="sos-form-grid">
                 <label class="sos-field sos-field--wide">Cliente
-                    <div class="sos-inline"><input v-model="buscaCliente" type="search" placeholder="Digite ao menos 2 letras" autocomplete="off" @input="procurarCliente" :disabled="loading"/><button v-if="novoCliente" class="sos-mini-button" type="button" @click="limparCliente">Limpar</button></div>
+                    <div class="sos-inline"><input v-model="buscaCliente" type="search" placeholder="Digite ao menos 2 letras" autocomplete="off" @input="procurarCliente" :disabled="loading"/><button v-if="novoCliente" class="sos-mini-button" type="button" @click="limparCliente">Limpar</button><button v-else class="sos-mini-button" type="button" :disabled="loading || buscaCliente.trim().length < 2" @click="procurarCliente" title="Atualizar lista apos cadastrar em outra aba"><i class="bi bi-arrow-clockwise" aria-hidden="true"/> Atualizar clientes</button></div>
+                    <span v-if="clientes.length" class="sos-field__hint" role="status">{{ clientes.length }} cliente(s) encontrado(s).</span>
                     <span v-if="novoCliente" class="sos-field__hint">Selecionado: {{ novoCliente.nome }}</span>
                     <div v-if="clientes.length" class="sos-suggestions">
                         <button v-for="c in clientes" :key="c.id" type="button" @click="selecionarCliente(c)">{{ c.nome }} <small>#{{ c.id }}</small></button>
@@ -296,6 +327,8 @@ function enviar() {
                         :disabled="loading" autocomplete="off" />
                 </label>
                 <p v-if="tipoItem==='os'" class="sos-field__hint">Para O.S. existente, selecione cliente e veículo acima.</p>
+                <button type="button" class="sos-mini-button sos-reload-items" :disabled="loading || procurando || (tipoItem==='produto' && buscaItem.trim().length < 2)" @click="procurarItens"><i class="bi bi-arrow-clockwise" aria-hidden="true"/> Atualizar resultados</button>
+                <p v-if="buscaItensFeita && resultados.length" class="sos-field__hint" role="status">{{ resultados.length }} resultado(s) encontrado(s).</p>
                 <span v-if="procurando" role="status" class="sos-field__hint"><span class="spinner-border spinner-border-sm"/> Consultando…</span>
                 <p v-if="buscaItensErro" class="sos-alert sos-alert--error" role="alert">{{ buscaItensErro }}</p>
                 <p v-else-if="buscaItensFeita && !procurando && !resultados.length" class="sos-field__hint" role="status">Nenhum resultado encontrado.</p>
@@ -340,11 +373,28 @@ function enviar() {
                 <div><button class="sos-btn sos-btn--secondary" type="button" @click="adicionarOs" :disabled="loading">Adicionar O.S. em rascunho</button></div>
             </div>
             <p class="sos-field__hint">Uma O.S. em rascunho só será criada quando a Nota for salva. O abandono do formulário não grava O.S.</p>
+            <p v-if="avisoInclusaoItem" class="sos-field__hint sos-item-inclusion-notice" role="status">{{ avisoInclusaoItem }}</p>
             <div class="sos-items" v-if="form.itens.length">
                 <div v-for="(i,index) in form.itens" :key="i._key" class="sos-item-row">
-                    <div class="sos-item-row__name"><strong>{{ i.itemable_type === OS ? (i.itemable_id < 0 ? 'Nova O.S. (rascunho)' : `O.S. #${i.itemable_id}`) : 'Peça' }}</strong>
-                        <input v-model="i.descricao" type="text" maxlength="250" :disabled="loading || (i.id && i.itemable_type === OS)" aria-label="Descrição do item"/>
-                        <small v-if="i._produto" class="sos-field__hint">{{ [i._produto.marca, i._produto.codigo, i._produto.codigo_fabricante].filter(Boolean).join(' · ') }} · {{ statusEstoqueProduto(i._produto) }}</small>
+                    <div class="sos-item-row__name">
+                        <div class="sos-item-row__identity">
+                            <NotaProdutoMidia :imagem-url="i.itemable_type === PRODUTO ? (metadadosProduto(i).imagem_url || '') : ''"
+                                :descricao="i.descricao" :servico="i.itemable_type === OS" pequeno />
+                            <div class="sos-item-row__identity-main">
+                                <strong>{{ i.itemable_type === OS ? (i.itemable_id < 0 ? 'Nova O.S. (rascunho)' : `O.S. #${i.itemable_id}`) : 'Peça' }}</strong>
+                                <input v-model="i.descricao" type="text" maxlength="250" :disabled="loading || (i.id && i.itemable_type === OS)" aria-label="Descrição do item"/>
+                                <small v-if="i.itemable_type === PRODUTO && [metadadosProduto(i).marca, metadadosProduto(i).codigo, metadadosProduto(i).codigo_fabricante, metadadosProduto(i).codigo_barras].some(Boolean)"
+                                    class="sos-field__hint sos-item-row__metadata">
+                                    <span v-if="metadadosProduto(i).marca">Marca: {{ metadadosProduto(i).marca }}</span>
+                                    <span v-if="metadadosProduto(i).codigo">Código: {{ metadadosProduto(i).codigo }}</span>
+                                    <span v-if="metadadosProduto(i).codigo_fabricante">Ref.: {{ metadadosProduto(i).codigo_fabricante }}</span>
+                                    <span v-if="metadadosProduto(i).codigo_barras">Barras: {{ metadadosProduto(i).codigo_barras }}</span>
+                                </small>
+                                <small v-if="i._produto" class="sos-field__hint">{{ statusEstoqueProduto(i._produto) }}</small>
+                                <small v-else-if="i.itemable_type === PRODUTO && i.estoque_atual !== null && i.estoque_atual !== undefined"
+                                    class="sos-field__hint">Estoque atual: {{ i.estoque_atual }} <span v-if="i.estoque_minimo !== null && i.estoque_minimo !== undefined">· mínimo {{ i.estoque_minimo }}</span></small>
+                            </div>
+                        </div>
                     </div>
                     <label>Quantidade <input v-model.number="i.quantidade" type="number" min="1" step="1" :disabled="loading || i.itemable_type === OS"/></label>
                     <label>Unitário (R$) <input v-model.number="i.valor_unitario" type="number" step="0.01" min="0" :disabled="loading || (i.id && i.itemable_type === OS)"/></label>
@@ -384,9 +434,6 @@ function enviar() {
             </button>
             <p v-if="descontoAviso" class="sos-field__hint" role="status">{{ descontoAviso }}</p>
         </section>
-        <footer class="sos-modal-actions">
-            <button type="button" class="sos-btn sos-btn--quiet" @click="emit('cancelar')" :disabled="loading">Fechar sem salvar</button>
-            <button type="submit" class="sos-btn sos-btn--primary" :disabled="loading || !form.itens.length"><span v-if="loading" class="spinner-border spinner-border-sm"/> {{ loading ? 'Salvando…' : isEdit ? 'Salvar alterações' : 'Criar Nota' }}</button>
-        </footer>
+
     </form>
 </template>

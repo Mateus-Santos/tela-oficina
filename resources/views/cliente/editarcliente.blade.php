@@ -2,7 +2,7 @@
 
 @section('content')
 
-<section class="container cadastro py-4 feux-moderno">
+<section class="container cadastro py-4 feux-moderno feux-clientes-g18">
 
     <h1 class="mb-4">
         <i class="bi bi-person-gear"></i>
@@ -10,7 +10,7 @@
     </h1>
 
     @if ($errors->any())
-        <div class="alert alert-danger mensseger_error_container">
+        <div class="alert alert-danger mensseger_error_container" role="alert" tabindex="-1">
             <ul class="mb-0">
                 @foreach ($errors->all() as $error)
                     <li>{{ $error }}</li>
@@ -33,7 +33,26 @@
         @csrf
         @method('PUT')
 
-        <div class="campos">
+        <div class="feux-clientes-g18__formtop col-12" role="group" aria-label="Ações da edição de cliente">
+            <div>
+                <strong>Atualizar dados do cliente</strong>
+                <small>As alterações só são gravadas após a confirmação e o envio.</small>
+            </div>
+            <div class="feux-clientes-g18__formtop-actions">
+                <a href="{{ route('clientes.show', $cliente->id) }}" class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-left" aria-hidden="true"></i> Voltar à ficha
+                </a>
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-check-circle" aria-hidden="true"></i> Salvar alterações
+                </button>
+            </div>
+        </div>
+        <nav class="feux-clientes-g18__nav col-12" aria-label="Seções da edição">
+            <a href="#feux-cliente-dados">Dados pessoais</a>
+            <a href="#feux-cliente-confirmacao">Confirmação</a>
+        </nav>
+
+        <div id="feux-cliente-dados" class="campos">
 
             <div class="row mb-3">
 
@@ -245,7 +264,7 @@
 
             </div>
 
-            <div class="row mb-3">
+            <div id="feux-cliente-confirmacao" class="row mb-3">
 
                 <div class="col">
                     <input

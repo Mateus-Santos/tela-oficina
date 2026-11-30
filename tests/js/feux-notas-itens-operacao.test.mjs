@@ -6,7 +6,7 @@ import { runInNewContext } from 'node:vm';
 
 const read = path => readFileSync(path, 'utf8');
 const source = read('resources/js/notaitem/feux-notas-itens-operacao.js');
-const base = '06e9688fd49072f28120530814fc8b1bb20d08a7';
+const base = 'origin/development';
 const old = path => execFileSync('git', ['show', `${base}:${path}`], { encoding: 'utf8' });
 const attrs = text => [...text.matchAll(/\b(?:id|name|action|method|data-bs-target|data-bs-toggle|type)=(?:"[^"]*"|'[^']*')/g)].map(x=>x[0]).sort();
 

@@ -1,0 +1,86 @@
+/* FEUX G28 — Somente a listagem de notas do portal do cliente; nunca o Kanban. */
+main.feux-pn-g28[data-feux-pn-g28] {
+    min-width: 0;
+    .feux-pn-g28__cabecalho {
+        border-bottom: 1px solid var(--bs-border-color, #d7dfe9);
+        padding-bottom: 1rem;
+        h1 { letter-spacing: -.025em; }
+        p { max-width: 62ch; }
+    }
+    .feux-pn-g28__atalhos {
+        display: flex; flex-wrap: wrap; gap: .55rem; margin-bottom: .85rem;
+        a {
+            display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+            min-height: 2.75rem; border-radius: .6rem;
+            padding: .6rem .85rem; font-weight: 650;
+            text-decoration: none; border: 1px solid var(--bs-border-color, #ccd8e5);
+            color: var(--bs-body-color, #263b51); background: var(--bs-tertiary-bg, #f3f6fa);
+            &:hover { border-color: var(--bs-primary, #356db4); }
+            &:focus-visible { outline: 2px solid var(--bs-primary, #356db4); outline-offset: 2px; }
+        }
+    }
+    .feux-pn-g28__privacidade {
+        display: flex; gap: .55rem; align-items: flex-start;
+        padding: .75rem .9rem; margin-bottom: 1.25rem;
+        border-left: 3px solid var(--bs-primary, #356db4);
+        border-radius: .25rem .6rem .6rem .25rem;
+        background: var(--bs-tertiary-bg, #f4f7fa);
+        color: var(--bs-body-color, #273b51);
+        overflow-wrap: anywhere;
+    }
+    .feux-pn-g28__filtros, .feux-pn-g28__resumo { scroll-margin-top: 6rem; }
+    .feux-pn-g28__filtros {
+        border: 1px solid var(--bs-border-color, #e1e5ec) !important;
+        border-radius: .85rem;
+        .form-select { min-height: 2.75rem; }
+        .btn { min-height: 2.75rem; }
+    }
+    .feux-pn-g28__resumo {
+        display: flex; justify-content: space-between; align-items: center;
+        flex-wrap: wrap; gap: .85rem; margin: .35rem 0 1rem;
+        padding: 1rem 1.1rem; border-radius: .8rem;
+        border: 1px solid var(--bs-border-color, #dfe5ed);
+        background: var(--bs-tertiary-bg, #f7f9fc);
+        .feux-pn-g28__resumo-sobretitulo {
+            display: block; margin-bottom: .25rem;
+            color: var(--bs-secondary-color, #51677d);
+            font-size: .77rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
+        }
+        .feux-pn-g28__total {
+            display: inline-flex; align-items: center; justify-content: center;
+            min-height: 2.75rem; padding: .5rem .85rem;
+            border: 1px solid var(--bs-border-color, #d3dfe8);
+            border-radius: .7rem; background: var(--bs-body-bg, #fff);
+            white-space: nowrap;
+        }
+    }
+    .feux-pn-g28__nota {
+        border: 1px solid var(--bs-border-color, #dce5ed) !important;
+        border-radius: .85rem; overflow: hidden;
+        overflow-wrap: anywhere;
+        transition: border-color .18s ease, box-shadow .18s ease;
+        &:hover { border-color: var(--bs-primary, #356db4) !important; }
+        &:focus-within { outline: 2px solid var(--bs-primary, #356db4); outline-offset: 2px; }
+        .feux-pn-g28__nota-conteudo { display: flex; flex-direction: column; gap: .4rem; }
+        h2 { min-width: 0; overflow-wrap: anywhere; }
+        .feux-pn-g28__status { max-width: 100%; white-space: normal; text-align: center; }
+        .feux-pn-g28__data { margin-bottom: .35rem !important; }
+        .feux-pn-g28__veiculo { margin-bottom: .35rem !important; }
+        .feux-pn-g28__valor { margin-top: auto; margin-bottom: .5rem !important; }
+        .feux-pn-g28__consulta { min-height: 2.75rem; align-self: flex-start; }
+    }
+    .feux-pn-g28__paginacao { display: flex; justify-content: center; min-width: 0; }
+    .feux-pn-g28__vazio { padding: 1rem; }
+}
+@media (max-width: 575.98px) {
+    main.feux-pn-g28[data-feux-pn-g28] {
+        .feux-pn-g28__atalhos a { flex: 1 1 100%; }
+        .feux-pn-g28__resumo { flex-direction: column; align-items: stretch; }
+        .feux-pn-g28__total { align-self: flex-start; }
+        .feux-pn-g28__nota .feux-pn-g28__consulta { width: 100%; align-self: stretch; }
+        .feux-pn-g28__filtros .btn { flex: 1 1 auto; }
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    main.feux-pn-g28[data-feux-pn-g28] .feux-pn-g28__nota { transition: none; }
+}

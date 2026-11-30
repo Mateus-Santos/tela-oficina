@@ -1,8 +1,16 @@
 @extends('layouts.layout')
 
 @section('content')
-    <div class="container cadastro">
+    <div class="container cadastro" data-feux-us-g27>
         <h1>EDIÇÃO DE USUÁRIO</h1>
+
+        {{-- G27: atalhos para campos existentes. Sem novo formulario ou alteracao de perfil. --}}
+        <nav class="feux-us-g27__nav" aria-label="Navegação do formulário de usuário">
+            <a href="#nome"><i class="bi bi-person-vcard" aria-hidden="true"></i> Identificação</a>
+            <a href="#telefone_1"><i class="bi bi-telephone" aria-hidden="true"></i> Contato</a>
+            <a href="#data_nascimento"><i class="bi bi-calendar3" aria-hidden="true"></i> Nascimento</a>
+        </nav>
+        <p class="feux-us-g27__nota" role="note">O perfil de acesso é apenas informativo nesta tela; não é alterado por este formulário.</p>
 
         @if ($errors->any())
             <div class="alert alert-danger">

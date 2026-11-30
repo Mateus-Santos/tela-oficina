@@ -2,7 +2,7 @@
 
 @section('content')
 
-<div class="container cadastro feux-moderno">
+<div class="container cadastro feux-moderno" data-feux-mov-g25>
 
     <x-list-header
         title="MOVIMENTAÇÕES DE ESTOQUE"
@@ -12,6 +12,14 @@
         create-icon="bi-boxes"
     />
 
+    {{-- G25: acesso aos filtros e ao historico sem duplicar registros nem alterar consulta. --}}
+    <nav class="feux-mov-g25__nav" aria-label="Navegação das movimentações">
+        <a href="#feux-mov-g25-filtros"><i class="bi bi-funnel" aria-hidden="true"></i> Filtros</a>
+        <a href="#feux-mov-g25-historico"><i class="bi bi-clock-history" aria-hidden="true"></i> Histórico</a>
+        <a href="{{ route('estoque.index') }}"><i class="bi bi-boxes" aria-hidden="true"></i> Consultar estoque</a>
+    </nav>
+    <p class="feux-mov-g25__aviso" role="note">Histórico das entradas, saídas e ajustes. A quantidade movimentada e os saldos antes/depois são registros do sistema; esta tela é somente consulta.</p>
+
     @if(request()->filled('produto_id'))
         <div class="alert alert-info d-flex align-items-center justify-content-between gap-2 flex-wrap" role="status">
             <span>Movimentações do produto #{{ request('produto_id') }}</span>
@@ -19,6 +27,7 @@
         </div>
     @endif
 
+    <span id="feux-mov-g25-filtros" class="feux-mov-g25__ancora" aria-hidden="true"></span>
     <x-filtros-container
         action="{{ route('estoque.movimentacoes.index') }}"
         id="filtros-movimentacoes"
@@ -182,6 +191,13 @@
 
     </x-filtros-container>
 
+    <span id="feux-mov-g25-historico" class="feux-mov-g25__ancora" aria-hidden="true"></span>
+    <div class="feux-mov-g25__resumo" role="status">
+        <strong>{{ number_format($movimentacoes->total(), 0, ',', '.') }}</strong>
+        {{ $movimentacoes->total() === 1 ? 'movimentação encontrada' : 'movimentações encontradas' }}.
+        <span>Exibidas em ordem de registro, com origem documental quando disponível.</span>
+    </div>
+
     @if($movimentacoes->isEmpty())
 
         @php
@@ -209,9 +225,9 @@
 
     @else
 
-        <div class="table-responsive">
+        <div class="table-responsive feux-mov-g25__tabela">
 
-            <table class="table table-hover align-middle">
+            <table class="table table-hover align-middle feux-mov-g25__table" aria-label="Histórico de movimentações de estoque">
 
                 <thead>
 

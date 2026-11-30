@@ -2,7 +2,7 @@
 
 @section('content')
 
-<div class="container cadastro feux-moderno">
+<div class="container cadastro feux-moderno feux-forn-g20">
 
     <x-list-header
         title="LISTAR FORNECEDORES"
@@ -25,6 +25,13 @@
             {{ session('error') }}
         </div>
     @endif
+
+    {{-- G20: leitura do resultado sem alterar filtros ou contagem oficial. --}}
+    <section class="feux-forn-g20__resumo" aria-label="Resumo de fornecedores encontrados">
+        <div><strong>{{ number_format($fornecedores->total(), 0, ',', '.') }}</strong>
+            <span>{{ $fornecedores->total() === 1 ? 'fornecedor encontrado' : 'fornecedores encontrados' }}</span></div>
+        <p class="mb-0">Consulte dados, produtos e compras. Fornecedores com compras vinculadas não podem ser excluídos.</p>
+    </section>
 
     <x-filtros-container
         action="{{ route('fornecedores.index') }}"
@@ -99,7 +106,7 @@
     @endif
 
     @if ($fornecedores->isNotEmpty())
-        <div class="table-responsive">
+        <div class="table-responsive d-none d-lg-block feux-forn-g20__desktop">
             <table class="table table-striped table-hover align-middle">
                 <thead>
                     <tr>
@@ -231,6 +238,58 @@
                 </tbody>
             </table>
         </div>
+
+        {{-- G20: cards adicionais no mobile, tabela original exclusiva do desktop. --}}
+        <section class="feux-forn-g20__mobile d-lg-none" aria-label="Fornecedores em cartões">
+            <div class="row g-3">
+                @foreach ($fornecedores as $fornecedor)
+                    <div class="col-12 col-md-6">
+                        <article class="card feux-forn-g20__card h-100" aria-label="Fornecedor {{ $fornecedor->nome }}">
+                            <div class="card-body d-flex flex-column gap-3">
+                                <div class="d-flex justify-content-between align-items-start gap-2">
+                                    <div class="min-w-0">
+                                        <h2 class="h6 mb-1 text-break">{{ $fornecedor->nome }}</h2>
+                                        <p class="small text-body-secondary mb-0">CNPJ: {{ $fornecedor->cnpj ?: 'Não informado' }}</p>
+                                    </div>
+                                    <span class="badge text-bg-secondary">#{{ $fornecedor->id }}</span>
+                                </div>
+                                <dl class="feux-forn-g20__dados mb-0">
+                                    <div><dt>Telefone</dt><dd class="text-break">{{ $fornecedor->telefone ?: 'Não informado' }}</dd></div>
+                                    <div><dt>E-mail</dt><dd class="text-break">{{ $fornecedor->email ?: 'Não informado' }}</dd></div>
+                                    <div><dt>Produtos</dt><dd>{{ $fornecedor->produtos_count }}</dd></div>
+                                    <div><dt>Compras</dt><dd>{{ $fornecedor->compras_count }}</dd></div>
+                                </dl>
+                                <div class="feux-forn-g20__acoes mt-auto">
+                                    <a class="btn btn-outline-primary" href="{{ route('fornecedores.show', $fornecedor) }}"
+                                       aria-label="Abrir ficha de {{ $fornecedor->nome }}">
+                                        <i class="bi bi-eye" aria-hidden="true"></i> Ficha
+                                    </a>
+                                    <a class="btn btn-outline-primary" href="{{ route('fornecedores.edit', $fornecedor) }}"
+                                       aria-label="Editar fornecedor {{ $fornecedor->nome }}">
+                                        <i class="bi bi-pencil-square" aria-hidden="true"></i> Editar
+                                    </a>
+                                    @if ($fornecedor->compras_count == 0)
+                                        <form action="{{ route('fornecedores.destroy', $fornecedor) }}" method="POST"
+                                              onsubmit="return confirm('Tem certeza que deseja excluir este fornecedor?');">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="btn btn-outline-danger w-100"
+                                                    aria-label="Excluir fornecedor {{ $fornecedor->nome }}">
+                                                <i class="bi bi-trash" aria-hidden="true"></i> Excluir
+                                            </button>
+                                        </form>
+                                    @else
+                                        <span class="feux-forn-g20__bloqueado" role="status">
+                                            <i class="bi bi-lock" aria-hidden="true"></i> Exclusão bloqueada: compras vinculadas
+                                        </span>
+                                    @endif
+                                </div>
+                            </div>
+                        </article>
+                    </div>
+                @endforeach
+            </div>
+        </section>
 
         @if ($fornecedores->hasPages())
             <div class="d-flex justify-content-center mt-4">

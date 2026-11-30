@@ -1,7 +1,7 @@
 @extends('layouts.layout')
 
 @section('content')
-<div class="container cadastro feux-listagem-compras feux-moderno">
+<div class="container cadastro feux-listagem-compras feux-moderno feux-compras-visual-g10">
     <x-list-header
         title="LISTAR COMPRAS"
         icon="bi-cart-check"

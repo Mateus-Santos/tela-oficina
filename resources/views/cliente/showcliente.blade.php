@@ -2,7 +2,7 @@
 
 @section('content')
 
-<div class="container cadastro">
+<div class="container cadastro feux-moderno feux-clientes-g18">
 
 {{-- Cabeçalho --}}
 <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
@@ -36,8 +36,14 @@
 
 </div>
 
+<nav class="feux-clientes-g18__nav feux-clientes-g18__nav--ficha" aria-label="Seções da ficha">
+    <a href="#feux-cliente-resumo">Resumo</a>
+    <a href="#veiculos-vinculados">Veículos vinculados</a>
+    <a href="#feux-cliente-dados">Dados pessoais</a>
+</nav>
+
 {{-- Resumo do cliente --}}
-<div class="card mb-4">
+<div id="feux-cliente-resumo" class="card mb-4">
 
     <div class="card-header">
 
@@ -149,7 +155,7 @@
 </section>
 
 {{-- Dados pessoais --}}
-<div class="card mb-4">
+<div id="feux-cliente-dados" class="card mb-4">
 
     <div class="card-header">
 

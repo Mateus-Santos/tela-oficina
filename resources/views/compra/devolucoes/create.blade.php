@@ -1,7 +1,7 @@
 @extends('layouts.layout')
 
 @section('content')
-<div class="container cadastro">
+<div class="container cadastro feux-compras-visual-g10">
     <x-list-header title="DEVOLUÇÃO DE COMPRA — CONTROLE INTERNO" icon="bi-arrow-return-left" />
     <div class="alert alert-warning" role="alert">
         Este registro movimenta o estoque da oficina, mas <strong>não emite NF-e</strong>,
@@ -20,7 +20,14 @@
     <form method="POST" data-feux-devolucao-operacional action="{{ route('compras.devolucoes.store', $compra) }}">
         @csrf
         <input type="hidden" name="operacao_uuid" value="{{ old('operacao_uuid', $operacaoUuid) }}">
-        <div class="card mb-4"><div class="card-body">
+        {{-- G15: navegacao por etapas; os formularios, campos e Actions oficiais permanecem. --}}
+        <nav class="feux-g15-devolucoes__etapas" aria-label="Etapas da devolução">
+            <a href="#g15-devolucao-documento"><span aria-hidden="true">01</span> Documento</a>
+            <a href="#g15-devolucao-itens"><span aria-hidden="true">02</span> Itens e quantidades</a>
+            <a href="#g15-devolucao-confirmar"><span aria-hidden="true">03</span> Conferir e registrar</a>
+        </nav>
+        <p class="feux-g15-devolucoes__orientacao">A movimentação só ocorre após o envio, a confirmação e a validação do Laravel.</p>
+        <div id="g15-devolucao-documento" class="card mb-4 feux-g15-devolucoes__etapa"><div class="card-body">
             <h2 class="h5">Compra #{{ $compra->id }} — {{ $compra->fornecedor?->nome }}</h2>
             <p class="text-body-secondary">NF de compra: {{ $compra->numero_nf }}</p>
             <div class="row g-3">
@@ -47,7 +54,7 @@
                 </div>
             </div>
         </div></div>
-        <div class="card mb-4"><div class="card-body">
+        <div id="g15-devolucao-itens" class="card mb-4 feux-g15-devolucoes__etapa"><div class="card-body">
             <h2 class="h5">Quantidades efetivamente devolvidas</h2>
             <p class="text-body-secondary">Informe 0 nos itens que não serão devolvidos. Limite baseado na entrada de estoque menos devoluções anteriores; o saldo físico é validado novamente ao salvar.</p>
             <div class="row g-3">
@@ -71,7 +78,7 @@
                 @endforeach
             </div>
         </div></div>
-        <div class="alert alert-light border feux-compras-v2__previa" role="status" aria-live="polite">
+        <div id="g15-devolucao-confirmar" class="alert alert-light border feux-compras-v2__previa feux-g15-devolucoes__confirmacao" role="status" aria-live="polite">
             <div class="d-flex flex-wrap justify-content-between gap-2 align-items-center">
                 <strong>Prévia da devolução operacional</strong>
                 <span data-feux-resumo-operacional>Selecione ao menos um item.</span>

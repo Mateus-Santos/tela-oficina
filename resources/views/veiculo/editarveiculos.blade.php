@@ -8,91 +8,23 @@
 
 @section('content')
 
-<section class="container cadastro">
-
-
-<h1>
-    <i class="bi bi-gear"></i> EDITAR VEÍCULO
-</h1>
-
-<div class="campos">
-
+<section class="container cadastro feux-moderno feux-veiculos-g16">
+    <x-list-header title="EDITAR VEÍCULO" icon="bi-pencil-square" />
+    <p class="feux-veiculos-g16__lead">Atualizando o modelo #{{ $veiculo->id }}. O vínculo com clientes não é alterado nesta tela.</p>
     @if ($errors->any())
-        <div class="alert alert-danger">
-            <ul class="mb-0">
-                @foreach ($errors->all() as $error)
-                    <li>{{ $error }}</li>
-                @endforeach
-            </ul>
+        <div class="alert alert-danger text-start" role="alert">
+            <strong>Revise os campos destacados.</strong>
+            <ul class="mb-0">@foreach ($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul>
         </div>
     @endif
-
-    <form
-        action="{{ route('veiculos.update', $veiculo->id) }}"
-        method="POST"
-    >
+    <form action="{{ route('veiculos.update', $veiculo->id) }}" method="POST" data-feux-veiculo-form>
         @csrf
         @method('PUT')
-
-        <div class="row mb-3">
-
-            <div class="col-md-6">
-                <label class="form-label" for="montadora_id">
-                    Montadora:*
-                </label>
-
-                <select
-                    class="form-control"
-                    id="montadora_id"
-                    name="montadora_id"
-                    required
-                >
-                    <option value="">Escolher...</option>
-
-                    @foreach ($montadoras as $montadora)
-                        <option
-                            value="{{ $montadora->id }}"
-                            @selected(
-                                old('montadora_id', $veiculo->montadora_id) == $montadora->id
-                            )
-                        >
-                            {{ $montadora->nome }}
-                        </option>
-                    @endforeach
-                </select>
-            </div>
-
-            <div class="col-md-6">
-                <label class="form-label" for="nome">
-                    Veículo:*
-                </label>
-
-                <input
-                    type="text"
-                    class="form-control"
-                    id="nome"
-                    name="nome"
-                    value="{{ old('nome', $veiculo->nome) }}"
-                    placeholder="Digite o nome do veículo"
-                    maxlength="255"
-                    required
-                >
-            </div>
-
+        @include('veiculo._form', ['veiculo' => $veiculo])
+        <div class="feux-veiculos-g16__actions">
+            <a href="{{ route('veiculos.index') }}" class="btn btn-outline-secondary"><i class="bi bi-arrow-left" aria-hidden="true"></i> Cancelar</a>
+            <button class="btn btn-primary" type="submit"><i class="bi bi-check-lg" aria-hidden="true"></i> Salvar alterações</button>
         </div>
-
-        <div class="col text-center mt-4">
-            <button
-                type="submit"
-                class="btn btn-info"
-            >
-                <i class="bi bi-pencil-square"></i>
-                Editar Veículo
-            </button>
-        </div>
-
     </form>
-
-</div>
 </section>
 @endsection

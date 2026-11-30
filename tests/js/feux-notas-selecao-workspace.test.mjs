@@ -7,7 +7,7 @@ import { runInNewContext } from 'node:vm';
 const read = p => readFileSync(p, 'utf8');
 const src = read('resources/js/notaitem/feux-notas-selecao-workspace.js');
 const modal = 'resources/views/notas_item/modal/_modal_adicionar_item.blade.php';
-const base = '44bf409846965cf557eec7e1cdbea47641d2645a';
+const base = 'origin/development';
 const old = execFileSync('git',['show',`${base}:${modal}`], {encoding:'utf8'});
 const attr = s => [...s.matchAll(/\b(?:id|name|action|method|data-bs-target|data-bs-toggle|type)=(?:"[^"]*"|'[^']*')/g)].map(x=>x[0]).sort();
 

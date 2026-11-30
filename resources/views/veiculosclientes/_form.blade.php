@@ -27,6 +27,7 @@
     @endif
 
     {{-- CLIENTES --}}
+    <span id="feux-vc-g19-responsaveis" class="feux-vc-g19__ancora" tabindex="-1"></span>
     <div class="row mb-4">
 
         <div class="col-12">
@@ -136,6 +137,7 @@
     <hr class="my-4">
 
     {{-- VEÍCULO --}}
+    <span id="feux-vc-g19-modelo" class="feux-vc-g19__ancora" tabindex="-1"></span>
     <div class="row mb-4">
 
         <div class="col-12">
@@ -176,6 +178,7 @@
     <hr class="my-4">
 
     {{-- DADOS DO VEÍCULO --}}
+    <span id="feux-vc-g19-dados" class="feux-vc-g19__ancora" tabindex="-1"></span>
     <div class="row">
 
         <div class="col-12">

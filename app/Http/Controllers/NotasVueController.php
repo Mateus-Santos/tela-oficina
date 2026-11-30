@@ -21,6 +21,7 @@ use App\Models\SetorServico;
 use App\Models\VeiculosCliente;
 use App\Support\Feux\WhatsappContato;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -156,7 +157,10 @@ final class NotasVueController extends Controller
     {
         $nota->load([
             'cliente.pessoa', 'veiculosCliente.veiculo.montadora', 'etapa',
-            'itens.itemable', 'contaReceber.parcelas', 'contaReceber.recebimentosAtivos',
+            'itens.itemable' => function (MorphTo $morphTo) {
+                $morphTo->morphWith([Produto::class => ['marcaRelacionada', 'imagens']]);
+            },
+            'contaReceber.parcelas', 'contaReceber.recebimentosAtivos',
         ]);
         $data = $this->resumo($nota);
         $data['km'] = $nota->km;
@@ -176,7 +180,20 @@ final class NotasVueController extends Controller
             'valor_total' => (float) $i->valor_total,
             'garantia_dias' => $i->garantia_dias,
             'estoque_atual' => $i->itemable_type === Produto::class
-                ? (float) ($i->itemable?->quantidade ?? 0) : null,
+                ? ($i->itemable ? (float) $i->itemable->quantidade : null) : null,
+            'estoque_minimo' => $i->itemable_type === Produto::class
+                ? ($i->itemable ? (float) $i->itemable->estoque_minimo : null) : null,
+            // Paridade informativa com NotaController::show; sem novas regras de negocio.
+            'codigo' => $i->itemable_type === Produto::class ? ($i->itemable?->codigo
+                ?: $i->itemable?->codigo_fabricante ?: $i->itemable?->codigo_barras) : null,
+            'codigo_fabricante' => $i->itemable_type === Produto::class
+                ? $i->itemable?->codigo_fabricante : null,
+            'codigo_barras' => $i->itemable_type === Produto::class
+                ? $i->itemable?->codigo_barras : null,
+            'marca' => $i->itemable_type === Produto::class
+                ? $i->itemable?->marcaRelacionada?->nome : null,
+            'imagem_url' => $i->itemable_type === Produto::class && $i->itemable?->imagens?->first()?->caminho
+                ? asset('storage/'.$i->itemable->imagens->first()->caminho) : null,
         ])->values();
         $conta = $nota->contaReceber;
         $data['conta_receber'] = $conta ? [
