@@ -33,7 +33,8 @@ test('Legado: nova Nota utiliza cor escura apenas nos rotulos de campos claros',
 test('Vue: atalhos de cadastro em modal branco ganham link e foco legiveis', () => {
   assert.match(notaVue, /class="sos-quick-creates"/);
   assert.match(vue, /\.sos-vue-notas-shell \.sos-quick-creates a:visited/);
-  assert.match(vue, /color: #1855ad !important/);
+  assert.match(vue, /--sos-text-link:\s*#1855ad;/);
+  assert.match(vue, /\.sos-vue-notas-shell \.sos-quick-creates a:visited\s*\{\s*color:\s*var\(--sos-text-link\)\s*!important/);
   assert.match(vue, /:focus-visible/);
   assert.ok(contraste('#1855ad', '#ffffff') >= 7);
 });
