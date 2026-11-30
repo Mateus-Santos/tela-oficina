@@ -1,7 +1,7 @@
 @extends('layouts.layout')
 
 @section('content')
-<div class="container cadastro feux-moderno">
+<div class="container cadastro feux-moderno" data-feux-cp-g23>
     <x-list-header
         title="EDITAR CONTA A PAGAR"
         icon="bi-pencil-square"
@@ -18,6 +18,16 @@
             </ul>
         </div>
     @endif
+
+    {{-- G23: navegação entre campos existentes; não cria inputs ou ações financeiras. --}}
+    <nav class="feux-cp-g23__nav" aria-label="Seções do formulário de contas a pagar">
+        <a href="#descricao"><i class="bi bi-file-text" aria-hidden="true"></i> Descrição e valor</a>
+        <a href="#fornecedor_id"><i class="bi bi-truck" aria-hidden="true"></i> Fornecedor</a>
+        <a href="#compras-vinculadas-resumo"><i class="bi bi-cart-check" aria-hidden="true"></i> Compras</a>
+        <a href="#data_vencimento"><i class="bi bi-calendar" aria-hidden="true"></i> Vencimento</a>
+        <a href="#observacoes"><i class="bi bi-pencil-square" aria-hidden="true"></i> Observações</a>
+    </nav>
+    <p class="feux-cp-g23__aviso">Confira vínculos, valores e vencimentos antes de salvar. As validações financeiras permanecem no sistema.</p>
 
     <form data-feux-form="true"
         method="POST"
