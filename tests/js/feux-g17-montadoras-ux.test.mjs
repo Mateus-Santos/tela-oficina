@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync as read } from 'node:fs';
+import { execFileSync } from 'node:child_process';
 const listar = read('resources/views/montadora/listarmontadora.blade.php','utf8');
 const criar = read('resources/views/montadora/cadastromontadora.blade.php','utf8');
 const editar = read('resources/views/montadora/editarmontadora.blade.php','utf8');
@@ -22,9 +23,18 @@ test('G17 listagem: cards mobile, tabela desktop, operacoes seguras',()=>{
   assert.match(listar,/feux-montadoras-g17__desktop d-none d-lg-block/);
   assert.match(listar,/@forelse \(\$montadoras as \$montadora\)/);
   assert.match(listar,/onsubmit="return confirm\('Tem certeza que deseja excluir esta Montadora\?'\);"/);
-  assert.equal((listar.match(/route\('montadoras\.destroy', \$montadora->id\)/g)||[]).length,2);
-  assert.equal((listar.match(/@method\('DELETE'\)/g)||[]).length,2);
-  assert.equal((listar.match(/@csrf/g)||[]).length,2);
+  // Validar o contrato original G17, sem contar props de montagem Vue como
+  // formularios extras: o fallback mantem no minimo ambas as acoes.
+  const base = execFileSync('git', ['show', 'HEAD:resources/views/montadora/listarmontadora.blade.php'], { encoding: 'utf8' });
+  const actions = [
+    /route\('montadoras\.destroy', \$montadora->id\)/g,
+    /@method\('DELETE'\)/g,
+    /@csrf/g,
+  ];
+  for (const token of actions) {
+    assert.equal((base.match(token) || []).length, 2, 'G17 possuia duas acoes no fallback');
+    assert.ok((listar.match(token) || []).length >= 2, 'P01A removeu uma acao do fallback: ' + token);
+  }
 });
 test('G17 formulario unico: cria e edita usando Requests existentes',()=>{
   for(const view of [criar, editar]){

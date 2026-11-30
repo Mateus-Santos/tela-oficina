@@ -49,6 +49,7 @@ export default defineConfig({
                 'resources/js/conta-receber.js',
                 'resources/css/notas/vue.css',
                 'resources/js/notas/vue/main.js',
+                'resources/js/montadoras/vue/main.js',
                 'resources/js/nota-show.js',
                 'resources/js/compras/show.js',
                 'resources/js/compras/devolucoes-documental.js',

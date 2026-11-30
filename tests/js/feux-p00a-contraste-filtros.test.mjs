@@ -70,7 +70,11 @@ test('P00A novo estilo e importados ao final sem reordenar CSS preexistente', ()
   const name="@use './_feux_ui_base_p00.scss';";
   assert.equal(app.trim().split('\n').at(-1),name);
   assert.equal(app.split(name).length-1,1);
-  assert.equal(app.replace(`\n${name}`,'').trimEnd(),old('resources/scss/_app.scss').trimEnd());
+  // HEAD e P00A: a importacao ja deve existir exatamente uma vez.
+  assert.equal(app.trimEnd(),old('resources/scss/_app.scss').trimEnd());
+  // O ancestral HEAD^ e G29, sem o import novo; impede reordenacao legada.
+  const parent = execFileSync('git', ['show', 'HEAD^:resources/scss/_app.scss'], { encoding: 'utf8' });
+  assert.equal(app.replace(`\n${name}`,'').trimEnd(),parent.trimEnd());
   assert.equal(contrast,old('resources/scss/_feux_contraste_claro.scss'));
 });
 
