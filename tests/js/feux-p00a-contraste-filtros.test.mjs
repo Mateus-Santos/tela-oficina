@@ -73,7 +73,7 @@ test('P00A novo estilo e importados ao final sem reordenar CSS preexistente', ()
   // HEAD e P00A: a importacao ja deve existir exatamente uma vez.
   assert.equal(app.trimEnd(),old('resources/scss/_app.scss').trimEnd());
   // O ancestral HEAD^ e G29, sem o import novo; impede reordenacao legada.
-  const parent = execFileSync('git', ['show', 'HEAD^:resources/scss/_app.scss'], { encoding: 'utf8' });
+  const parent = execFileSync('git', ['show', 'ef08a2968a0ad57488cbc9002b9ddb35b08ffa23:resources/scss/_app.scss'], { encoding: 'utf8' });
   assert.equal(app.replace(`\n${name}`,'').trimEnd(),parent.trimEnd());
   assert.equal(contrast,old('resources/scss/_feux_contraste_claro.scss'));
 });

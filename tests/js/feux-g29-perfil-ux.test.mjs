@@ -56,8 +56,10 @@ test('G29 atalhos internos apontam para secoes existentes uma unica vez',()=>{
 });
 
 test('G29 nao duplica botoes, formulários, JS, links ou ações de atualizacao',()=>{
- for (const x of ['<button','<form','@vite(',"route('perfil.update')",'@method('])
+ for (const x of ['<button','<form',"route('perfil.update')",'@method('])
   assert.equal(count(s,x),count(original,x),x);
+ assert.equal(count(s,'@vite('),count(original,'@vite(')+1,'nova entrada Vue P01B');
+ assert.match(s,/@vite\('resources\/js\/perfil\/vue\/main\.js'\)/);
  assert.doesNotMatch(s,/fetch\(|wire:click|onclick=|localStorage|sessionStorage/);
  assert.match(s,/@vite\(\['resources\/js\/cadUser\.js'\]\)/);
 });

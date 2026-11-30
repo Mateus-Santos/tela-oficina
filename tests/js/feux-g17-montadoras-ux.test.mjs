@@ -25,7 +25,7 @@ test('G17 listagem: cards mobile, tabela desktop, operacoes seguras',()=>{
   assert.match(listar,/onsubmit="return confirm\('Tem certeza que deseja excluir esta Montadora\?'\);"/);
   // Validar o contrato original G17, sem contar props de montagem Vue como
   // formularios extras: o fallback mantem no minimo ambas as acoes.
-  const base = execFileSync('git', ['show', 'HEAD:resources/views/montadora/listarmontadora.blade.php'], { encoding: 'utf8' });
+  const base = execFileSync('git', ['show', '2f7187587d2d118e5a23fb6084860ee8c86ced4c:resources/views/montadora/listarmontadora.blade.php'], { encoding: 'utf8' });
   const actions = [
     /route\('montadoras\.destroy', \$montadora->id\)/g,
     /@method\('DELETE'\)/g,
