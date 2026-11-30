@@ -1,0 +1,104 @@
+/* FEUX G27 — usuario e enderecos: escopo visual somente nas quatro views administrativas. */
+.cadastro[data-feux-us-g27] {
+    min-width: 0;
+    .feux-us-g27__nav {
+        display: flex; flex-wrap: wrap; align-items: stretch; gap: .5rem;
+        margin: .45rem 0 .95rem;
+        a {
+            display: inline-flex; align-items: center; gap: .4rem;
+            min-height: 2.75rem; padding: .5rem .8rem;
+            border: 1px solid var(--bs-border-color, #d4dfe9);
+            border-radius: .55rem;
+            background: var(--bs-tertiary-bg, #f4f7fb);
+            color: var(--bs-body-color, #263d55);
+            text-decoration: none; font-weight: 600;
+            &:hover { background: var(--bs-secondary-bg, #e9eff5); }
+            &:focus-visible { outline: 2px solid var(--bs-primary, #2469b7); outline-offset: 2px; }
+        }
+    }
+    .feux-us-g27__ancora { display: block; scroll-margin-top: 6rem; height: 0; }
+    .feux-us-g27__nota {
+        padding: .7rem .85rem; margin: .3rem 0 1rem;
+        background: var(--bs-tertiary-bg, #f5f8fc);
+        border-left: 3px solid var(--bs-primary, #2469b7);
+        overflow-wrap: anywhere;
+    }
+    .feux-us-g27__tabela, .feux-us-g27__enderecos-tabela { min-width: 0; }
+    .feux-us-g27__table, .feux-us-g27__enderecos-table {
+        th, td { vertical-align: middle; }
+        td { overflow-wrap: anywhere; }
+        a.btn, button.btn { min-height: 2.5rem; min-width: 2.5rem; }
+    }
+    .feux-us-g27__dados {
+        overflow-wrap: anywhere;
+        .form-control[disabled] { opacity: 1; }
+    }
+    input, textarea, select { max-width: 100%; }
+    .campos { min-width: 0; }
+    .campos .btn { min-height: 2.75rem; }
+}
+@media (max-width: 767.98px) {
+    .cadastro[data-feux-us-g27] {
+        .feux-us-g27__nav a { flex: 1 1 auto; justify-content: center; }
+        .feux-us-g27__tabela, .feux-us-g27__enderecos-tabela { overflow: visible; }
+        .feux-us-g27__table, .feux-us-g27__enderecos-table {
+            display: block; border: 0;
+            thead {
+                position: absolute; width: 1px; height: 1px; padding: 0;
+                margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0);
+                white-space: nowrap; border: 0;
+            }
+            tbody { display: grid; grid-template-columns: minmax(0, 1fr); gap: .8rem; }
+            tr {
+                display: block; min-width: 0; padding: .4rem .75rem;
+                border: 1px solid var(--bs-border-color, #d6dfe9);
+                border-radius: .8rem; background: var(--bs-body-bg, #fff);
+            }
+            td {
+                display: block; width: 100%; min-width: 0;
+                padding: .55rem .2rem; text-align: left !important;
+                white-space: normal !important; overflow-wrap: anywhere;
+                border-bottom: 1px solid var(--bs-border-color, #e6ebf1);
+                &:last-child { border: 0; }
+                &::before {
+                    display: block; margin-bottom: .2rem; font-size: .76rem;
+                    letter-spacing: .02em; font-weight: 700; text-transform: uppercase;
+                    color: var(--bs-secondary-color, #4a6076);
+                }
+                &[colspan]::before { display: none; }
+            }
+            .btn { min-height: 2.75rem; min-width: 2.75rem; }
+            .form-check-input { min-width: 2.2rem; min-height: 1.3rem; }
+        }
+        .feux-us-g27__table {
+            td:nth-child(1)::before { content: 'ID'; }
+            td:nth-child(2)::before { content: 'Nome completo'; }
+            td:nth-child(3)::before { content: 'Perfil'; }
+            td:nth-child(4)::before { content: 'Nascimento'; }
+            td:nth-child(5)::before { content: 'E-mail'; }
+            td:nth-child(6)::before { content: 'CPF'; }
+            td:nth-child(7)::before { content: 'Telefone'; }
+            td:nth-child(8)::before { content: 'Conta ativada'; }
+            td:nth-child(9)::before { content: 'Detalhes'; }
+            td:nth-child(10)::before { content: 'Editar'; }
+            td:nth-child(11)::before { content: 'Excluir'; }
+        }
+        .feux-us-g27__enderecos-table {
+            td:nth-child(1)::before { content: 'ID'; }
+            td:nth-child(2)::before { content: 'CEP'; }
+            td:nth-child(3)::before { content: 'Cidade'; }
+            td:nth-child(4)::before { content: 'Bairro'; }
+            td:nth-child(5)::before { content: 'Estado'; }
+            td:nth-child(6)::before { content: 'Rua'; }
+            td:nth-child(7)::before { content: 'Número'; }
+            td:nth-child(8)::before { content: 'Referência'; }
+            td:nth-child(9)::before { content: 'Editar endereço'; }
+            td:nth-child(10)::before { content: 'Excluir endereço'; }
+        }
+        .feux-us-g27__dados .row { row-gap: .45rem; }
+        .d-flex.justify-content-between.align-items-center.mb-4 { flex-wrap: wrap; gap: .75rem; }
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .cadastro[data-feux-us-g27] { scroll-behavior: auto; }
+}
