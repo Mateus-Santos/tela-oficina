@@ -1,0 +1,43 @@
+/* FEUX G16 — escopo exclusivo do cadastro/listagem de modelos de veiculos.
+   Mantem rotas Laravel, permissoes, validacao e operacoes existentes. */
+.cadastro.feux-veiculos-g16 {
+  .feux-veiculos-g16__lead { color: #43566d; margin: 0 0 18px; line-height: 1.55; }
+  .feux-veiculos-g16__summary {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 12px; flex-wrap: wrap; padding: 12px 16px; margin: 18px 0;
+    border: 1px solid #d3dfea; border-radius: 12px; background: #fff;
+    color: #203d5b; font-size: .92rem;
+  }
+  .feux-veiculos-g16__summary strong { font-size: 1.16rem; }
+  .feux-veiculos-g16__summary small { color: #455d76; }
+  .feux-veiculos-g16__mobile { display: grid; gap: 12px; margin-bottom: 14px; }
+  .feux-veiculos-g16__card {
+    min-width: 0; padding: 16px; border: 1px solid #cfdbe9;
+    border-radius: 14px; background: #fff; overflow-wrap: anywhere;
+    box-shadow: 0 3px 12px rgba(12,38,63,.05);
+  }
+  .feux-veiculos-g16__card-id { display: block; color: #52677d; font-size: .78rem; font-weight: 700; }
+  .feux-veiculos-g16__card h2 { font-size: 1.1rem; line-height: 1.4; margin: 8px 0; color: #182e48; }
+  .feux-veiculos-g16__card p { color: #425870; margin: 0 0 16px; font-size: .9rem; }
+  .feux-veiculos-g16__card-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  .feux-veiculos-g16__card-actions form { display: flex; margin: 0; }
+  .feux-veiculos-g16__card-actions .btn { min-height: 42px; }
+  .feux-veiculos-g16__form-card { max-width: 100%; }
+  .feux-veiculos-g16__form-card h2 { font-size: 1.07rem; color: #172d48; margin: 0 0 8px; }
+  .feux-veiculos-g16__form-card .form-label { font-weight: 700; }
+  .feux-veiculos-g16__actions {
+    display: flex; gap: 10px; flex-wrap: wrap; justify-content: flex-end;
+    margin: 20px 0 2px;
+  }
+  :is(.feux-veiculos-g16__actions,.feux-veiculos-g16__card-actions) .btn:focus-visible {
+    outline: 3px solid #145cb6; outline-offset: 2px;
+  }
+  .feux-veiculos-g16__form-card [aria-invalid="true"] { border-color: #b42318; }
+}
+@media (max-width:767.98px) {
+  .cadastro.feux-veiculos-g16 {
+    .feux-veiculos-g16__actions { justify-content: stretch; }
+    .feux-veiculos-g16__actions > .btn { flex: 1 1 145px; }
+    .feux-veiculos-g16__card-actions .btn { flex: 1 1 auto; }
+  }
+}

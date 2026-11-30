@@ -2,7 +2,7 @@
 
 @section('content')
 
-<div class="container cadastro">
+<div class="container cadastro feux-moderno feux-veiculos-g16">
 
     <x-list-header
         title="LISTAR VEÍCULOS"
@@ -103,6 +103,12 @@
         $possuiFiltros = request()->filled('veiculo') || request()->filled('montadora');
     @endphp
 
+    {{-- G16: total real do paginator; nao inventar contagem global por filtro. --}}
+    <div class="feux-veiculos-g16__summary" role="status">
+        <span><strong>{{ number_format($veiculos->total(), 0, ',', '.') }}</strong> {{ $veiculos->total() === 1 ? 'veículo encontrado' : 'veículos encontrados' }}</span>
+        @if ($possuiFiltros)<small>Resultado filtrado</small>@endif
+    </div>
+
     @if ($veiculos->isEmpty())
         <div class="alert alert-{{ $possuiFiltros ? 'warning' : 'info' }}">
             <i class="bi {{ $possuiFiltros ? 'bi-exclamation-triangle' : 'bi-info-circle' }}"></i>
@@ -115,7 +121,31 @@
 
     @if ($veiculos->isNotEmpty())
 
-        <div class="table-responsive">
+        {{-- G16: a mesma consulta, as mesmas rotas e a mesma autorizacao Laravel. --}}
+        <div class="feux-veiculos-g16__mobile d-lg-none" aria-label="Veículos encontrados">
+            @foreach ($veiculos as $veiculo)
+                <article class="feux-veiculos-g16__card">
+                    <span class="feux-veiculos-g16__card-id">Veículo #{{ $veiculo->id }}</span>
+                    <h2>{{ $veiculo->nome ?? 'N/A' }}</h2>
+                    <p><i class="bi bi-building" aria-hidden="true"></i> Montadora: <strong>{{ $veiculo->montadora?->nome ?? 'N/A' }}</strong></p>
+                    <div class="feux-veiculos-g16__card-actions">
+                        <a href="{{ route('veiculos.edit', $veiculo->id) }}" class="btn btn-outline-primary" aria-label="Editar veículo #{{ $veiculo->id }}">
+                            <i class="bi bi-pencil-square" aria-hidden="true"></i> Editar
+                        </a>
+                        <form action="{{ route('veiculos.destroy', $veiculo->id) }}" method="POST"
+                            onsubmit="return confirm('Tem certeza que deseja excluir este veículo?');">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit" class="btn btn-outline-danger" aria-label="Excluir veículo #{{ $veiculo->id }}">
+                                <i class="bi bi-trash3" aria-hidden="true"></i> Excluir
+                            </button>
+                        </form>
+                    </div>
+                </article>
+            @endforeach
+        </div>
+
+        <div class="table-responsive feux-veiculos-g16__desktop d-none d-lg-block">
 
             <table class="table table-striped table-hover align-middle">
 
