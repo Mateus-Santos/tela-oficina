@@ -1,5 +1,6 @@
 import { createApp } from 'vue';
 import ComprasDetailHub from './ComprasDetailHub.vue';
+import inicializarEstacaoConferencia from './conferencia-main.js';
 import '../../../css/compras/vue-detail.css';
 
 // Esta tela nao cria operacoes, apenas extrai conteudo ja renderizado/autorizado no Blade.
@@ -87,6 +88,8 @@ export default function inicializarPainelDetalheVue() {
         if (!mount.querySelector('[data-feux-compras-detail-hub]')) throw new Error('Vue sem conteudo de detalhes');
         root.classList.add('sos-cd-active');
         mount.hidden = false;
+        // O painel operacional e independente: uma falha nao desativa o cockpit P02B.
+        try { inicializarEstacaoConferencia(); } catch (error) { console.error('P02D: estacao de conferencia indisponivel; conferencia nativa preservada.', error); }
     } catch (error) {
         try { app?.unmount(); } catch { /* manter fallback */ }
         root.classList.remove('sos-cd-active');
