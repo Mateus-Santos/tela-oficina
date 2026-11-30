@@ -2,7 +2,7 @@
 
 @section('content')
 
-<section class="container cadastro feux-moderno">
+<section class="container cadastro feux-moderno" data-feux-produtos-g24>
 
     <div class="d-flex justify-content-between align-items-center mb-4">
         <h1 class="mb-0">
@@ -42,6 +42,12 @@
             {{ session('success') }}
         </div>
     @endif
+
+    {{-- G24: mantém o seletor Livewire e o submit nativos. --}}
+    <nav class="feux-prod-g24__nav" aria-label="Navegação do cadastro de produtos">
+        <a href="#form-produto"><i class="bi bi-pencil-square" aria-hidden="true"></i> Ir ao formulário</a>
+    </nav>
+    <p class="feux-prod-g24__aviso" role="note">Confira códigos, preços, estoque, imagens e aplicações antes de salvar. Os controles Livewire e as validações Laravel permanecem os originais.</p>
 
     <form data-feux-form="true"
         id="form-produto"
