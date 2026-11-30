@@ -37,8 +37,15 @@
     <form method="POST" data-feux-devolucao-documental action="{{ route('compras.devolucoes.documental.store', $compra) }}">
         @csrf
         <input type="hidden" name="operacao_uuid" value="{{ old('operacao_uuid', $operacaoUuid) }}">
+        {{-- G15: navegacao por etapas; os formularios, campos e Actions oficiais permanecem. --}}
+        <nav class="feux-g15-devolucoes__etapas" aria-label="Etapas da devolução">
+            <a href="#g15-devolucao-documento"><span aria-hidden="true">01</span> Documento</a>
+            <a href="#g15-devolucao-itens"><span aria-hidden="true">02</span> Itens e quantidades</a>
+            <a href="#g15-devolucao-confirmar"><span aria-hidden="true">03</span> Conferir e registrar</a>
+        </nav>
+        <p class="feux-g15-devolucoes__orientacao">A movimentação só ocorre após o envio, a confirmação e a validação do Laravel.</p>
 
-        <div class="card mb-3"><div class="card-body text-start">
+        <div id="g15-devolucao-documento" class="card mb-3 feux-g15-devolucoes__etapa"><div class="card-body text-start">
             <h2 class="h5">Documento de devolução</h2>
             <div class="row g-3">
                 <div class="col-12 col-md-6">
@@ -66,7 +73,7 @@
             </div>
         </div></div>
 
-        <div class="card mb-3"><div class="card-body text-start">
+        <div id="g15-devolucao-itens" class="card mb-3 feux-g15-devolucoes__etapa"><div class="card-body text-start">
             <h2 class="h5">Itens e tratamento</h2>
             <p>Selecione <strong>Recusado, sem entrada</strong> para a bomba errada que não entrou no estoque.
                 Selecione <strong>Já entrou, devolver ao fornecedor</strong> somente para mercadorias realmente existentes no estoque.</p>
@@ -112,7 +119,7 @@
             </div>
         </div></div>
 
-        <div class="alert alert-light border text-start" role="status" aria-live="polite">
+        <div id="g15-devolucao-confirmar" class="alert alert-light border text-start feux-g15-devolucoes__confirmacao" role="status" aria-live="polite">
             <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
                 <strong>Prévia das quantidades selecionadas</strong>
                 <span data-feux-devolucao-resumo>Informe os itens para conferir as quantidades.</span>
