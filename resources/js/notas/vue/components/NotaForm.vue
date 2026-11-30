@@ -2,6 +2,7 @@
 import { ref, computed, watch, onMounted, onBeforeUnmount } from 'vue';
 import { ehReferenciaCatalogo, podeSelecionarProduto, precoProduto, statusEstoqueProduto, urlInternaSegura } from '../buscaProdutosParidade.mjs';
 import { distribuirDescontoCategoria, resumoCategoria } from '../descontoGeralNota.mjs';
+import NotaProdutoMidia from './NotaProdutoMidia.vue';
 import { validarFormularioNota } from '../validarFormularioNota.mjs';
 import { interpretarOpcoesNota } from '../interpretarOpcoesNota.mjs';
 const props = defineProps({ nota: { type: Object, default: null }, api: { type: String, required: true }, loading: Boolean, serverError: { type: String, default: '' }, cadastros: { type: Object, default: () => ({}) }, buscaItensUrl: { type: String, default: '' } });
@@ -45,6 +46,8 @@ const diferencaTrocaOleo = computed({
 const urlReferencia = link => urlInternaSegura(link, window.location.origin);
 
 function markDirty() { emit('sujo', true); }
+// Item existente recebe os metadados do Show G11; item novo usa os da pesquisa oficial.
+const metadadosProduto = item => item._produto || item;
 function initialize() {
     clearTimeout(clientTimer);
     clearTimeout(itemTimer);
@@ -273,6 +276,16 @@ function enviar() {
 </script>
 <template>
     <form class="sos-edit-form" @submit.prevent="enviar" @input.capture="markDirty" @change.capture="markDirty">
+        <header class="sos-note-form-toolbar" aria-label="Ações para salvar a Nota">
+            <div class="sos-note-form-toolbar__summary">
+                <span>{{ isEdit ? 'Editando Nota' : 'Nova Nota' }} · {{ form.itens.length }} item(ns)</span>
+                <strong>Total previsto: {{ money(total) }}</strong>
+            </div>
+            <div class="sos-note-form-toolbar__actions">
+                <button type="button" class="sos-btn sos-btn--quiet" @click="emit('cancelar')" :disabled="loading">Fechar sem salvar</button>
+                <button type="submit" class="sos-btn sos-btn--primary" :disabled="loading || !form.itens.length"><span v-if="loading" class="spinner-border spinner-border-sm"/> {{ loading ? 'Salvando…' : isEdit ? 'Salvar alterações' : 'Criar Nota' }}</button>
+            </div>
+        </header>
         <div v-if="erro || serverError" role="alert" class="sos-alert sos-alert--error">{{ serverError || erro }}</div>
         <section class="sos-form-section">
             <h3>Atendimento</h3>
@@ -363,9 +376,25 @@ function enviar() {
             <p v-if="avisoInclusaoItem" class="sos-field__hint sos-item-inclusion-notice" role="status">{{ avisoInclusaoItem }}</p>
             <div class="sos-items" v-if="form.itens.length">
                 <div v-for="(i,index) in form.itens" :key="i._key" class="sos-item-row">
-                    <div class="sos-item-row__name"><strong>{{ i.itemable_type === OS ? (i.itemable_id < 0 ? 'Nova O.S. (rascunho)' : `O.S. #${i.itemable_id}`) : 'Peça' }}</strong>
-                        <input v-model="i.descricao" type="text" maxlength="250" :disabled="loading || (i.id && i.itemable_type === OS)" aria-label="Descrição do item"/>
-                        <small v-if="i._produto" class="sos-field__hint">{{ [i._produto.marca, i._produto.codigo, i._produto.codigo_fabricante].filter(Boolean).join(' · ') }} · {{ statusEstoqueProduto(i._produto) }}</small>
+                    <div class="sos-item-row__name">
+                        <div class="sos-item-row__identity">
+                            <NotaProdutoMidia :imagem-url="i.itemable_type === PRODUTO ? (metadadosProduto(i).imagem_url || '') : ''"
+                                :descricao="i.descricao" :servico="i.itemable_type === OS" pequeno />
+                            <div class="sos-item-row__identity-main">
+                                <strong>{{ i.itemable_type === OS ? (i.itemable_id < 0 ? 'Nova O.S. (rascunho)' : `O.S. #${i.itemable_id}`) : 'Peça' }}</strong>
+                                <input v-model="i.descricao" type="text" maxlength="250" :disabled="loading || (i.id && i.itemable_type === OS)" aria-label="Descrição do item"/>
+                                <small v-if="i.itemable_type === PRODUTO && [metadadosProduto(i).marca, metadadosProduto(i).codigo, metadadosProduto(i).codigo_fabricante, metadadosProduto(i).codigo_barras].some(Boolean)"
+                                    class="sos-field__hint sos-item-row__metadata">
+                                    <span v-if="metadadosProduto(i).marca">Marca: {{ metadadosProduto(i).marca }}</span>
+                                    <span v-if="metadadosProduto(i).codigo">Código: {{ metadadosProduto(i).codigo }}</span>
+                                    <span v-if="metadadosProduto(i).codigo_fabricante">Ref.: {{ metadadosProduto(i).codigo_fabricante }}</span>
+                                    <span v-if="metadadosProduto(i).codigo_barras">Barras: {{ metadadosProduto(i).codigo_barras }}</span>
+                                </small>
+                                <small v-if="i._produto" class="sos-field__hint">{{ statusEstoqueProduto(i._produto) }}</small>
+                                <small v-else-if="i.itemable_type === PRODUTO && i.estoque_atual !== null && i.estoque_atual !== undefined"
+                                    class="sos-field__hint">Estoque atual: {{ i.estoque_atual }} <span v-if="i.estoque_minimo !== null && i.estoque_minimo !== undefined">· mínimo {{ i.estoque_minimo }}</span></small>
+                            </div>
+                        </div>
                     </div>
                     <label>Quantidade <input v-model.number="i.quantidade" type="number" min="1" step="1" :disabled="loading || i.itemable_type === OS"/></label>
                     <label>Unitário (R$) <input v-model.number="i.valor_unitario" type="number" step="0.01" min="0" :disabled="loading || (i.id && i.itemable_type === OS)"/></label>
@@ -405,9 +434,6 @@ function enviar() {
             </button>
             <p v-if="descontoAviso" class="sos-field__hint" role="status">{{ descontoAviso }}</p>
         </section>
-        <footer class="sos-modal-actions">
-            <button type="button" class="sos-btn sos-btn--quiet" @click="emit('cancelar')" :disabled="loading">Fechar sem salvar</button>
-            <button type="submit" class="sos-btn sos-btn--primary" :disabled="loading || !form.itens.length"><span v-if="loading" class="spinner-border spinner-border-sm"/> {{ loading ? 'Salvando…' : isEdit ? 'Salvar alterações' : 'Criar Nota' }}</button>
-        </footer>
+
     </form>
 </template>

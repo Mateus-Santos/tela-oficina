@@ -1,0 +1,82 @@
+/* FEUX G15 — navegação exclusiva das duas devoluções de compra.
+   Nenhuma regra de saldo, estoque, financeiro ou API é substituída. */
+.cadastro.feux-compras-visual-g10 {
+  .feux-g15-devolucoes__etapas {
+    position: sticky;
+    top: 82px;
+    z-index: 8;
+    display: flex;
+    gap: 9px;
+    flex-wrap: wrap;
+    align-items: stretch;
+    background: #fff;
+    border: 1px solid #cfdae9;
+    border-radius: 12px;
+    padding: 10px;
+    margin: 0 0 8px;
+    box-shadow: 0 8px 24px rgba(23,43,68,.10);
+  }
+  .feux-g15-devolucoes__etapas a {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 42px;
+    padding: 8px 12px;
+    border: 1px solid #d2deeb;
+    border-radius: 10px;
+    background: #f5f9ff;
+    color: #164f92;
+    font-weight: 700;
+    font-size: .85rem;
+    line-height: 1.35;
+    text-decoration: none;
+  }
+  .feux-g15-devolucoes__etapas a:hover {background:#e9f3ff;text-decoration:underline;}
+  .feux-g15-devolucoes__etapas a:focus-visible {outline:3px solid #1359aa;outline-offset:2px;}
+  .feux-g15-devolucoes__etapas a span {
+    display: inline-grid;
+    place-items: center;
+    min-width: 23px;
+    min-height: 23px;
+    border-radius: 6px;
+    background: #e0ebf9;
+    color: #173f75;
+    font-size: .73rem;
+  }
+  .feux-g15-devolucoes__orientacao {
+    color: #435a72;
+    font-size: .82rem;
+    margin: 0 0 18px;
+    line-height: 1.5;
+  }
+  .feux-g15-devolucoes__etapa,
+  .feux-g15-devolucoes__confirmacao {
+    scroll-margin-top: 165px;
+    min-width: 0;
+  }
+  .feux-g15-devolucoes__etapa:target,
+  .feux-g15-devolucoes__confirmacao:target {
+    outline: 2px solid #266bb9;
+    outline-offset: 3px;
+  }
+  .feux-g15-devolucoes__etapa :is(input,select,textarea) {max-width:100%;min-width:0;}
+  .feux-g15-devolucoes__etapa :is(input,select,textarea):focus-visible {
+    outline: 3px solid #155cb1;
+    outline-offset: 2px;
+  }
+  .feux-g15-devolucoes__etapa :is(.border.rounded) {overflow-wrap:anywhere;}
+}
+@media (max-width:767.98px) {
+  .cadastro.feux-compras-visual-g10 {
+    .feux-g15-devolucoes__etapas {
+      position: relative;
+      top: auto;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      box-shadow:none;
+    }
+    .feux-g15-devolucoes__etapas a {flex:0 0 auto;white-space:nowrap;}
+    .feux-g15-devolucoes__etapa,.feux-g15-devolucoes__confirmacao {scroll-margin-top:95px;}
+  }
+}

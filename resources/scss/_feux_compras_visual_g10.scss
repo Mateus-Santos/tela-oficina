@@ -1,0 +1,176 @@
+/* FEUX G10 — somente Compras / Devolucoes com classe explicita no Blade.
+ * Sem alterar estilos globais, sem regras de dominio e sem variaveis da marca.
+ * Identidade SOS: titulo principal escuro/amarelo; textos em superficies claras escuros.
+ */
+.cadastro.feux-compras-visual-g10 {
+  --g10-ink: #203047;
+  --g10-heading: #1d2b41;
+  --g10-muted: #4a5d73;
+  --g10-border: #d8e1ec;
+  --g10-surface: #fff;
+  --g10-subtle: #f2f6fc;
+  --g10-focus: #195eb1;
+  text-align: left;
+  min-width: 0;
+  isolation: isolate;
+  color: var(--g10-ink);
+  background: #f4f7fc;
+  background-image: none;
+  border: 1px solid var(--g10-border);
+  border-radius: 18px;
+  box-shadow: 0 10px 32px rgba(19, 40, 70, .075);
+  margin-block: clamp(6.5rem, 9vw, 8rem) 2rem;
+  padding: clamp(.85rem, 2vw, 1.65rem);
+
+  &::before, &::after { content: none; display: none; }
+
+  :is(.card, .card-body, .row, .row > [class*='col-'], .table-responsive, .feux-compra-mobile__item) {
+    min-width: 0;
+  }
+  .card {
+    border: 1px solid var(--g10-border);
+    border-radius: 15px;
+    box-shadow: 0 5px 18px rgba(19, 42, 75, .06);
+    background: var(--g10-surface);
+    color: var(--g10-ink);
+  }
+  .card-header:not([class*='bg-']) {
+    background: var(--g10-subtle);
+    border-bottom: 1px solid var(--g10-border);
+  }
+  :is(.card-body, .card-header) :is(h2, h3, h4, h5, h6):not([class*='text-']) {
+    color: var(--g10-heading);
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+  }
+  .form-label, .form-check-label {
+    color: var(--g10-heading);
+    background: transparent;
+    background-image: none;
+    font-weight: 650;
+    text-shadow: none;
+  }
+  :is(.form-control, .form-select) {
+    color: var(--g10-ink);
+    background-color: #fff;
+    border: 1px solid #aabbd0;
+    border-radius: 11px;
+    min-height: 44px;
+    max-width: 100%;
+  }
+  :is(.form-control, .form-select):disabled {
+    color: #526274;
+    background-color: #edf1f6;
+    opacity: 1;
+  }
+  :is(a, button, input, textarea, select):focus-visible {
+    outline: 3px solid var(--g10-focus);
+    outline-offset: 3px;
+  }
+  :is(.form-control, .form-select):focus-visible {
+    border-color: var(--g10-focus);
+    box-shadow: 0 0 0 3px rgba(25, 94, 177, .13);
+  }
+  :is(.form-control, .form-select)[aria-invalid='true'],
+  :is(.form-control, .form-select).is-invalid {
+    border: 2px solid #a52228;
+    background-color: #fff9f9;
+  }
+  .form-text, :is(.text-muted, .text-body-secondary):not(.badge) {
+    color: var(--g10-muted) !important;
+  }
+  .btn {
+    border-radius: 10px;
+    min-height: 43px;
+    font-weight: 650;
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+  :is(.btn-danger, .btn-primary) { min-height: 46px; }
+  .alert { border-radius: 13px; text-align: left; line-height: 1.5; }
+  .alert-warning {
+    --bs-alert-bg: #fff7e8;
+    --bs-alert-color: #69430a;
+    --bs-alert-border-color: #e7c687;
+  }
+  .alert-light {
+    --bs-alert-bg: #f1f6fc;
+    --bs-alert-color: #24415e;
+    --bs-alert-border-color: #cad8e8;
+  }
+  .badge { white-space: normal; overflow-wrap: anywhere; text-align: left; }
+  .table-responsive { max-width: 100%; overflow-x: auto; overscroll-behavior-x: contain; }
+  .table :is(th, td) { vertical-align: middle; }
+  .table th { color: var(--g10-heading); font-weight: 750; }
+  .table td { color: var(--g10-ink); }
+  :is(.feux-compras-v2__filtros, .feux-compras-v2__navegacao) {
+    padding: .7rem;
+    border: 1px solid var(--g10-border);
+    border-radius: 13px;
+    background: #fff;
+  }
+  .feux-compras-v2__atalho.is-active,
+  .feux-compras-v2__navegacao a[aria-current='page'] {
+    border-color: #7da4da;
+    background: #e5efff;
+    color: #164b8e;
+  }
+  .feux-compra-mobile__item {
+    background: #fff;
+    padding-block: 1rem;
+    border-bottom-color: var(--g10-border) !important;
+  }
+  .feux-compra-mobile__identificacao :is(h5, h6),
+  .feux-compra-mobile__dados dd { color: var(--g10-heading); overflow-wrap: anywhere; }
+  .feux-compra-mobile__integracoes .badge { line-height: 1.4; }
+  [data-feux-item-operacional], [data-feux-devolucao-item] {
+    border-color: #c7d5e7 !important;
+    background: #fbfdff;
+    border-radius: 13px !important;
+    transition: border-color .15s, box-shadow .15s;
+  }
+  [data-feux-item-operacional]:focus-within,
+  [data-feux-devolucao-item]:focus-within {
+    border-color: #5789c8 !important;
+    box-shadow: 0 0 0 3px rgba(25, 94, 177, .08);
+  }
+  :is([data-feux-item-operacional], [data-feux-devolucao-item]):has([aria-invalid='true']) {
+    border-color: #a52228 !important;
+  }
+  :is([data-feux-resumo-operacional], [data-feux-devolucao-resumo]) {
+    color: #25476a;
+    font-weight: 750;
+  }
+  .form-check { min-width: 0; }
+  .form-check-input { border-color: #7589a0; }
+  .form-check-input:focus-visible { box-shadow: 0 0 0 3px rgba(25, 94, 177, .15); }
+}
+
+@media (max-width: 767.98px) {
+  .cadastro.feux-compras-visual-g10 {
+    margin-top: 6.25rem;
+    padding: .85rem;
+    border-radius: 12px;
+    .card-body { padding: 1rem; }
+    .feux-compras-v2__navegacao { gap: .4rem; }
+    .feux-compras-v2__navegacao a { flex: 1 1 auto; justify-content: center; }
+    :is([data-feux-devolucao-operacional], [data-feux-devolucao-documental]) > .btn-danger {
+      width: 100%;
+    }
+  }
+}
+@media (max-width: 575.98px) {
+  .cadastro.feux-compras-visual-g10 {
+    .feux-compras-v2__filtros { align-items: stretch; }
+    .feux-compras-v2__atalho { flex: 1 1 auto; justify-content: center; }
+    .feux-compra-mobile__acoes > :is(a, form) { width: 100%; }
+    .feux-compra-mobile__acoes .btn { width: 100%; }
+    :is([data-feux-item-operacional], [data-feux-devolucao-item]) { padding: .85rem !important; }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cadastro.feux-compras-visual-g10 * {
+    transition-duration: 0s !important;
+    scroll-behavior: auto !important;
+  }
+}

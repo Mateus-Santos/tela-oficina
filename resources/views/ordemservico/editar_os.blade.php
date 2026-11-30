@@ -1,6 +1,6 @@
 @extends('layouts.layout')
 @section('content')
-<div class="container cadastro">
+<div class="container cadastro feux-moderno feux-os-g13">
     <h1>Editar OS #{{ $ordemServico->id }}</h1>
     <div class="alert alert-info text-start">A edicao segura preserva cliente, veiculo, etapa e historico. OS vinculada a Nota ou encerrada nao pode ser editada.</div>
     @if($errors->any())<div class="alert alert-danger text-start"><ul>@foreach($errors->all() as $erro)<li>{{ $erro }}</li>@endforeach</ul></div>@endif

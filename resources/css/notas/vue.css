@@ -493,3 +493,22 @@
  .sos-vue-notas-shell .sos-note-product__total { grid-column:2;justify-self:end; }
  .sos-vue-notas-shell .sos-note-product__metadata { flex-direction:column;gap:3px; }
 }
+
+/* FEUX_G12_NOTAS_EDICAO_UX — formularios longos sem perder salvar e contexto. */
+.sos-vue-notas-shell .sos-note-form-toolbar { position:sticky;top:-22px;z-index:12;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin:-22px -24px 14px;padding:12px 24px;background:#fff;border-bottom:1px solid #dce5f0;box-shadow:0 6px 14px #152b4410; }
+.sos-vue-notas-shell .sos-note-form-toolbar__summary { display:flex;flex-direction:column;gap:2px;min-width:0;color:var(--sos-text-secondary);font-size:.76rem; }
+.sos-vue-notas-shell .sos-note-form-toolbar__summary strong { color:var(--sos-text-value);font-size:.96rem; }
+.sos-vue-notas-shell .sos-note-form-toolbar__actions { display:flex;align-items:center;flex-wrap:wrap;gap:8px; }
+.sos-vue-notas-shell .sos-note-form-toolbar__actions .sos-btn { min-height:40px; }
+.sos-vue-notas-shell .sos-item-row__identity { display:flex;align-items:flex-start;gap:10px;min-width:0; }
+.sos-vue-notas-shell .sos-item-row__identity-main { min-width:0;flex:1; }
+.sos-vue-notas-shell .sos-item-row__identity-main input { width:100%; }
+.sos-vue-notas-shell .sos-item-row__metadata { display:flex;flex-wrap:wrap;gap:4px 11px;margin-top:6px;overflow-wrap:anywhere; }
+.sos-vue-notas-shell .sos-note-product__media--small { width:48px;height:48px;flex:none; }
+@media(max-width:650px) {
+ .sos-vue-notas-shell .sos-note-form-toolbar {top:-16px;margin:-16px -13px 14px;padding:10px 13px;}
+ .sos-vue-notas-shell .sos-note-form-toolbar__summary {width:100%;}
+ .sos-vue-notas-shell .sos-note-form-toolbar__actions {width:100%;}
+ .sos-vue-notas-shell .sos-note-form-toolbar__actions .sos-btn {flex:1 1 125px;}
+ .sos-vue-notas-shell .sos-note-product__media--small { width:44px;height:44px; }
+}
