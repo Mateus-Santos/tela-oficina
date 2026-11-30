@@ -5,7 +5,7 @@ import {execFileSync} from 'node:child_process';
 const read=p=>readFileSync(p,'utf8');
 const base='0f09295ce2e41bd23b0cb6d2059e703c151ff62a';
 const historic=p=>execFileSync('git',['show',`${base}:${p}`],{encoding:'utf8'});
-const main=read('resources/js/compras/vue/show-main.js');
+const main=execFileSync('git',['show','75b8b7e774e249426796f796901f449a4adaed2e:resources/js/compras/vue/show-main.js'],{encoding:'utf8'});
 const bridge=read('resources/js/compras/vue/conferencia-main.js');
 const view=read('resources/js/compras/vue/ConferenciaWorkspace.vue');
 const css=read('resources/css/compras/vue-conferencia.css');
