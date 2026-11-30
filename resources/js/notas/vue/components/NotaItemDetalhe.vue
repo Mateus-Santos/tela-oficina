@@ -1,22 +1,17 @@
 <script setup>
-import { ref, computed, watch } from 'vue';
+import { computed } from 'vue';
+import NotaProdutoMidia from './NotaProdutoMidia.vue';
 const props = defineProps({
     item: { type: Object, required: true },
     money: { type: Function, required: true },
     numbers: { type: Function, required: true },
 });
-const falhaImagem = ref(false);
 const servico = computed(() => props.item.itemable_type?.endsWith('OrdemServico') ?? false);
-watch(() => props.item.imagem_url, () => { falhaImagem.value = false; });
 </script>
 <template>
     <article class="sos-note-product">
-        <div class="sos-note-product__media">
-            <img v-if="!servico && item.imagem_url && !falhaImagem"
-                :src="item.imagem_url" :alt="item.descricao || 'Peça'"
-                loading="lazy" decoding="async" @error="falhaImagem=true" />
-            <i v-else aria-hidden="true" :class="['bi', servico ? 'bi-tools' : 'bi-box-seam']" />
-        </div>
+        <NotaProdutoMidia :imagem-url="item.imagem_url || ''"
+            :descricao="item.descricao || ''" :servico="servico" />
         <div class="sos-note-product__content">
             <span class="sos-note-product__kind">{{ servico ? `Ordem de serviço #${item.itemable_id}` : 'Peça' }}</span>
             <strong class="sos-note-product__name">{{ item.descricao || 'Item sem descrição' }}</strong>

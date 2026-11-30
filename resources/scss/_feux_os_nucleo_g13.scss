@@ -1,0 +1,42 @@
+/* G13 — OS: visual puro. Lotes Notas G11/G12 permanecem separados. */
+.cadastro.feux-os-g13 {
+  --feux-os-ink: #243449;
+  --feux-os-border: #d6e2f0;
+  --feux-os-panel: #f8fbff;
+  text-align: left;
+  min-width: 0;
+  :is(.card, .card-body, .row, .table-responsive, .campos) {min-width:0;}
+  :is(.card, .card-body) {color:var(--feux-os-ink);}
+  :is(.form-control, .form-select, .filtros-container__input, .filtros-container__select) {
+    max-width:100%; min-height:44px; border-radius:10px;
+  }
+  :is(.form-label, .form-text, .alert, .card-body) {text-align:left;}
+  :is(.form-label, .form-check-label) {color:var(--feux-os-ink);font-weight:650;}
+  :is(.form-control, .form-select, .btn, a):focus-visible {outline:3px solid #1c5eaa;outline-offset:2px;}
+  .btn {min-height:42px;white-space:normal;}
+  .card {border-radius:13px;border-color:var(--feux-os-border);}
+  .alert {border-radius:12px;line-height:1.5;}
+  .feux-os-g13__shortcuts {
+    display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:0 0 18px;
+    padding:12px 14px;border:1px solid var(--feux-os-border);border-radius:12px;
+    background:var(--feux-os-panel);
+  }
+  .feux-os-g13__shortcuts > span {color:#44566e;font-size:.85rem;line-height:1.5;}
+  .feux-os-g13__scroll-hint {color:#435b78;font-size:.85rem;margin:8px 0;}
+  .feux-os-g13__table-wrap {max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;}
+  .feux-os-g13__table-wrap .table {vertical-align:middle;}
+  .feux-os-g13__table-wrap .table td {overflow-wrap:anywhere;}
+  .feux-os-g13__table-wrap .table thead th {white-space:nowrap;color:var(--feux-os-ink);}
+  .feux-os-g13__table-wrap :is(a, button) {min-width:40px;min-height:40px;}
+}
+@media(max-width:767.98px) {
+  .cadastro.feux-os-g13 {
+    padding:12px;
+    .feux-os-g13__shortcuts {align-items:stretch;flex-direction:column;}
+    .feux-os-g13__shortcuts .btn {width:100%;}
+    form.text-start > .btn {margin:5px 4px 5px 0;}
+  }
+}
+@media(prefers-reduced-motion: reduce) {
+  .cadastro.feux-os-g13 * {scroll-behavior:auto;transition-duration:0s!important;}
+}

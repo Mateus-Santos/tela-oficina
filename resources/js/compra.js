@@ -3,6 +3,7 @@ import { inicializarRascunhoCompra } from './compras/rascunho-sessao.js';
 import inicializarChaveNfe from './compras/chave-nfe.js';
 import inicializarItensCompra from './compras/itens.js';
 import inicializarAnexosCompra from './compras/anexos.js';
+import inicializarFluxoG14 from './compras/fluxo-ux-g14.js';
 
 document.addEventListener('DOMContentLoaded', function () {
     inicializarChaveNfe();
@@ -10,4 +11,5 @@ document.addEventListener('DOMContentLoaded', function () {
     inicializarAnexosCompra();
     inicializarFeedbackFormulario();
     inicializarRascunhoCompra();
+    inicializarFluxoG14();
 });
