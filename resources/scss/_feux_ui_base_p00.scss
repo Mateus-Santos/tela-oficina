@@ -1,0 +1,74 @@
+/* VUE-P00A — Design system compartilhado: formulario claro / filtros.
+   A regra historica em _filtros.scss aplica amarelo sobre superficies claras.
+   Nao alterar sua cascata global neste patch: corrigir apenas filtros.
+   Tokens --sos-ui-* tambem serao usados pelos componentes Vue 3 futuros.
+*/
+:root {
+    --sos-ui-font-body: "Open Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --sos-ui-font-heading: "Jost", "Open Sans", system-ui, sans-serif;
+    --sos-ui-text: #243449;
+    --sos-ui-muted: #526170;
+    --sos-ui-link: #1855ad;
+    --sos-ui-surface: #ffffff;
+    --sos-ui-focus: #1855ad;
+}
+
+/* Correcao escopada ao filtro Blade real (inclui Contas a Pagar).
+   O fundo definido em _filtros.scss e claro/translucido.
+   Maior especificidade + important somente nos labels antigos que ja usam important. */
+.cadastro .filtros-container {
+    :is(.form-label, .filtros-container__label) {
+        color: var(--sos-ui-text) !important;
+        background-color: transparent !important;
+        background-image: none !important;
+        text-shadow: none !important;
+        box-shadow: none !important;
+        opacity: 1;
+        font-family: var(--sos-ui-font-body);
+        font-size: 1rem;
+        font-weight: 600;
+        line-height: 1.5;
+        letter-spacing: normal;
+        padding: 0 !important;
+        border: 0;
+    }
+
+    :is(.form-label, .filtros-container__label) .bi {
+        color: inherit !important;
+    }
+
+    :is(.filtros-container__input, .filtros-container__select,
+        .filtros-container__field, .form-control, .form-select) {
+        color: #1b293b;
+        font-family: var(--sos-ui-font-body);
+        font-size: 1rem;
+        line-height: 1.5;
+        min-height: 2.75rem;
+    }
+
+    :is(.filtros-container__input, .filtros-container__field,
+        .form-control)::placeholder {
+        color: var(--sos-ui-muted) !important;
+        opacity: 1;
+    }
+
+    .btn {
+        min-height: 2.75rem;
+        font-family: var(--sos-ui-font-body);
+        font-size: .9375rem;
+        font-weight: 600;
+    }
+
+    .form-text {
+        color: var(--sos-ui-muted) !important;
+        font-family: var(--sos-ui-font-body);
+        font-size: .875rem;
+        line-height: 1.5;
+    }
+
+    :is(.filtros-container__input, .filtros-container__select,
+        .filtros-container__field, .form-control, .form-select, .btn):focus-visible {
+        outline: 2px solid var(--sos-ui-focus);
+        outline-offset: 2px;
+    }
+}
