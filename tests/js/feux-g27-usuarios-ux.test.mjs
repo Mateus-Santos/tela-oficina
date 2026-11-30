@@ -25,7 +25,9 @@ test('G27 status, perfil e protecao contra exclusao da propria conta preservados
   assert.equal(count(s,marker),count(o,marker),marker);
  assert.deepEqual(forms(s),forms(o));
  assert.deepEqual(directives(s),directives(o));
- assert.equal(count(s,"route('users.create')"),count(o,"route('users.create')")+1);
+ const originalG26=execFileSync('git',['show','0074e1b36233762e9ea9db534db8912ebf3c4ec5:'+p],{encoding:'utf8'});
+ assert.equal(count(s,"route('users.create')"),count(originalG26,"route('users.create')")+1);
+ assert.equal(count(s,"route('users.create')"),count(o,"route('users.create')"));
  assert.deepEqual(routes(s).filter(x=>x!=='users.create'),routes(o).filter(x=>x!=='users.create'));
 });
 test('G27 cadastro preserva campos, POST, CSRF, validacao e script de mascara',()=>{
@@ -92,7 +94,10 @@ test('G27 altera quatro views, estilos, documentacao e testes com correcao legad
   'resources/scss/_app.scss','resources/scss/_feux_usuarios_g27.scss',
   'tests/js/feux-g27-usuarios-ux.test.mjs','tests/js/feux-lote01-multimodulos.test.mjs',
   'docs/FEUX_G27_USUARIOS_UX.md']);
- const changed=execFileSync('git',['diff','--name-only','HEAD'],{encoding:'utf8'}).trim().split('\n').filter(Boolean);
- const newFiles=execFileSync('git',['ls-files','--others','--exclude-standard'],{encoding:'utf8'}).trim().split('\n').filter(Boolean);
- assert.deepEqual(new Set([...changed,...newFiles]),expected);
+ const base='0074e1b36233762e9ea9db534db8912ebf3c4ec5';
+ const commit='f96237d1ef03ba9dc6725bb87f5a7756c8f10f2d';
+ const parent=execFileSync('git',['rev-parse',commit+'^'],{encoding:'utf8'}).trim();
+ assert.equal(parent,base,'G27 deve ser filho direto do G26');
+ const changed=execFileSync('git',['diff','--name-only',base,commit],{encoding:'utf8'}).trim().split('\n').filter(Boolean);
+ assert.deepEqual(new Set(changed),expected,'escopo historico do commit G27');
 });
