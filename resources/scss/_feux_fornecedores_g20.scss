@@ -1,0 +1,70 @@
+// FEUX G20 — Somente views administrativas de Fornecedores.
+.cadastro.feux-forn-g20 {
+    min-width: 0;
+    :is(.row, .col, .card, .card-body) { min-width: 0; }
+    :is(.form-control, .form-select, .btn) { min-height: 2.75rem; }
+    :is(.card, .table-responsive, .btn) { max-width: 100%; }
+    .btn { overflow-wrap: anywhere; }
+    .feux-forn-g20__resumo {
+        display: flex; justify-content: space-between; align-items: center;
+        flex-wrap: wrap; gap: .6rem 1rem; padding: .85rem 1rem;
+        border: 1px solid #d7dfe9; background: #fff;
+        border-radius: .85rem; margin: 1rem 0;
+        strong { font-size: 1.25rem; margin-right: .35rem; }
+        p { color: #506171; max-width: 34rem; font-size: .9rem; }
+    }
+    .feux-forn-g20__card {
+        border: 1px solid #d3deea;
+        border-radius: .85rem;
+        .card-body { text-align: left; }
+        :is(h2, dd, dt) { overflow-wrap: anywhere; }
+    }
+    .feux-forn-g20__dados {
+        display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: .7rem;
+        > div { min-width: 0; }
+        dt { font-size: .8rem; font-weight: 600; color: #526171; }
+        dd { margin-bottom: 0; }
+    }
+    .feux-forn-g20__acoes {
+        display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: .5rem;
+        > :is(a, form) { min-width: 0; width: 100%; }
+        .btn { width: 100%; display: flex; align-items: center; justify-content: center; gap: .35rem; }
+    }
+    .feux-forn-g20__bloqueado {
+        grid-column: 1 / -1; padding: .65rem; background: #f3f5f7;
+        border: 1px solid #d8dce1; border-radius: .6rem;
+        color: #475467; font-size: .88rem;
+    }
+    :is(.feux-forn-g20__nav, .feux-forn-g20__show-nav) {
+        display: flex; flex-wrap: wrap; gap: .35rem; align-items: center;
+        a {
+            display: inline-flex; align-items: center; gap: .4rem;
+            padding: .55rem .75rem; border-radius: .6rem;
+            min-height: 2.75rem; background: #f4f8fc;
+            border: 1px solid #c9d8e9; color: #174d8e;
+            font-weight: 600; text-decoration: none;
+            &:focus-visible { outline: 2px solid #245ca9; outline-offset: 2px; }
+            &:hover { background: #e9f2ff; }
+        }
+    }
+    .feux-forn-g20__show-nav { margin: .6rem 0 1rem; }
+    .feux-forn-g20__toolbar {
+        display: flex; align-items: center; justify-content: space-between;
+        flex-wrap: wrap; gap: .75rem; padding: .85rem;
+        background: #fff; border: 1px solid #d7dfe9;
+        border-radius: .85rem; margin: .3rem 0 1rem;
+    }
+    #feux-forn-g20-ficha, #feux-forn-g20-vinculos { scroll-margin-top: 8rem; }
+    :is(#nome, #cnpj, #telefone, #email) { scroll-margin-top: 8rem; }
+}
+@media (max-width: 575.98px) {
+    .cadastro.feux-forn-g20 {
+        .feux-forn-g20__resumo { align-items: flex-start; }
+        .feux-forn-g20__dados { grid-template-columns: 1fr; }
+        .feux-forn-g20__toolbar > .btn { width: 100%; }
+        .feux-forn-g20__nav, .feux-forn-g20__show-nav { width: 100%; }
+        .feux-forn-g20__nav a { flex: 1 1 auto; }
+    }
+}
