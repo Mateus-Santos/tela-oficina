@@ -1,0 +1,41 @@
+/* P02C - workspace Vue do formulario, progressive enhancement. */
+.cadastro.feux-compra.feux-compras-g14.sos-cf-active {max-width:1450px;background:#edf3fa;border:1px solid #d7e2ef;border-radius:22px;padding:clamp(.8rem,2vw,1.7rem);color:#1b304c;}
+.cadastro.feux-compra.feux-compras-g14.sos-cf-active > .list-header,
+.cadastro.feux-compra.feux-compras-g14.sos-cf-active #compra-form > .feux-compras-g14__toolbar {display:none!important;}
+.sos-cf{--cf-ink:#1b304c;--cf-muted:#52647c;--cf-border:#d5e1ef;--cf-focus:#1c5ca9;color:var(--cf-ink);font:inherit;font-size:1rem;text-align:left;}
+.sos-cf *, .sos-cf *::before,.sos-cf *::after{box-sizing:border-box;}
+.sos-cf__hero{background:linear-gradient(116deg,#142940,#1d3d60 75%,#2a517c);color:#fff;padding:clamp(1.15rem,3vw,2rem);border-radius:20px;box-shadow:0 15px 35px #14294022;position:relative;overflow:hidden;}
+.sos-cf__hero:after{content:'';position:absolute;top:-95px;right:-75px;border:1px solid #ffffff1d;border-radius:50%;width:330px;height:330px;pointer-events:none;}
+.sos-cf__topline,.sos-cf__hero-content,.sos-cf__workspace-head{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;position:relative;z-index:1;}
+.sos-cf__topline{margin-bottom:1.3rem;}.sos-cf__back{color:#eaf3ff;font-size:.9rem;text-decoration:underline;text-underline-offset:3px;}.sos-cf__back:hover{color:#fff;}.sos-cf__pill{color:#16304e;background:#cfe3ff;border-radius:99px;font-size:.8rem;font-weight:800;padding:.4rem .75rem;}
+.sos-cf__eyebrow{font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;font-weight:800;margin:0 0 .5rem;color:#b9d0ef;}.sos-cf__eyebrow--dark{color:#446587;}
+.sos-cf__hero h1{font-size:clamp(1.65rem,3vw,2.45rem);color:#fff;line-height:1.16;font-weight:800;margin:0;letter-spacing:-.025em;}.sos-cf__description{font-size:1rem;line-height:1.6;color:#e0edfd;max-width:62ch;margin:.65rem 0 0;}
+.sos-cf__actions{display:flex;align-items:center;gap:.65rem;flex-wrap:wrap;}
+.sos-cf__button{appearance:none;display:inline-flex;justify-content:center;align-items:center;gap:.45rem;border:1px solid transparent;border-radius:10px;padding:.6rem 1rem;min-height:44px;font-size:.96rem;font-weight:750;text-decoration:none;cursor:pointer;background:#fff;color:#1c3451;}
+.sos-cf__button:hover{filter:brightness(.97);}.sos-cf__button--accent{background:#f9d946;color:#1a2d40;}.sos-cf__button--outline{color:#fff;border-color:#aec8e5;background:transparent;}.sos-cf__button--outline:hover{color:#fff;background:#ffffff18;}.sos-cf__button--plain{background:#fff;border-color:#a9c3dd;color:#1e466f;}
+.sos-cf__progress-wrap{position:relative;z-index:1;margin-top:1.6rem;max-width:620px;}.sos-cf__progress-wrap>div:first-child{display:flex;justify-content:space-between;font-size:.85rem;color:#deebfa;gap:1rem;margin-bottom:.4rem;}.sos-cf__progress-wrap strong{color:#fff;}.sos-cf__progress{height:9px;border-radius:99px;background:#ffffff3d;overflow:hidden;}.sos-cf__progress>span{display:block;height:100%;background:#f9d946;transition:width .18s ease;border-radius:99px;}
+.sos-cf__overview{margin:1rem 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.85rem;}
+.sos-cf__metric{background:#fff;border:1px solid var(--cf-border);border-radius:16px;padding:1.1rem;min-width:0;display:flex;flex-direction:column;gap:.38rem;box-shadow:0 4px 17px #234c720b;}
+.sos-cf__metric>span{font-size:.79rem;font-weight:750;color:#536a83;text-transform:uppercase;letter-spacing:.04em;}.sos-cf__metric>strong{font-size:clamp(1rem,1.6vw,1.3rem);font-weight:800;color:#1b304c;overflow-wrap:anywhere;line-height:1.3;}.sos-cf__metric>small{font-size:.8rem;color:#52647c;line-height:1.4;}.sos-cf__metric--money{border-top:4px solid #e4bb26;}
+.sos-cf__workspace-head{margin:1.6rem 0 .8rem;}.sos-cf__workspace-head h2{font-size:1.45rem;font-weight:800;color:#213650;margin:0;}.sos-cf__workspace-head p:last-child{font-size:.94rem;color:#4d6179;margin:.35rem 0 0;}
+.sos-cf__nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.65rem;margin-bottom:.8rem;}
+.sos-cf__step{min-width:0;text-align:left;display:flex;gap:.65rem;align-items:center;padding:.8rem;border:1px solid #c9d9ea;border-radius:13px;background:#fff;color:#1f3853;min-height:70px;cursor:pointer;}
+.sos-cf__step:hover{border-color:#7198c1;}.sos-cf__step.is-active{border:2px solid #1d5b9f;background:#e9f2fe;}.sos-cf__step.is-done .sos-cf__step-num{background:#d6efe3;color:#155a3b;}
+.sos-cf__step-num{width:31px;height:31px;display:grid;place-items:center;border-radius:50%;background:#e6edf6;color:#1d476d;font-size:.88rem;font-weight:800;flex-shrink:0;}.sos-cf__step-text{display:flex;flex-direction:column;gap:.2rem;min-width:0;flex:1;}.sos-cf__step-text strong{font-size:.93rem;font-weight:800;overflow-wrap:anywhere;}.sos-cf__step-text small{color:#52647c;font-size:.75rem;line-height:1.35;}.sos-cf__step>.bi{color:#436d96;}
+.sos-cf__hint{display:flex;align-items:flex-start;gap:.55rem;flex-wrap:wrap;background:#e4efff;border:1px solid #afcdea;border-radius:12px;padding:.85rem 1rem;color:#1f4a75;font-size:.9rem;margin-bottom:1rem;line-height:1.5;}.sos-cf__hint--warning{background:#fff3dd;border-color:#e0bd78;color:#60430d;}.sos-cf__dirty{margin-left:auto;border-radius:99px;background:#fff7de;color:#665017;font-size:.77rem;font-weight:750;padding:.2rem .55rem;}
+/* Campos nativos reestilizados de forma escopada; nenhum input eh movido ou recriado. */
+.cadastro.feux-compra.feux-compras-g14.sos-cf-active #compra-form{color:#1d344e;min-width:0;}
+.cadastro.feux-compra.feux-compras-g14.sos-cf-active #compra-form > .row.g-3{background:#fff;border:1px solid #d3dfeb;border-radius:17px;box-shadow:0 4px 14px #1e45660b;padding:1.2rem;margin:0 0 1.2rem!important;}
+.cadastro.feux-compra.feux-compras-g14.sos-cf-active #compra-form > .mt-4:has(#itens-container){background:#fff;border:1px solid #d3dfeb;border-radius:17px;box-shadow:0 4px 14px #1e45660b;padding:1.2rem;margin:0 0 1.2rem!important;}
+.cadastro.feux-compra.feux-compras-g14.sos-cf-active #compra-form :is(.card,.compra-item){border-color:#d6e1ec;border-radius:14px;background:#fff;box-shadow:0 3px 12px #2545640b;}
+.cadastro.feux-compra.feux-compras-g14.sos-cf-active #compra-form .compra-item{border-left:4px solid #2a689f!important;}
+.cadastro.feux-compra.feux-compras-g14.sos-cf-active #compra-form :is(.form-label,.form-check-label){font-size:.95rem;font-weight:750;color:#203550!important;text-shadow:none;background:none;line-height:1.5;}
+.cadastro.feux-compra.feux-compras-g14.sos-cf-active #compra-form :is(.form-control,.form-select){background:#fff;color:#1d304a!important;border:1px solid #9db1c7;min-height:44px;border-radius:10px;font-size:1rem;}
+.cadastro.feux-compra.feux-compras-g14.sos-cf-active #compra-form :is(.form-control,.form-select):focus{border-color:#1c5ca9;box-shadow:0 0 0 3px #1c5ca91f;}
+.cadastro.feux-compra.feux-compras-g14.sos-cf-active #compra-form :is(.btn,.form-control,.form-select):focus-visible,.sos-cf :is(a,button):focus-visible{outline:3px solid #1c5ca9;outline-offset:3px;}
+.cadastro.feux-compra.feux-compras-g14.sos-cf-active #compra-form :is(.btn){min-height:42px;border-radius:10px;font-weight:700;}
+.cadastro.feux-compra.feux-compras-g14.sos-cf-active #compra-form #valor-total-exibicao{color:#1c4169;font-weight:850;}
+.cadastro.feux-compra.feux-compras-g14.sos-cf-active #compra-form .feux-compras-g14__anchor{scroll-margin-top:115px;}
+@media(max-width:1120px){.sos-cf__overview{grid-template-columns:repeat(2,minmax(0,1fr));}.sos-cf__nav{grid-template-columns:repeat(2,minmax(0,1fr));}}
+@media(max-width:620px){.cadastro.feux-compra.feux-compras-g14.sos-cf-active{padding:.75rem;border-radius:12px;}.sos-cf__hero{border-radius:13px;padding:1.1rem;}.sos-cf__hero-content,.sos-cf__actions{align-items:stretch;}.sos-cf__actions{width:100%;}.sos-cf__actions>.sos-cf__button{flex:1 1 100%;}.sos-cf__overview,.sos-cf__nav{grid-template-columns:1fr;}.sos-cf__step{min-height:58px;}.sos-cf__step-text small{display:none;}.sos-cf__workspace-head>.sos-cf__button{width:100%;}.sos-cf__metric{padding:.9rem;}.cadastro.feux-compra.feux-compras-g14.sos-cf-active #compra-form > .row.g-3,.cadastro.feux-compra.feux-compras-g14.sos-cf-active #compra-form > .mt-4:has(#itens-container){padding:.8rem;}}
+@media(prefers-reduced-motion:reduce){.sos-cf__progress>span{transition:none;}}

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {execFileSync} from 'node:child_process';
 const read=p=>readFileSync(p,'utf8');
-const previous=p=>execFileSync('git',['show',`HEAD:${p}`],{encoding:'utf8'});
+const previous=p=>execFileSync('git',['show',`d7af62eeb18dca48cce645923b9f3bb6efcd9bd7:${p}`],{encoding:'utf8'});
 const current=read('resources/js/compras/show.js');
 const old=previous('resources/js/compras/show.js');
 const main=read('resources/js/compras/vue/show-main.js');
