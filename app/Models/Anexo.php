@@ -13,14 +13,13 @@ class Anexo extends Model
     protected $table = 'anexos';
 
     protected $fillable = [
-        'arquivo',
-        'nome_original',
-        'mime_type',
-        'tamanho',
+        'arquivo', 'nome_original', 'mime_type', 'tamanho',
+        'sha256_original', 'sha256_armazenado', 'status_inspecao', 'sanitizado',
     ];
 
     protected $casts = [
         'tamanho' => 'integer',
+        'sanitizado' => 'boolean',
     ];
 
     public function vinculos(): HasMany
