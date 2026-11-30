@@ -5,6 +5,7 @@ import { distribuirDescontoCategoria, resumoCategoria, PRODUTO, OS } from '../..
 import { urlDuplicacaoNota } from '../../resources/js/notas/vue/urlDuplicacaoNota.mjs';
 const form=readFileSync('resources/js/notas/vue/components/NotaForm.vue','utf8');
 const app=readFileSync('resources/js/notas/vue/NotasApp.vue','utf8');
+const item=readFileSync('resources/js/notas/vue/components/NotaItemDetalhe.vue','utf8');
 const css=readFileSync('resources/css/notas/vue.css','utf8');
 const routes=readFileSync('routes/web.php','utf8');
 const i=(valor_unitario,tipo=PRODUTO,id=1) => ({itemable_type:tipo,itemable_id:id,quantidade:1,valor_unitario,desconto:0,_key:String(id)});
@@ -49,7 +50,7 @@ test('Central Vue preserva os contratos e atalhos de contingencia',()=>{
   assert.match(app,/Duplicar Nota \(fluxo oficial\)/);
   assert.match(app,/detalhes\.urls\.show_legado/);
   assert.match(app,/NotaAnexoForm/);
-  assert.match(app,/i\.garantia_dias/);
+  assert.match(item,/item\.garantia_dias/);
   assert.match(app,/detalhes\.observacoes/);
   assert.match(css,/FEUX_G08_PARIDADE_DESCONTOS/);
 });

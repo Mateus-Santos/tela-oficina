@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { validarArquivoNota, urlAnexoNota, formatarDataNota } from '../../resources/js/notas/vue/validarAnexoNota.mjs';
 const read = p => readFileSync(p, 'utf8');
 const app = read('resources/js/notas/vue/NotasApp.vue');
+const item = read('resources/js/notas/vue/components/NotaItemDetalhe.vue');
 const form = read('resources/js/notas/vue/components/NotaForm.vue');
 const upload = read('resources/js/notas/vue/components/NotaAnexoForm.vue');
 const shell = read('resources/views/notas_item/vue/index.blade.php');
@@ -45,6 +46,6 @@ test('financeiro e estoque mantem backend como fonte de verdade', () => {
   assert.match(app,/detalhes\.conta_receber\.valor_original/);
   assert.match(app,/detalhes\.conta_receber\.recebido/);
   assert.match(app,/detalhes\.urls\.conta/);
-  assert.match(app,/i\.estoque_atual/);
+  assert.match(item,/item\.estoque_atual/);
   assert.match(app,/Anexos e operações avançadas/);
 });
