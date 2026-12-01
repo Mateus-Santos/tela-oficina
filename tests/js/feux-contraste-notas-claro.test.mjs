@@ -33,7 +33,11 @@ test('Legado: nova Nota utiliza cor escura apenas nos rotulos de campos claros',
 test('Vue: atalhos de cadastro em modal branco ganham link e foco legiveis', () => {
   assert.match(notaVue, /class="sos-quick-creates"/);
   assert.match(vue, /\.sos-vue-notas-shell \.sos-quick-creates a:visited/);
-  assert.match(vue, /color: #1855ad !important/);
+  // O CSS L03K exige tokens semanticos. Manter o valor azul G07 e o escopo.
+  assert.match(vue, /--sos-text-link:\s*#1855ad;/);
+  assert.match(vue, /--sos-text-link-hover:\s*#113d7f;/);
+  assert.match(vue, /\.sos-vue-notas-shell \.sos-quick-creates a:visited\s*\{[^}]*color:\s*var\(--sos-text-link\)\s*!important/s);
+  assert.match(vue, /\.sos-vue-notas-shell \.sos-quick-creates a:hover\s*\{[^}]*color:\s*var\(--sos-text-link-hover\)\s*!important/s);
   assert.match(vue, /:focus-visible/);
   assert.ok(contraste('#1855ad', '#ffffff') >= 7);
 });

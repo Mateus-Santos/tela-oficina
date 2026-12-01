@@ -9,7 +9,6 @@ const props = defineProps({
   anexos: {type:String,required:true}, back: {type:String,required:true},
   edit: {type:String,default:''}, duplicate: {type:String,default:''},
   canApprove: {type:Boolean,default:false}, route: {type:Object,required:true},
-  alerts: {type:Array,default:()=>[]},
 });
 const focusMode = ref(false);
 const activeSection = ref('resumo');
@@ -101,10 +100,6 @@ onUnmounted(() => {
       <div class="sos-cd__stat"><span>Produtos</span><strong>{{ itens }}</strong><small>Quantidade e conferência originais</small></div>
       <div class="sos-cd__stat"><span>Documentos</span><strong>{{ anexos }}</strong><small>Anexos e comprovantes da compra</small></div>
       <div class="sos-cd__stat"><span>Entrada</span><strong>{{ entrada || '—' }}</strong><small>Emissão: {{ emissao || '—' }}</small></div>
-    </div>
-
-    <div v-if="alerts.length" class="sos-cd__notices" aria-label="Avisos da compra">
-      <p v-for="(a,i) in alerts" :key="i" :class="['sos-cd__notice',{'sos-cd__notice--danger':a.danger}]"><i class="bi bi-info-circle" aria-hidden="true"></i>{{ a.label }}</p>
     </div>
 
     <div class="sos-cd__nav-head"><div><p class="sos-cd__eyebrow">WORKSPACE DA COMPRA</p><h2>Detalhes e operações</h2><p>Os formulários abaixo continuam utilizando as validações e permissões originais do Laravel.</p></div><div class="sos-cd__nav-tools"><button type="button" class="sos-cd__button sos-cd__button--outline" :aria-pressed="focusMode" @click="toggleFocus"><i class="bi bi-arrows-collapse" aria-hidden="true"></i>{{ focusMode ? 'Espaçamento normal' : 'Visão compacta' }}</button><button class="sos-cd__button sos-cd__button--outline sos-cd__mobile-only" type="button" :aria-expanded="navOpen" aria-controls="sos-cd-section-nav" @click="navOpen=!navOpen"><i class="bi bi-list" aria-hidden="true"></i> Seções</button></div></div>

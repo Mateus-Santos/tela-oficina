@@ -28,6 +28,8 @@ export function lerContratoAprovacao(root) {
   const canReviewApproval = !!approval && !!document.getElementById('modalAprovarCompra');
   const integrationsCard = integrations.nextElementSibling?.classList.contains('card') ? integrations.nextElementSibling : null;
   const columns = integrationsCard ? Array.from(integrationsCard.querySelectorAll('.row.g-4 > .col-12')) : [];
+  // Nao montar um painel aprovado sem as duas regioes originais.
+  if (status === 'aprovada' && (columns.length !== 2 || !columns[0].querySelector('h3') || !columns[1].querySelector('h3'))) return null;
   const stock = text(columns[0]?.querySelector('.badge')) || 'Não informado';
   const financial = text(columns[1]?.querySelector('.badge')) || 'Não informado';
   const financeButton = integrationsCard?.querySelector('button[data-bs-target="#modalGerarContaCompra"]');
@@ -50,6 +52,7 @@ export function lerContratoAprovacao(root) {
     canReviewApproval, canReviewFinance, canReviewStock,
     hasReturns, approval, financeButton, stockForm,
     actionsAnchor, itemsAnchor, docsAnchor, integrations,
+    stockSection: columns[0] || null, financeSection: columns[1] || null,
     approvalModal:document.getElementById('modalAprovarCompra'),
     financeModal:document.getElementById('modalGerarContaCompra'),
   };

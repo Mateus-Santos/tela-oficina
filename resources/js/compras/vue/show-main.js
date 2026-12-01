@@ -67,9 +67,6 @@ export function lerDetalheCompra(root) {
     return {
         numeroCompra, status, nf, fornecedor, emissao, entrada, valor, itens, anexos,
         back, edit, duplicate, canApprove, route,
-        alerts: Array.from(root.querySelectorAll(':scope > .alert')).slice(0, 3)
-            .map(el => ({label: text(el), danger: el.classList.contains('alert-danger')}))
-            .filter(el => el.label),
     };
 }
 

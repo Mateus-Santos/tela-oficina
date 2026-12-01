@@ -1,3 +1,4 @@
+import { removerDuplicacaoD04 } from './helpers/feux-p02f-historico.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -18,7 +19,7 @@ test('P02B importa a tela Vue pelo mesmo entry Show; nao muda Blade nem Vite',()
  assert.match(app,/<script setup>/);
  assert.match(app,/data-feux-compras-detail-hub/);
  assert.equal(read('vite.config.js'),previous('vite.config.js'));
- assert.equal(read('resources/views/compra/show.blade.php'),previous('resources/views/compra/show.blade.php'));
+ assert.equal(read('resources/views/compra/show.blade.php'),removerDuplicacaoD04(previous('resources/views/compra/show.blade.php')));
 });
 test('P02B preserva todos os scripts legados antes de montar painel',()=>{
  for(const n of ['inicializarAprovacaoCompra','inicializarGeracaoContaCompra','inicializarConferenciaCompra','inicializarResumoAprovacao']){
@@ -42,7 +43,7 @@ test('P02B nao cria operacoes de dinheiro, estoque ou anexos no Vue',()=>{
 test('P02B mantem CSRF, metodos e form de todas as operacoes nativas',()=>{
  const view=read('resources/views/compra/show.blade.php');
  for(const token of ['@csrf',"route('compras.conferir', $compra)","route('compras.estoque', $compra)","route('compras.cancelar', $compra)","route('compras.estornar', $compra)",'data-feux-conferencia-v3','#modalAprovarCompra'])assert.ok(view.includes(token),token);
- assert.equal(view,previous('resources/views/compra/show.blade.php'));
+ assert.equal(view,removerDuplicacaoD04(previous('resources/views/compra/show.blade.php')));
 });
 test('P02B preserva fallback se Vue nao montar ou nao tiver dados',()=>{
  assert.match(main,/if \(!dados\) return/);
@@ -76,8 +77,8 @@ test('P02B CSS escopado com contraste, foco, toque e responsividade',()=>{
  assert.match(css,/@media\(prefers-reduced-motion:reduce\)/);
  assert.doesNotMatch(css,/^\s*(?:body|html|\.cadastro)\s*\{/m);
 });
-test('P02B nao modifica backend nem migra regras fiscais e financeiras',()=>{
- for(const f of ['app/Http/Controllers/CompraController.php','routes/web.php','resources/views/compra/show.blade.php','resources/views/compra/index.blade.php','resources/views/compra/create.blade.php','resources/views/compra/edit.blade.php'])assert.equal(read(f),previous(f),f);
+test('P02B nao modifica backend; alteracao D04 permitida testada separadamente',()=>{
+ for(const f of ['app/Http/Controllers/CompraController.php','routes/web.php','resources/views/compra/index.blade.php','resources/views/compra/create.blade.php','resources/views/compra/edit.blade.php'])assert.equal(read(f),previous(f),f);
 });
 test('P02B documenta escopo hibrido e exige QA real',()=>{
  for(const t of ['Vue 3','Blade','Conferência','anexos','estoque','financeiro','reconciliacao','QA real','sem deploy'])assert.ok(doc.toLowerCase().includes(t.toLowerCase()),t);

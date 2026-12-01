@@ -11,18 +11,20 @@ const approvalText=computed(()=>approved.value
     ? 'O sistema disponibiliza a aprovação. Revise os itens e utilize o modal oficial antes de confirmar.'
     : 'A aprovação ainda não está disponível nos controles atuais. Conclua e salve a conferência quando necessário.');
 function go(node) {
-  if (!node?.isConnected) return;
+  if (!node?.isConnected || node.closest('[hidden], [inert]')) return;
+  // Foco fica na propria regiao informativa, nunca em botoes de operacao.
+  // Em secoes sem ancora nativa, somente adicionamos tabindex de navegacao.
+  if (!node.hasAttribute('tabindex')) node.setAttribute('tabindex','-1');
   node.scrollIntoView({behavior:window.matchMedia?.('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
-  const target=node.nextElementSibling?.querySelector('button:not([disabled]), a[href], input:not([disabled])');
-  if (target && !target.closest('[hidden]')) target.focus({preventScroll:true});
+  node.focus({preventScroll:true});
 }
 function goApproval(){
   // NUNCA clica, submete ou altera o controle de aprovacao.
   // Somente navega para as operacoes que Laravel autorizou.
   go(c.actionsAnchor);
 }
-function goStock(){go(c.integrations);}
-function goFinance(){go(c.integrations);}
+function goStock(){go(c.stockSection);}
+function goFinance(){go(c.financeSection);}
 function goItems(){go(c.itemsAnchor);}
 function goDocs(){go(c.docsAnchor);}
 function goReturns(){go(document.getElementById('devolucoes-compra-titulo'));}

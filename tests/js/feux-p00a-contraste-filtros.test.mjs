@@ -62,8 +62,13 @@ test('P00A preserva filtros GET, rotas, campos e operacoes originais', () => {
   for (const p of views) assert.equal(f(p),old(p),p);
   for (const p of ['resources/views/components/filtros-container.blade.php',
                    'app/Http/Controllers/ContaPagarController.php',
-                   'resources/js/notas/vue/main.js',
-                   'resources/css/notas/vue.css']) assert.equal(f(p),old(p),p);
+                   'resources/js/notas/vue/main.js']) assert.equal(f(p),old(p),p);
+  // O P02F substitui exclusivamente sete cores literais por tokens semanticos.
+  // O teste P02F verifica o CSS inteiro contra a transformacao exata do P02E.
+  const notasCss = f('resources/css/notas/vue.css');
+  assert.match(notasCss, /\.sos-vue-notas-shell\s*\{/);
+  assert.match(notasCss, /--sos-text-link-hover:\s*#113d7f/);
+  assert.match(notasCss, /--sos-text-media-muted:\s*#617894/);
 });
 
 test('P00A novo estilo e importados ao final sem reordenar CSS preexistente', () => {

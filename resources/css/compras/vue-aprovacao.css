@@ -60,3 +60,6 @@
 @media(max-width:980px){.sos-ca__timeline{grid-template-columns:repeat(2,minmax(0,1fr));}.sos-ca__hero{grid-template-columns:minmax(0,1fr) 140px;}}
 @media(max-width:650px){.sos-ca__hero{grid-template-columns:minmax(0,1fr);border-radius:13px;}.sos-ca__hero-visual{display:none;}.sos-ca__timeline,.sos-ca__integrations{grid-template-columns:minmax(0,1fr);}.sos-ca__switch{display:flex;}.sos-ca__switch button{flex:1 1 140px;}.sos-ca__quick{width:100%;}.sos-ca__quick button{flex:1 1 100px;}}
 @media(prefers-reduced-motion:reduce){.sos-ca *{scroll-behavior:auto!important;transition:none!important;}}
+
+.cadastro.feux-compras-g14.sos-cd-active.sos-ca-active #feux-compra-integracoes + .card .row.g-4 > .col-12{scroll-margin-top:115px;}
+.cadastro.feux-compras-g14.sos-cd-active.sos-ca-active #feux-compra-integracoes + .card .row.g-4 > .col-12:focus{outline:3px solid #1c66a2;outline-offset:3px;}

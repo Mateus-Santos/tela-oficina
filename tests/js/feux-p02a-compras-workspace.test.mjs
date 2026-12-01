@@ -1,3 +1,4 @@
+import { removerDuplicacaoD04 } from './helpers/feux-p02f-historico.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -83,7 +84,7 @@ test('P02A: nao altera controlador, regras financeiras, estoque ou rotas',()=>{
  for(const p of ['app/Http/Controllers/CompraController.php','routes/web.php',
   'resources/views/compra/show.blade.php','resources/views/compra/create.blade.php',
   'resources/views/compra/edit.blade.php','resources/views/compra/_form.blade.php'])
-  assert.equal(read(p),previous(p),p);
+  assert.equal(read(p), p === 'resources/views/compra/show.blade.php' ? removerDuplicacaoD04(previous(p)) : previous(p), p);
 });
 test('P02A: documenta QA navegador, fallback, limites e revisao antes do PR',()=>{
  const doc=read('docs/FEUX_VUE_P02A_COMPRAS_WORKSPACE.md');
