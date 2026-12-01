@@ -94,7 +94,10 @@ test('P01A tipografia e contraste nao propagam regras para outros modulos',()=>{
   assert.match(style,/:focus-visible/);
   assert.doesNotMatch(style,/(^|\n)\s*(body|html|\.cadastro|label|h1|h2)\s*\{/);
   assert.equal(f('resources/scss/_app.scss'),old('resources/scss/_app.scss'));
-  assert.equal(f('resources/scss/_feux_ui_base_p00.scss'),old('resources/scss/_feux_ui_base_p00.scss'));
+  // P03A adiciona apenas o import do design system opt-in; o corpo P00A permanece intocado.
+  const semP03A = content => content.replace(/^@use '\.\/_feux_design_system_p03a\.scss';\n\n/, '');
+  assert.equal(semP03A(f('resources/scss/_feux_ui_base_p00.scss')),
+    semP03A(old('resources/scss/_feux_ui_base_p00.scss')));
 });
 
 test('P01A tela e paginas existentes nao alteram autorizacao Laravel',()=>{
