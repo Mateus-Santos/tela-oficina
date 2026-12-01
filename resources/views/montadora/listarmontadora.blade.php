@@ -2,6 +2,29 @@
 
 @section('content')
 <div class="container cadastro feux-moderno feux-montadoras-g17">
+    {{-- VUE-P01A: dados apenas da pagina ja autorizada/paginada pelo Laravel. --}}
+    @php
+        $montadorasVue = $montadoras->getCollection()->map(static fn ($montadora) => [
+            'id' => $montadora->id,
+            'nome' => $montadora->nome,
+            'edit' => route('montadoras.edit', $montadora->id),
+            'destroy' => route('montadoras.destroy', $montadora->id),
+        ])->values();
+    @endphp
+    <div id="sos-montadoras-vue" class="sos-montadoras-vue"
+        data-page="index"
+        data-index-url="{{ route('montadoras.index') }}"
+        data-create-url="{{ route('montadoras.create') }}"
+        data-veiculos-url="{{ route('veiculos.index') }}"
+        data-nome="{{ request('nome') }}"
+        data-total="{{ $montadoras->total() }}"
+        data-filtered="{{ request()->filled('nome') ? '1' : '0' }}"
+        data-success="{{ session('success') }}"
+        data-error="{{ session('error') }}"
+        data-csrf="{{ csrf_token() }}"></div>
+    <script type="application/json" id="sos-montadoras-seed">@json($montadorasVue)</script>
+    <div id="sos-montadoras-fallback" data-sos-montadoras-fallback>
+
     <x-list-header title="LISTAR MONTADORAS" icon="bi-building" create-route="montadoras.create"
         create-text="Nova Montadora" create-icon="bi-plus-lg" />
 
@@ -114,5 +137,15 @@
     <p class="feux-montadoras-g17__aviso">
         Montadoras com veículos vinculados não podem ser excluídas. O Laravel confirma essa restrição.
     </p>
+    </div>{{-- /fallback Blade: habilitado se Vue falhar --}}
+    @if ($montadoras->hasPages())
+        <nav id="sos-montadoras-pagination" hidden aria-label="Paginação das montadoras">
+            {{ $montadoras->links() }}
+        </nav>
+    @endif
 </div>
+@endsection
+
+@section('scripts')
+    @vite('resources/js/montadoras/vue/main.js')
 @endsection

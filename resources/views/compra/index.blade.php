@@ -1,6 +1,8 @@
 @extends('layouts.layout')
 
 @section('content')
+{{-- P02A: a listagem Blade abaixo e fallback integral; Vue assume so depois de montar. --}}
+<div data-feux-compras-workspace-vue data-index-url="{{ route('compras.index') }}" data-create-url="{{ route('compras.create') }}" hidden></div>
 <div class="container cadastro feux-listagem-compras feux-moderno feux-compras-visual-g10">
     <x-list-header
         title="LISTAR COMPRAS"
@@ -472,4 +474,8 @@
         </div>
     @endif
 </div>
+@endsection
+
+@section('scripts')
+    @vite('resources/js/compras/vue/main.js')
 @endsection

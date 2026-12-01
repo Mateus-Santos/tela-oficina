@@ -9,6 +9,16 @@
 @section('content')
 
 <section class="container cadastro feux-moderno feux-montadoras-g17">
+    {-- VUE-P01A: componente Vue funcional com formulario nativo; Blade permanece como fallback. --}
+    <div id="sos-montadoras-vue" class="sos-montadoras-vue"
+        data-page="create"
+        data-action="{{ route('montadoras.store') }}"
+        data-index-url="{{ route('montadoras.index') }}"
+        data-nome="{{ old('nome') }}"
+        data-csrf="{{ csrf_token() }}"></div>
+    <script type="application/json" id="sos-montadoras-errors">@json($errors->all())</script>
+    <div id="sos-montadoras-fallback" data-sos-montadoras-fallback>
+
     <x-list-header title="CADASTRAR MONTADORA" icon="bi-building" />
     <p class="feux-montadoras-g17__intro-text">Cadastre uma montadora para disponibilizá-la no cadastro de modelos de veículos.</p>
     @if ($errors->any())
@@ -29,6 +39,11 @@
             </button>
         </div>
     </form>
+    </div>{{-- /fallback Blade; nao exibir apos a montagem Vue --}}
 </section>
 
+@endsection
+
+@section('scripts')
+    @vite('resources/js/montadoras/vue/main.js')
 @endsection
