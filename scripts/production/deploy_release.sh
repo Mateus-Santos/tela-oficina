@@ -25,7 +25,11 @@ flock -w 180 9 || { echo 'Outro deploy em andamento na VPS.' >&2; exit 1; }
 IFS= read -r GHCR_TOKEN || { echo 'Token ausente' >&2; exit 1; }
 [[ -n "$GHCR_TOKEN" ]] || { echo 'Token vazio' >&2; exit 1; }
 DOCKER_CFG="$(mktemp -d)"
-cleanup() { rm -rf -- "$DOCKER_CFG"; }
+BACKUP_LOG=''
+cleanup() {
+  rm -rf -- "$DOCKER_CFG"
+  [[ -z "$BACKUP_LOG" ]] || rm -f -- "$BACKUP_LOG"
+}
 trap cleanup EXIT
 
 printf '%s' "$GHCR_TOKEN" | docker --config "$DOCKER_CFG" login ghcr.io \
@@ -41,6 +45,8 @@ test -f "$RELEASE/backup_release.sh"
 test -f "$RELEASE/storage_release.sh"
 test -f "$RELEASE/mysql_restore_check.sh"
 test -f "$RELEASE/preflight_l02c.php"
+test -f "$RELEASE/ensaio_schema_release.sh"
+test -f "$RELEASE/verificar_migrations_release.php"
 docker network inspect sos-mecanica_sail >/dev/null
 test "$(docker inspect -f '{{.State.Health.Status}}' sos-mecanica-mysql-1)" = healthy
 test "$(docker inspect -f '{{.State.Health.Status}}' sosmecanica-prod-web-1)" = healthy
@@ -66,7 +72,17 @@ echo '========== 1B. PREFLIGHT L02C/NFE NO BANCO REAL (SOMENTE SELECT) =========
 docker exec -i sosmecanica-prod-app-1 php < "$RELEASE/preflight_l02c.php"
 
 echo '========== 2. BACKUP + RESTAURACAO DE ENSAIO ANTES DO CORTE =========='
-bash "$RELEASE/backup_release.sh" "$TAG"
+BACKUP_LOG="$(mktemp)"
+bash "$RELEASE/backup_release.sh" "$TAG" | tee "$BACKUP_LOG"
+[[ "$(grep -c '^BACKUP VALIDADO: ' "$BACKUP_LOG")" == 1 ]] || {
+  echo 'Dump do gate de backup nao identificado unicamente.' >&2; exit 1;
+}
+DUMP="$(sed -n 's/^BACKUP VALIDADO: //p' "$BACKUP_LOG")"
+case "$DUMP" in
+  "$HOME/backups/jaime-predeploy-${TAG}-"*.sql.gz) ;;
+  *) echo 'Arquivo de backup fora do padrao esperado.' >&2; exit 1 ;;
+esac
+[[ -s "$DUMP" && ! -L "$DUMP" ]] || { echo 'Backup SQL ausente.' >&2; exit 1; }
 
 echo '========== 3. BAIXANDO SOMENTE CAMADAS NOVAS =========='
 # O registro pode ser privado. Credencial e mantida apenas ate o final do script.
@@ -84,9 +100,13 @@ docker run --rm --network none --read-only --cap-drop ALL \
   /var/www/html/scripts/production/verificar_imagens.php
 
 INICIOU=0
+MIGRATION_PRECUT_INICIADA=0
 recuperar() {
   CODIGO=$?
   trap - ERR
+  if [[ "$MIGRATION_PRECUT_INICIADA" == 1 ]]; then
+    echo 'AVISO: uma migration aditiva pode ter sido aplicada; nao reverter schema automaticamente.' >&2
+  fi
   if [[ "$INICIOU" == 1 ]]; then
     echo 'Falha durante o corte: tentando restaurar imagens anteriores...' >&2
     echo 'ATENCAO: rollback da imagem NAO reverte migrations no MySQL.' >&2
@@ -105,16 +125,21 @@ recuperar() {
 }
 trap recuperar ERR
 
-echo '========== 4. ATUALIZANDO APENAS APP E WEB =========='
+echo '========== 4. ENSAIO COM DUMP REAL EM MYSQL DESCARTAVEL =========='
+bash "$RELEASE/ensaio_schema_release.sh" "$TAG" "$DUMP"
+
+echo '========== 5. MIGRATIONS ADITIVAS ANTES DA TROCA DE IMAGENS =========='
+# A aplicacao antiga continua atendendo com colunas nullable/tabelas novas.
+MIGRATION_PRECUT_INICIADA=1
+bash "$RELEASE/database_release.sh" precut "$TAG"
+
+echo '========== 6. ATUALIZANDO APENAS APP E WEB =========='
 INICIOU=1
 SOS_IMAGE_TAG="$TAG" docker compose --project-directory "$PROJECT_DIR" \
   -f "$NOVO" up -d --wait --wait-timeout 120 \
   --no-deps --no-build --pull never --force-recreate app web
 
-echo '========== 5. APLICAR MIGRATIONS PENDENTES =========='
-bash "$RELEASE/database_release.sh" migrate "$TAG"
-
-echo '========== 6. TESTES HTTPS =========='
+echo '========== 7. TESTES HTTPS =========='
 curl -fsS --max-time 20 \
   --resolve jaimeautomotivo.com.br:443:127.0.0.1 \
   https://jaimeautomotivo.com.br/up -o /dev/null

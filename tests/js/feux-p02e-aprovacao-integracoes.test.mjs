@@ -1,3 +1,4 @@
+import { backendIntegradoOuHistorico } from './helpers/feux-p02f-reconciliacao-rotas.mjs';
 import { removerDuplicacaoD04, removerProjecaoAvisosHistorica } from './helpers/feux-p02f-historico.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -60,7 +61,7 @@ test('P02E montagem segura com fallback em divergência',()=>{
  assert.match(bridge,/root\.classList\.remove\('sos-ca-active'\)/);
 });
 test('P02E preserva o backend, os formulários e contratos originais',()=>{
- for(const p of ['resources/views/compra/show.blade.php','resources/views/compra/_form.blade.php','resources/views/compra/index.blade.php','resources/views/compra/create.blade.php','resources/views/compra/edit.blade.php','resources/js/compras/show.js','resources/js/compra.js','routes/web.php','app/Http/Controllers/CompraController.php','vite.config.js'])assert.equal(read(p), p === 'resources/views/compra/show.blade.php' ? removerDuplicacaoD04(historic(p)) : historic(p), p);
+ for(const p of ['resources/views/compra/show.blade.php','resources/views/compra/_form.blade.php','resources/views/compra/index.blade.php','resources/views/compra/create.blade.php','resources/views/compra/edit.blade.php','resources/js/compras/show.js','resources/js/compra.js','routes/web.php','app/Http/Controllers/CompraController.php','vite.config.js'])assert.equal(read(p), p === 'resources/views/compra/show.blade.php' ? removerDuplicacaoD04(historic(p)) : backendIntegradoOuHistorico(p, historic), p);
 });
 test('P02E CSS escopado, contraste, responsive e foco visível',()=>{
  for(const s of ['.sos-ca__hero','.sos-ca__timeline','.sos-ca__integrations','.sos-ca__decision',':focus-visible','min-height:44px','@media(max-width:650px)','@media(prefers-reduced-motion:reduce)'])assert.ok(css.includes(s),s);

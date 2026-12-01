@@ -1,3 +1,4 @@
+import { backendIntegradoOuHistorico } from './helpers/feux-p02f-reconciliacao-rotas.mjs';
 import { removerDuplicacaoD04 } from './helpers/feux-p02f-historico.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -78,7 +79,7 @@ test('P02B CSS escopado com contraste, foco, toque e responsividade',()=>{
  assert.doesNotMatch(css,/^\s*(?:body|html|\.cadastro)\s*\{/m);
 });
 test('P02B nao modifica backend; alteracao D04 permitida testada separadamente',()=>{
- for(const f of ['app/Http/Controllers/CompraController.php','routes/web.php','resources/views/compra/index.blade.php','resources/views/compra/create.blade.php','resources/views/compra/edit.blade.php'])assert.equal(read(f),previous(f),f);
+ for(const f of ['app/Http/Controllers/CompraController.php','routes/web.php','resources/views/compra/index.blade.php','resources/views/compra/create.blade.php','resources/views/compra/edit.blade.php'])assert.equal(read(f),backendIntegradoOuHistorico(f, previous),f);
 });
 test('P02B documenta escopo hibrido e exige QA real',()=>{
  for(const t of ['Vue 3','Blade','Conferência','anexos','estoque','financeiro','reconciliacao','QA real','sem deploy'])assert.ok(doc.toLowerCase().includes(t.toLowerCase()),t);

@@ -8,9 +8,9 @@ use App\Actions\FinanceiroSocios\RegistrarPagamentoSocio;
 use App\Models\Socio;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use InvalidArgumentException;
+use Tests\Support\ArquivoPdfTeste;
 use Tests\TestCase;
 
 class FinanceiroSociosParcelasAnexosTest extends TestCase
@@ -137,11 +137,11 @@ class FinanceiroSociosParcelasAnexosTest extends TestCase
         $cliente = User::factory()->create(['perfil' => User::PERFIL_CLIENTE, 'status' => true]);
         $url = route('socios-financeiro.contas.anexos.store', [$socio, $conta]);
         $this->actingAs($cliente)->post($url, [
-            'arquivo' => UploadedFile::fake()->create('boleto.pdf', 10, 'application/pdf'),
+            'arquivo' => ArquivoPdfTeste::upload('boleto.pdf'),
             'tipo' => 'boleto',
         ])->assertForbidden();
         $this->actingAs($admin)->post($url, [
-            'arquivo' => UploadedFile::fake()->create('boleto.pdf', 10, 'application/pdf'),
+            'arquivo' => ArquivoPdfTeste::upload('boleto.pdf'),
             'tipo' => 'boleto', 'observacoes' => 'Boleto do socio',
         ])->assertRedirect(route('socios-financeiro.contas.show', [$socio, $conta]));
         $vinculo = $conta->anexosVinculos()->firstOrFail();

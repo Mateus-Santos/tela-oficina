@@ -1,3 +1,4 @@
+import { backendIntegradoOuHistorico } from './helpers/feux-p02f-reconciliacao-rotas.mjs';
 import { removerDuplicacaoD04 } from './helpers/feux-p02f-historico.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -68,7 +69,7 @@ test('P02D: falhas preservam cockpit e conferencia Blade',()=>{
  assert.match(bridge,/root\.classList\.remove\('sos-ce-active'\)/);
 });
 test('P02D: nao altera contratos de backend ou operacoes existentes',()=>{
- for(const p of ['app/Http/Controllers/CompraController.php','routes/web.php','resources/views/compra/index.blade.php','resources/views/compra/create.blade.php','resources/views/compra/edit.blade.php','resources/js/compra.js','resources/views/compra/_form.blade.php']) assert.equal(read(p), p === 'resources/views/compra/show.blade.php' ? removerDuplicacaoD04(historic(p)) : historic(p), p);
+ for(const p of ['app/Http/Controllers/CompraController.php','routes/web.php','resources/views/compra/index.blade.php','resources/views/compra/create.blade.php','resources/views/compra/edit.blade.php','resources/js/compra.js','resources/views/compra/_form.blade.php']) assert.equal(read(p), p === 'resources/views/compra/show.blade.php' ? removerDuplicacaoD04(historic(p)) : backendIntegradoOuHistorico(p, historic), p);
 });
 test('P02D: exige QA real e reconciliacao antes de producao',()=>{
  for(const t of ['Vue 3','Blade','QA real','reconciliacao','sem deploy','financeiro','Laravel','aprovação'])assert.ok(doc.toLowerCase().includes(t.toLowerCase()),t);

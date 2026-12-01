@@ -5,7 +5,7 @@ umask 077
 
 MODO="${1:-}"
 TAG="${2:-}"
-[[ "$MODO" == backup || "$MODO" == migrate ]] || { echo 'Uso: database_release.sh backup|migrate SHA' >&2; exit 2; }
+[[ "$MODO" == backup || "$MODO" == migrate || "$MODO" == precut ]] || { echo 'Uso: database_release.sh backup|migrate|precut SHA' >&2; exit 2; }
 [[ "$TAG" =~ ^[0-9a-f]{40}$ ]] || { echo 'SHA invalido' >&2; exit 2; }
 
 APP=sosmecanica-prod-app-1
@@ -67,6 +67,21 @@ if [[ "$MODO" == backup ]]; then
   trap - EXIT
   echo "BACKUP VALIDADO: $DESTINO"
   ls -lh "$DESTINO"
+elif [[ "$MODO" == precut ]]; then
+  # Roda o PHP da IMAGEM NOVA em container efemero, sem trocar o app/web em producao.
+  # Esta migration e aditiva: colunas nullable e duas tabelas novas.
+  PROJETO=/var/www/sos-mecanica
+  COMPOSE="/home/mateus/deploy/sosmecanica/releases/$TAG/compose.prod.yml"
+  test -f "$COMPOSE"
+  test -f "$PROJETO/.env"
+  docker image inspect "sosmecanica-app:$TAG" >/dev/null
+  CMD=(docker compose --project-directory "$PROJETO" -f "$COMPOSE" run --rm
+       --no-deps --no-build --pull never --entrypoint php app)
+  # Falha fechada se existir migration pendente fora da allowlist.
+  SOS_IMAGE_TAG="$TAG" "${CMD[@]}" /var/www/html/scripts/production/verificar_migrations_release.php antes
+  SOS_IMAGE_TAG="$TAG" "${CMD[@]}" artisan migrate --force --no-interaction
+  SOS_IMAGE_TAG="$TAG" "${CMD[@]}" /var/www/html/scripts/production/verificar_migrations_release.php depois
+  echo 'MIGRATION_PRECUT_OK; imagens APP/WEB antigas ainda ativas.'
 else
   test "$(docker inspect -f '{{.Config.Image}}' "$APP")" = "sosmecanica-app:$TAG" || {
     echo 'Imagem de app diferente do SHA aprovado; migrations bloqueadas' >&2

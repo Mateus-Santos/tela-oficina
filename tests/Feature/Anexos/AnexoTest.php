@@ -15,6 +15,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpFoundation\HeaderUtils;
+use Tests\Support\ArquivoPdfTeste;
 use Tests\TestCase;
 
 class AnexoTest extends TestCase
@@ -130,12 +131,7 @@ class AnexoTest extends TestCase
                 [
                     'tipo' => 'nf',
                     'observacoes' => 'Documento inicial',
-                    'arquivo' => UploadedFile::fake()
-                        ->create(
-                            'nota.pdf',
-                            20,
-                            'application/pdf'
-                        ),
+                    'arquivo' => ArquivoPdfTeste::upload('nota.pdf'),
                 ]
             );
 
@@ -221,12 +217,7 @@ class AnexoTest extends TestCase
                 [
                     'tipo' => 'comprovante',
                     'observacoes' => 'Arquivo substituído',
-                    'arquivo' => UploadedFile::fake()
-                        ->create(
-                            'novo.pdf',
-                            30,
-                            'application/pdf'
-                        ),
+                    'arquivo' => ArquivoPdfTeste::upload('novo.pdf'),
                 ]
             );
 
@@ -245,6 +236,8 @@ class AnexoTest extends TestCase
             $caminhoInicial,
             $anexoAtualizado->arquivo
         );
+
+        $this->artisan('anexos:limpar-pendentes')->assertExitCode(0);
 
         Storage::disk('private')
             ->assertMissing(
@@ -289,6 +282,8 @@ class AnexoTest extends TestCase
             ]
         );
 
+        $this->artisan('anexos:limpar-pendentes')->assertExitCode(0);
+
         Storage::disk('private')
             ->assertMissing(
                 $novoCaminho
@@ -315,12 +310,7 @@ class AnexoTest extends TestCase
                 [
                     'tipo' => 'recibo',
                     'observacoes' => 'Anexo da conta',
-                    'arquivo' => UploadedFile::fake()
-                        ->create(
-                            'recibo.pdf',
-                            20,
-                            'application/pdf'
-                        ),
+                    'arquivo' => ArquivoPdfTeste::upload('recibo.pdf'),
                 ]
             );
 
@@ -372,12 +362,7 @@ class AnexoTest extends TestCase
                 [
                     'tipo' => 'comprovante',
                     'observacoes' => 'Conta atualizada',
-                    'arquivo' => UploadedFile::fake()
-                        ->create(
-                            'comprovante.pdf',
-                            25,
-                            'application/pdf'
-                        ),
+                    'arquivo' => ArquivoPdfTeste::upload('comprovante.pdf'),
                 ]
             );
 
@@ -400,6 +385,8 @@ class AnexoTest extends TestCase
                 'observacoes' => 'Conta atualizada',
             ]
         );
+
+        $this->artisan('anexos:limpar-pendentes')->assertExitCode(0);
 
         Storage::disk('private')
             ->assertMissing(
@@ -443,6 +430,8 @@ class AnexoTest extends TestCase
                 'id' => $anexo->id,
             ]
         );
+
+        $this->artisan('anexos:limpar-pendentes')->assertExitCode(0);
 
         Storage::disk('private')
             ->assertMissing(

@@ -1,3 +1,4 @@
+import { backendIntegradoOuHistorico } from './helpers/feux-p02f-reconciliacao-rotas.mjs';
 import { removerDuplicacaoD04 } from './helpers/feux-p02f-historico.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -76,7 +77,7 @@ test('P02C: estilo moderno, contraste e responsividade escopados',()=>{
  assert.doesNotMatch(css,/^\s*(?:body|html|\.cadastro)\s*\{/m);
 });
 test('P02C: sem modificação de backend, rotas, histórico financeiro e estoque',()=>{
- for(const p of ['app/Http/Controllers/CompraController.php','routes/web.php','resources/views/compra/show.blade.php','resources/views/compra/index.blade.php','resources/js/compras/show.js']) assert.equal(read(p), p === 'resources/views/compra/show.blade.php' ? removerDuplicacaoD04(original(p)) : original(p), p);
+ for(const p of ['app/Http/Controllers/CompraController.php','routes/web.php','resources/views/compra/show.blade.php','resources/views/compra/index.blade.php','resources/js/compras/show.js']) assert.equal(read(p), p === 'resources/views/compra/show.blade.php' ? removerDuplicacaoD04(original(p)) : backendIntegradoOuHistorico(p, original), p);
 });
 test('P02C: documento exige QA real antes de integração ou produção',()=>{
  for(const s of ['Vue 3','Blade','QA real','reconciliacao','sem deploy','anexos','Laravel'])assert.ok(doc.toLowerCase().includes(s.toLowerCase()),s);

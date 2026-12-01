@@ -216,6 +216,7 @@ class AnexoController extends Controller
     public function show(
         Anexo $anexo
     ): View {
+        $this->garantirIntegridadeArquivo($anexo);
         abort_unless(
             Storage::disk('private')->exists(
                 $anexo->arquivo
@@ -235,6 +236,7 @@ class AnexoController extends Controller
 
     public function preview(Anexo $anexo): StreamedResponse
     {
+        $this->garantirIntegridadeArquivo($anexo);
         $disco = Storage::disk('private');
         abort_unless($disco->exists($anexo->arquivo), 404);
 
@@ -249,6 +251,11 @@ class AnexoController extends Controller
             'application/pdf', 'image/jpeg', 'image/png', 'image/webp',
         ], true);
 
+        if ($anexo->sha256_armazenado && $anexo->status_inspecao !== 'limpo'
+            && strtolower((string) $anexo->mime_type) === 'application/pdf') {
+            $inline = false;
+        }
+
         return $inline
             ? $disco->response($anexo->arquivo, $anexo->nome_original, $headers)
             : $disco->download($anexo->arquivo, $anexo->nome_original, $headers);
@@ -257,6 +264,7 @@ class AnexoController extends Controller
     public function download(
         Anexo $anexo
     ): StreamedResponse {
+        $this->garantirIntegridadeArquivo($anexo);
         abort_unless(
             Storage::disk('private')->exists(
                 $anexo->arquivo
@@ -323,6 +331,18 @@ class AnexoController extends Controller
                 'success',
                 'Anexo excluído com sucesso!'
             );
+    }
+
+    /** Nunca entregar bytes adulterados ao navegador. Legados sem hash seguem acessiveis. */
+    private function garantirIntegridadeArquivo(Anexo $anexo): void
+    {
+        if (!(bool) config('anexos_seguranca.verificar_integridade_download', true)) return;
+        $hash = $anexo->sha256_armazenado;
+        if (!$hash) return; // Registro anterior a migracao: inventario separado.
+        $disco = Storage::disk('private');
+        abort_unless($disco->exists($anexo->arquivo), 404);
+        $atual = hash_file('sha256', $disco->path($anexo->arquivo));
+        abort_unless(is_string($atual) && hash_equals($hash, $atual), 404);
     }
 
     private function validarAnexavel(

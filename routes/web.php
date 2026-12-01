@@ -286,6 +286,15 @@ Route::middleware([
                 ->name('notas.vue.etapas.lote.executar');
             Route::get('/notas/painel/api/opcoes', [\App\Http\Controllers\NotasVueController::class, 'opcoes'])
                 ->name('notas.vue.opcoes');
+            // Contrato JSON de anexos: autenticao/admin/feature gate do grupo existente.
+            Route::get('/notas/painel/api/{nota}/anexos', [\App\Http\Controllers\NotaAnexosVueController::class, 'index'])
+                ->whereNumber('nota')->name('notas.vue.anexos.index');
+            Route::post('/notas/painel/api/{nota}/anexos', [\App\Http\Controllers\NotaAnexosVueController::class, 'store'])
+                ->whereNumber('nota')->name('notas.vue.anexos.store');
+            Route::patch('/notas/painel/api/{nota}/anexos/{vinculo}', [\App\Http\Controllers\NotaAnexosVueController::class, 'update'])
+                ->whereNumber('nota')->whereNumber('vinculo')->name('notas.vue.anexos.update');
+            Route::delete('/notas/painel/api/{nota}/anexos/{vinculo}', [\App\Http\Controllers\NotaAnexosVueController::class, 'destroy'])
+                ->whereNumber('nota')->whereNumber('vinculo')->name('notas.vue.anexos.destroy');
             Route::get('/notas/painel/api/{nota}', [\App\Http\Controllers\NotasVueController::class, 'detalhe'])
                 ->whereNumber('nota')->name('notas.vue.detalhe');
             Route::post('/notas/painel/api', [\App\Http\Controllers\NotasVueController::class, 'criar'])
