@@ -1,3 +1,4 @@
+import { inicializarChaveDevolucao } from './devolucoes-chave-nfe.js';
 /**
  * FEUX / Devolução documental: prévia visual, sem cálculos financeiros e sem escrita.
  * O backend é a fonte de verdade de disponibilidade, estoque e abatimento.
@@ -50,6 +51,7 @@ export function resumirItensDevolucao(linhas) {
 export function inicializarDevolucaoDocumental(raiz) {
     const formulario = raiz.querySelector('[data-feux-devolucao-documental]');
     if (!formulario) return false;
+    inicializarChaveDevolucao(formulario);
     const cards = Array.from(formulario.querySelectorAll('[data-feux-devolucao-item]'));
     const resumoEl = formulario.querySelector('[data-feux-devolucao-resumo]');
     const erroEl = formulario.querySelector('[data-feux-devolucao-erro]');

@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Actions\FinanceiroSocios\AtualizarParcelasContaPagarSocio;
 use App\Actions\FinanceiroSocios\CriarContaPagarSocio;
+use App\Actions\FinanceiroSocios\ReajustarValorTotalSocio;
+use App\Actions\FinanceiroSocios\ReprogramarParcelasSocio;
 use App\Actions\FinanceiroSocios\EstornarPagamentoSocio;
 use App\Actions\FinanceiroSocios\EstornarRetiradaSocio;
 use App\Actions\FinanceiroSocios\RegistrarPagamentoSocio;
@@ -111,10 +113,55 @@ class FinanceiroSociosController extends Controller
         return back()->with('success', "{$quantidade} parcela(s) atualizada(s) com rastreabilidade.");
     }
 
+public function reajustarValor(
+    Request $request, Socio $socio, ContaPagarSocio $conta,
+    ReajustarValorTotalSocio $action
+): RedirectResponse {
+    abort_unless((int) $conta->socio_id === (int) $socio->id, 404);
+    $dados = $request->validate([
+        'novo_valor_total' => ['required', 'regex:/^\d{1,10}(?:\.\d{1,2})?$/'],
+        'motivo' => ['required', 'string', 'min:5', 'max:500'],
+    ]);
+    try {
+        $alterado = $action->execute($conta, $dados['novo_valor_total'], $dados['motivo'], $request->user()?->id);
+    } catch (InvalidArgumentException $e) {
+        throw ValidationException::withMessages(['novo_valor_total' => $e->getMessage()]);
+    }
+    return back()->with('success', $alterado
+        ? 'Valor da dívida reajustado e parcelas reconciliadas com segurança.'
+        : 'O valor informado já corresponde ao total da dívida.');
+}
+
+    public function reprogramarParcelas(
+        Request $request, Socio $socio, ContaPagarSocio $conta,
+        ReprogramarParcelasSocio $action
+    ): RedirectResponse {
+        abort_unless((int) $conta->socio_id === (int) $socio->id, 404);
+        $dados = $request->validate([
+            'motivo' => ['required', 'string', 'min:5', 'max:500'],
+            'parcelas' => ['required', 'array', 'min:1', 'max:120'],
+            'parcelas.*.id' => ['required', 'integer', 'distinct'],
+            'parcelas.*.valor' => ['required', 'regex:/^\d{1,10}(?:\.\d{1,2})?$/'],
+            'parcelas.*.data_vencimento' => ['required', 'date_format:Y-m-d'],
+            'parcelas.*.remover' => ['sometimes', 'boolean'],
+            'novas_parcelas' => ['sometimes', 'array', 'max:120'],
+            'novas_parcelas.*.valor' => ['required', 'regex:/^\d{1,10}(?:\.\d{1,2})?$/'],
+            'novas_parcelas.*.data_vencimento' => ['required', 'date_format:Y-m-d'],
+        ]);
+        try {
+            $resultado = $action->execute($conta, $dados, $request->user()?->id);
+        } catch (InvalidArgumentException $e) {
+            throw ValidationException::withMessages(['parcelas' => $e->getMessage()]);
+        }
+        return back()->with('success', $resultado['alteradas'] || $resultado['incluidas']
+            ? 'Parcelamento reprogramado com histórico preservado.'
+            : 'Parcelamento já estava atualizado.');
+    }
+
     public function showConta(Socio $socio, ContaPagarSocio $conta): View
     {
         abort_unless((int) $conta->socio_id === (int) $socio->id, 404);
-        $conta->load(['parcelas.pagamentosAtivos', 'pagamentos.retirada', 'anexosVinculos.anexo']);
+        $conta->load(['parcelas.pagamentosAtivos', 'parcelas.pagamentos', 'pagamentos.retirada', 'anexosVinculos.anexo']);
         $formas = FormaPagamento::query()->where('ativo', true)->orderBy('nome')->get();
 
         return view('financeiro.socios.conta', compact('socio', 'conta', 'formas'));

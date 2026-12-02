@@ -1,17 +1,19 @@
 @extends('layouts.layout')
 
 @section('content')
-<div class="container cadastro feux-moderno" data-feux-cp-g23 data-feux-cp-g23-list>
+<div class="container cadastro feux-moderno sos-ds-page sos-ds-p03d sos-ds-p03d--list sos-ds-p03d--pagaveis" data-feux-cp-g23 data-feux-cp-g23-list>
     <x-list-header
         title="LISTAR CONTAS A PAGAR"
         icon="bi-wallet2"
+        eyebrow="Financeiro / Pagamentos"
+        description="Confira vencimentos e saldos sem perder o histórico de cada parcela."
         create-route="contas-pagar.create"
         create-text="Nova Conta"
         create-icon="bi-plus-lg"
     />
 
     {{-- G23: atalhos apenas de navegacao; status e valores originais preservados. --}}
-    <nav class="feux-cp-g23__nav" aria-label="Seções de contas a pagar">
+    <nav class="feux-cp-g23__nav sos-ds-p03d__nav" aria-label="Seções de contas a pagar">
         <a href="#feux-cp-g23-resumo"><i class="bi bi-graph-up" aria-hidden="true"></i> Resumo</a>
         <a href="#feux-cp-g23-filtros"><i class="bi bi-funnel" aria-hidden="true"></i> Filtros</a>
         <a href="#feux-cp-g23-agenda"><i class="bi bi-calendar-check" aria-hidden="true"></i> Agenda</a>
@@ -33,7 +35,7 @@
         </div>
     @endif
 
-    <div class="row g-3 mb-4 feux-cp-g23__resumo" id="feux-cp-g23-resumo">
+    <div class="row g-3 mb-4 feux-cp-g23__resumo sos-ds-p03d__summary" role="group" aria-label="Indicadores de contas a pagar" id="feux-cp-g23-resumo">
         <div class="col-12 col-md-6 col-xl-3">
             <div class="card h-100 shadow-sm border-0">
                 <div class="card-body">
@@ -99,6 +101,11 @@
         </div>
     </div>
 
+    <section class="sos-ds-p03d__filters" aria-labelledby="sos-p03d-pagar-filtros">
+        <header class="sos-ds-p03d__section-head">
+            <h2 id="sos-p03d-pagar-filtros">Refinar pagamentos</h2>
+            <p>Consulte as parcelas por descrição, fornecedor, situação ou período.</p>
+        </header>
     <span id="feux-cp-g23-filtros" class="feux-cp-g23__anchor" aria-hidden="true"></span>
     <x-filtros-container action="{{ route('contas-pagar.index') }}">
         <div class="row g-3">
@@ -199,7 +206,12 @@
             </div>
         </div>
     </x-filtros-container>
+    </section>
 
+    <header class="sos-ds-p03d__section-head sos-ds-p03d__section-head--agenda">
+        <h2>Agenda de pagamentos</h2>
+        <p>Vencimentos e saldos apurados pelo servidor, com ações por permissão.</p>
+    </header>
     @if($parcelasPagar->isEmpty())
         <div class="card border-0 shadow-sm">
             <div class="card-body text-center py-5">
@@ -250,9 +262,9 @@
 
         <div class="d-flex align-items-center justify-content-between mb-3" id="feux-cp-g23-agenda">
             <div>
-                <h5 class="mb-1">
-                    Agenda de pagamentos
-                </h5>
+                <h3 class="mb-1 sos-ds-p03d__group-count">
+                    Vencimentos encontrados
+                </h3>
 
                 <div class="text-muted small">
                     {{ $parcelasPagar->total() }}

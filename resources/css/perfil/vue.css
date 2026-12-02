@@ -1,0 +1,20 @@
+/* P01B: todo seletor restrito a Meu Perfil Vue; sem regras globais. */
+.sos-vue-perfil {
+  --pf-ink: #243449; --pf-muted: #4b5f73; --pf-border: #cdd9e4; --pf-focus: #1855ad;
+  color: var(--pf-ink); font-family: 'Open Sans', sans-serif; font-size: 1rem;
+  line-height: 1.5; max-width: 76rem; margin-inline: auto;
+}
+.sos-vue-perfil__intro { padding: .9rem 1rem; border-radius: .7rem; background: #edf4fb; color: var(--pf-ink); }
+.sos-vue-perfil__section { padding: 1.15rem; margin-block: 1.1rem; background: #fff; border: 1px solid var(--pf-border); border-radius: .85rem; scroll-margin-top: 7rem; }
+.cadastro .sos-vue-perfil .sos-vue-perfil__heading { color: var(--pf-ink) !important; background: none !important; padding: 0 0 .65rem !important; border-radius: 0; font-family: 'Jost', 'Open Sans', sans-serif; font-size: 1.35rem; font-weight: 700; margin: 0 0 1rem; }
+.sos-vue-perfil__grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 1rem; }
+.sos-vue-perfil__field { display: flex; flex-direction: column; gap: .4rem; min-width: 0; }
+.sos-vue-perfil__label { display: block; font-family: 'Open Sans', sans-serif; font-size: 1rem; font-weight: 650; color: var(--pf-ink); background: transparent; }
+.sos-vue-perfil__input { display: block; width: 100%; min-width: 0; min-height: 44px; padding: .65rem .8rem; font: inherit; color: var(--pf-ink); background: #fff; border: 1px solid #94a8bd; border-radius: .6rem; }
+.sos-vue-perfil__input:focus-visible, .sos-vue-perfil__save:focus-visible { outline: 3px solid var(--pf-focus); outline-offset: 2px; }
+.sos-vue-perfil__input:disabled { opacity: 1; background: #e7edf2; color: #344a60; cursor: not-allowed; }
+.sos-vue-perfil__help { color: var(--pf-muted); font-size: .875rem; line-height: 1.5; }
+.sos-vue-perfil__actions { display: flex; justify-content: flex-end; padding-block: 1rem; scroll-margin-top: 7rem; }
+.sos-vue-perfil__save { display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; padding: .65rem 1.2rem; font-family: inherit; font-weight: 700; border: 1px solid #155537; border-radius: .65rem; background: #176b44; color: #fff; cursor: pointer; }
+.sos-vue-perfil__save:hover { background: #125738; }
+@media(max-width: 680px) { .sos-vue-perfil__grid { grid-template-columns: 1fr; } .sos-vue-perfil__section { padding: .8rem; } .sos-vue-perfil__actions .sos-vue-perfil__save { width: 100%; justify-content: center; } }

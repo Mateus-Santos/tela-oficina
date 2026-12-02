@@ -1,0 +1,189 @@
+/* SOS DS P03A: contrato visual compartilhado, adotado por pagina.
+   Tokens globais nao alteram visuais legados; regras visuais somente .sos-ds-page.
+   Nova paleta usa texto legivel sobre superficies claras e foco perceptivel.
+*/
+:root {
+    --sos-ds-ink: #172b45;
+    --sos-ds-text: #273d55;
+    --sos-ds-muted: #536983;
+    --sos-ds-accent: #1d5cab;
+    --sos-ds-accent-hover: #154b8d;
+    --sos-ds-page: #f4f7fb;
+    --sos-ds-surface: #fff;
+    --sos-ds-surface-alt: #f8fbff;
+    --sos-ds-border: #d1dfed;
+    --sos-ds-border-strong: #abbfd3;
+    --sos-ds-success: #186346;
+    --sos-ds-radius-sm: .625rem;
+    --sos-ds-radius-md: .95rem;
+    --sos-ds-radius-lg: 1.35rem;
+    --sos-ds-shadow: 0 9px 28px rgba(23, 43, 69, .065);
+    --sos-ds-focus: #1855ad;
+}
+
+.cadastro.feux-moderno.sos-ds-page {
+    color: var(--sos-ds-text);
+    background: var(--sos-ds-page);
+    border-color: var(--sos-ds-border);
+    border-radius: var(--sos-ds-radius-lg);
+    padding: clamp(.875rem, 2.3vw, 1.8rem);
+    font-family: var(--sos-ui-font-body, system-ui, sans-serif);
+
+    :is(.list-header, .sos-ds-panel, .sos-ds-metric) { min-width: 0; }
+
+    > .list-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        background: linear-gradient(125deg, #172a43, #234f78);
+        padding: clamp(1rem, 2.4vw, 1.65rem);
+        border: 1px solid #304f71;
+        border-radius: var(--sos-ds-radius-lg);
+        margin: 0 0 1.1rem;
+        box-shadow: var(--sos-ds-shadow);
+        text-align: left;
+        color: #fff;
+
+        h1 {
+            margin: .3rem 0 .45rem;
+            padding: 0;
+            color: #fff;
+            background: none;
+            background-image: none;
+            box-shadow: none;
+            border-radius: 0;
+            font-family: var(--sos-ui-font-heading, system-ui, sans-serif);
+            font-weight: 750;
+            font-size: clamp(1.45rem, 2.6vw, 2.1rem);
+            line-height: 1.2;
+            letter-spacing: -.025em;
+            overflow-wrap: anywhere;
+        }
+        .sos-ds-heading__copy { flex: 1; min-width: 0; }
+        .sos-ds-heading__eyebrow {
+            display: inline-block; color: #c6dcf4;
+            font-size: .72rem; font-weight: 800;
+            line-height: 1.45; letter-spacing: .095em; text-transform: uppercase;
+        }
+        .sos-ds-heading__description {
+            margin: 0; max-width: 52rem;
+            color: #e0eaf5; font-size: .94rem; line-height: 1.55;
+        }
+        > .btn {
+            display: inline-flex; align-items: center; justify-content: center;
+            flex-shrink: 0; min-height: 2.9rem;
+            background: #fff; border: 1px solid #fff; color: #14375b;
+            font-weight: 750; border-radius: .7rem;
+            text-decoration: none;
+        }
+        > .btn:hover { background: #e6f1fe; color: #123557; }
+    }
+
+    .sos-ds-metrics {
+        display: grid; grid-template-columns: repeat(3, minmax(0,1fr));
+        gap: .85rem; margin: 0 0 1.15rem;
+    }
+    .sos-ds-metrics--two { grid-template-columns:repeat(2,minmax(0,1fr)); margin-bottom:0; }
+    .sos-ds-metric {
+        display: flex; flex-direction: column; gap: .35rem;
+        padding: 1rem 1.1rem; border: 1px solid var(--sos-ds-border);
+        border-radius: var(--sos-ds-radius-md);
+        background: var(--sos-ds-surface); text-align: left;
+        box-shadow: var(--sos-ds-shadow);
+    }
+    .sos-ds-metric__top { display:flex; justify-content:space-between; align-items:center; gap:.7rem; }
+    .sos-ds-metric__label { color: var(--sos-ds-muted); font-size:.83rem; font-weight:700; }
+    .sos-ds-metric__icon { color:var(--sos-ds-accent); font-size:1.2rem; }
+    .sos-ds-metric__value {
+        color:var(--sos-ds-ink); font-size:clamp(1.55rem,2.5vw,2rem);
+        font-family:var(--sos-ui-font-heading,system-ui,sans-serif);
+        font-variant-numeric: tabular-nums; line-height:1.2;
+    }
+    .sos-ds-metric__hint { color:var(--sos-ds-muted); font-size:.79rem; line-height:1.4; }
+    .sos-ds-metric--success .sos-ds-metric__icon { color:var(--sos-ds-success); }
+    .sos-ds-panel {
+        padding:clamp(.95rem,2vw,1.5rem);
+        margin-bottom: 1.1rem;
+        background:var(--sos-ds-surface);
+        border:1px solid var(--sos-ds-border);
+        border-radius:var(--sos-ds-radius-lg);
+        box-shadow:var(--sos-ds-shadow);
+        text-align:left;
+    }
+    .sos-ds-panel__head {
+        display:flex; flex-direction:column; gap:.3rem; margin:0 0 1.05rem;
+    }
+    .sos-ds-panel__title {
+        margin:0; padding:0; border:0; background:none; background-image:none;
+        box-shadow:none; color:var(--sos-ds-ink);
+        font-weight:750; font-size:clamp(1.05rem,1.7vw,1.3rem);
+        line-height:1.3;
+    }
+    .sos-ds-panel__description { margin:0; color:var(--sos-ds-muted); font-size:.9rem; line-height:1.5; }
+    .sos-ds-panel--filters .filtros-container {
+        background:var(--sos-ds-surface-alt); background-image:none;
+        border:1px solid var(--sos-ds-border); box-shadow:none;
+        margin:0; padding:clamp(.85rem,2vw,1.25rem);
+        border-radius:var(--sos-ds-radius-md);
+    }
+    .sos-ds-panel--filters :is(.filtros-container__input,.filtros-container__select) {
+        min-height:2.85rem; background:#fff; border:1px solid var(--sos-ds-border-strong);
+        color:var(--sos-ds-ink); border-radius:var(--sos-ds-radius-sm);
+    }
+    .sos-ds-panel--results .table-responsive {
+        border:1px solid var(--sos-ds-border);
+        border-radius:var(--sos-ds-radius-md);
+        overflow-x:auto;
+    }
+    .sos-ds-panel--results .table {
+        margin:0;
+        --bs-table-striped-bg: #f6f9fd;
+        --bs-table-hover-bg: #eaf3fd;
+    }
+    .sos-ds-panel--results .table thead th {
+        background:#edf3fa; color:var(--sos-ds-ink);
+        font-size:.76rem; font-weight:800; letter-spacing:.025em;
+        padding:.9rem .8rem; white-space:nowrap;
+        border-bottom:1px solid var(--sos-ds-border);
+    }
+    .sos-ds-panel--results .table tbody td { padding:.75rem .8rem; }
+    .sos-ds-panel--results .feux-forn-g20__card {
+        border:1px solid var(--sos-ds-border);
+        box-shadow:none; border-radius:var(--sos-ds-radius-md);
+    }
+    .sos-ds-panel--results .feux-forn-g20__card:hover { border-color:#91b3d8; }
+    .sos-ds-panel--form .feux-forn-g20__toolbar {
+        border:0; border-bottom:1px solid var(--sos-ds-border);
+        border-radius:0; padding:0 0 1rem; margin:0 0 1.2rem;
+        box-shadow:none; background:transparent;
+    }
+    .sos-ds-panel--form :is(.form-control,.form-select) {
+        border:1px solid var(--sos-ds-border-strong);
+        border-radius:var(--sos-ds-radius-sm); min-height:2.85rem;
+    }
+    .sos-ds-panel--form .form-label { color:var(--sos-ds-text); font-weight:700; }
+    :is(.btn, .form-control, .form-select, a, button):focus-visible {
+        outline:3px solid var(--sos-ds-focus); outline-offset:3px;
+    }
+    :is(.sos-ds-panel,.sos-ds-metric) { scroll-margin-top:8rem; }
+}
+
+@media (max-width: 991.98px) {
+    .cadastro.feux-moderno.sos-ds-page {
+        .sos-ds-metrics { grid-template-columns:repeat(2,minmax(0,1fr)); }
+        > .list-header { align-items:flex-start; }
+    }
+}
+@media (max-width: 575.98px) {
+    .cadastro.feux-moderno.sos-ds-page {
+        .sos-ds-metrics, .sos-ds-metrics--two { grid-template-columns:1fr; }
+        > .list-header { flex-direction:column; align-items:stretch; }
+        > .list-header > .btn { width:100%; }
+        .sos-ds-panel { padding:.9rem; }
+        .sos-ds-panel--results .table { min-width:0; }
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .cadastro.feux-moderno.sos-ds-page * { scroll-behavior:auto; transition-duration:.01ms; }
+}

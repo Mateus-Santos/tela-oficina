@@ -13,8 +13,15 @@ const inputIds=s=>[...s.matchAll(/\bid="([^"\n]+)"/g)].map(m=>m[1]).filter(x=>!x
 
 test('G29 modifica somente Meu Perfil e nao a administracao de usuarios',()=>{
  assert.match(s, /data-feux-perfil-g29/);
- for(const f of ['resources/views/user/listaruser.blade.php','resources/views/user/cadastrouser.blade.php','resources/views/user/editaruser.blade.php','resources/views/user/showuser.blade.php','resources/views/portal-cliente/notas/index.blade.php'])
-  assert.equal(file(f),before(f),f);
+ // P03E modernizou a administracao depois do G29; conferir os contratos
+ // em vez de exigir bytes identicos nas quatro telas redesenhadas.
+ for(const f of ['resources/views/user/listaruser.blade.php','resources/views/user/cadastrouser.blade.php','resources/views/user/editaruser.blade.php','resources/views/user/showuser.blade.php']) {
+  assert.deepEqual(routes(file(f)),routes(before(f)),f);
+  assert.deepEqual(names(file(f)),names(before(f)),f);
+  for(const marker of ['<form','@csrf','@method(','@livewire('])
+   assert.equal(count(file(f),marker),count(before(f),marker),`${f} ${marker}`);
+ }
+ assert.equal(file('resources/views/portal-cliente/notas/index.blade.php'),before('resources/views/portal-cliente/notas/index.blade.php'));
 });
 
 test('G29 mantem unico formulario PUT oficial, CSRF e validacoes originais',()=>{
@@ -56,8 +63,12 @@ test('G29 atalhos internos apontam para secoes existentes uma unica vez',()=>{
 });
 
 test('G29 nao duplica botoes, formulários, JS, links ou ações de atualizacao',()=>{
- for (const x of ['<button','<form','@vite(',"route('perfil.update')",'@method('])
+ for (const x of ['<button','<form',"route('perfil.update')",'@method('])
   assert.equal(count(s,x),count(original,x),x);
+ const antesP01B = execFileSync('git', ['show', '551780dec0e35dc97f323b7251abcebae1b85ffc:resources/views/user/perfil.blade.php'], {encoding:'utf8'});
+ assert.equal(count(s,'@vite('),count(original,'@vite('),'sem nova entrada Vue apos P01B');
+ assert.equal(count(s,'@vite('),count(antesP01B,'@vite(')+1,'P01B adicionou exatamente uma entrada Vue');
+ assert.match(s,/@vite\('resources\/js\/perfil\/vue\/main\.js'\)/);
  assert.doesNotMatch(s,/fetch\(|wire:click|onclick=|localStorage|sessionStorage/);
  assert.match(s,/@vite\(\['resources\/js\/cadUser\.js'\]\)/);
 });

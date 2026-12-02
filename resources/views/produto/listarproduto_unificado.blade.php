@@ -6,15 +6,23 @@
 
 @section('content')
 
-<div class="container cadastro" data-feux-produtos-g24 data-feux-produtos-g24-list>
+<div class="container cadastro feux-moderno sos-ds-page sos-ds-p03c sos-ds-p03c--products" data-feux-produtos-g24 data-feux-produtos-g24-list>
 
     <x-list-header
-        title="LISTA DE PRODUTOS"
+        title="CATÁLOGO DE PRODUTOS"
+        eyebrow="Catálogo / Pesquisa unificada"
+        description="Diferencie produtos cadastrados na oficina das referências externas sem saldo físico confirmado."
         icon="bi-box-seam"
         create-route="produtos.create"
         create-text="Novo Produto"
         create-icon="bi-plus-lg"
     />
+
+    <section class="sos-ds-metrics" aria-label="Indicadores da consulta">
+        <x-sos-ds.metric label="Resultados" :value="number_format($produtos->total(), 0, ',', '.')" icon="bi-box-seam" hint="Produtos e referências retornados" />
+        <x-sos-ds.metric label="Nesta página" :value="$produtos->count()" icon="bi-grid" hint="Apenas itens desta página" tone="info" />
+        <x-sos-ds.metric label="Página atual" :value="$produtos->currentPage()" icon="bi-journal-text" hint="Paginação preservada" />
+    </section>
 
     {{-- G24: atalhos visuais; nenhum filtro ou origem de dados alterado. --}}
     <nav class="feux-prod-g24__nav" aria-label="Navegação de produtos">
@@ -24,6 +32,8 @@
     <p class="feux-prod-g24__aviso" role="note">Produtos da oficina têm estoque físico próprio. Referências de catálogo externo são apenas consulta; a disponibilidade do fornecedor exige confirmação.</p>
     <span id="feux-prod-g24-filtros" class="feux-prod-g24__anchor" aria-hidden="true"></span>
 
+    <section class="sos-ds-panel sos-ds-panel--filters" aria-label="Filtrar catálogo">
+        <header class="sos-ds-panel__head"><h2 class="sos-ds-panel__title">Localizar peças e referências</h2><p class="sos-ds-panel__description">A pesquisa usa os filtros oficiais do Laravel.</p></header>
     <x-filtros-container
         action="{{ route('produtos.index') }}"
         id="filtros-produtos"
@@ -314,8 +324,11 @@
         </x-slot:advanced>
 
     </x-filtros-container>
+    </section>
 
     <span id="feux-prod-g24-resultados" class="feux-prod-g24__anchor" aria-hidden="true"></span>
+    <section class="sos-ds-panel sos-ds-panel--results" aria-label="Resultados do catálogo">
+        <header class="sos-ds-panel__head"><h2 class="sos-ds-panel__title">Itens disponíveis para consulta</h2><p class="sos-ds-panel__description">Os rótulos de origem diferenciam estoque próprio e catálogo externo.</p></header>
     <p class="text-body-secondary mb-3">
         {{ number_format($produtos->total(), 0, ',', '.') }} produtos encontrados.
         Itens sem cadastro de estoque sao referencias disponiveis para consulta, nao saldo fisico.
@@ -451,6 +464,7 @@
     @if($produtos->hasPages())
         <div class="d-flex justify-content-center mt-4">{{ $produtos->links() }}</div>
     @endif
+    </section>
 </div>
 @include('produto.partials.similares-modal')
 @endsection

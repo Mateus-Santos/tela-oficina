@@ -1,0 +1,119 @@
+/* FEUX P03B — aplicação do DS P03A em Clientes, Modelos e Frota.
+   Opt-in, sem estilos globais para outras páginas ou regras Laravel.
+   O CSS nao modifica formularios, componentes Livewire ou rotas. */
+.cadastro.feux-moderno.sos-ds-page.sos-ds-p03b {
+    .sos-ds-profile-hero {
+        display:flex; align-items:center; justify-content:space-between;
+        gap:1rem; padding:clamp(1rem,2.4vw,1.65rem);
+        background:linear-gradient(125deg,#172a43,#234f78);
+        color:#fff; border-radius:var(--sos-ds-radius-lg);
+        border:1px solid #304f71; box-shadow:var(--sos-ds-shadow);
+        margin-bottom:1rem;
+        h1 { font-family:var(--sos-ui-font-heading,system-ui,sans-serif); color:#fff; background:none;
+            border:0; box-shadow:none; padding:0; margin:.3rem 0 .45rem;
+            font-weight:750; font-size:clamp(1.45rem,2.6vw,2.1rem); line-height:1.2; }
+        .sos-ds-heading__eyebrow { color:#c6dcf4; font-size:.72rem; font-weight:800;
+            text-transform:uppercase; letter-spacing:.095em; }
+        .sos-ds-heading__description { color:#e0eaf5; font-size:.94rem; line-height:1.55; margin:0; }
+        .sos-ds-profile-hero__intro {min-width:0;flex:1;}
+        .sos-ds-profile-hero__actions {flex-shrink:0;}
+        .sos-ds-profile-hero__actions .btn {min-height:2.85rem;display:inline-flex;align-items:center;gap:.5rem;}
+    }
+    .sos-ds-flow-guide {
+        display:flex;align-items:flex-start;gap:.8rem;
+        padding:1rem 1.2rem; margin-bottom:1.05rem;
+        background:#e9f2fd; border:1px solid #afc9e7;
+        border-radius:var(--sos-ds-radius-md); color:#214264;
+        .bi {flex-shrink:0;font-size:1.2rem;}
+        p {margin:0;line-height:1.55;}
+    }
+    /* As caixas originais permanecem no DOM; sua aparência adota o DS. */
+    :is(.feux-clientes-g18__resumo,.feux-veiculos-g16__summary,.feux-vc-g19__resumo) {
+        display:flex;flex-wrap:wrap;align-items:center;gap:.65rem;
+        padding:.85rem 1rem;margin:0 0 1.05rem;
+        background:var(--sos-ds-surface-alt);border:1px solid var(--sos-ds-border);
+        border-radius:var(--sos-ds-radius-md);color:var(--sos-ds-text);
+        box-shadow:none;
+    }
+    :is(.feux-clientes-g18__formtop,.feux-vc-g19__toolbar) {
+        background:var(--sos-ds-surface-alt);color:var(--sos-ds-ink);
+        border:1px solid var(--sos-ds-border);box-shadow:none;
+        border-radius:var(--sos-ds-radius-md);
+        padding:clamp(.85rem,2vw,1.25rem);margin-bottom:1.1rem;
+        display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.85rem;
+    }
+    :is(.feux-clientes-g18__nav,.feux-vc-g19__nav) {
+        display:flex;align-items:center;flex-wrap:wrap;gap:.4rem;
+        margin-bottom:1.1rem; padding:.55rem;
+        border:1px solid var(--sos-ds-border);border-radius:var(--sos-ds-radius-md);
+        background:#fff;box-shadow:var(--sos-ds-shadow);
+        a {display:inline-flex;align-items:center;gap:.35rem;min-height:2.65rem;
+            padding:.55rem .8rem; border-radius:var(--sos-ds-radius-sm);
+            color:var(--sos-ds-accent);font-weight:700;text-decoration:none;}
+        a:hover {background:#eaf3fd;color:var(--sos-ds-accent-hover);}
+    }
+    :is(.card,.campos,.feux-veiculos-g16__form-card) {
+        border-color:var(--sos-ds-border);
+    }
+    :is(.feux-cliente-card,.feux-vc-g19__card,.feux-veiculos-g16__card) {
+        background:var(--sos-ds-surface);border:1px solid var(--sos-ds-border);
+        border-radius:var(--sos-ds-radius-md);box-shadow:none;
+    }
+    :is(.feux-cliente-card,.feux-vc-g19__card,.feux-veiculos-g16__card):hover {
+        border-color:#91b3d8;
+    }
+    :is(.card-header,.feux-veiculos-g16__form-card h2) {
+        font-family:var(--sos-ui-font-heading,system-ui,sans-serif);
+    }
+    .card-header.bg-dark, .card-header.bg-secondary, .card-header.bg-info {
+        background:#eaf2fc!important;color:var(--sos-ds-ink)!important;
+        border-bottom:1px solid var(--sos-ds-border);
+    }
+    .card-header {font-weight:750;}
+    .sos-ds-panel--form .feux-veiculos-g16__form-card {
+        border:0;box-shadow:none;background:transparent;
+        .card-body {padding:0;}
+        h2 {display:none;} /* Heading present in panel header; screen readers have equivalent title. */
+    }
+    .sos-ds-panel--form :is(.form-control,.form-select,.filtros-container__input,.filtros-container__select) {
+        min-height:2.85rem;border:1px solid var(--sos-ds-border-strong);
+        border-radius:var(--sos-ds-radius-sm);background-color:#fff;color:var(--sos-ds-ink);
+    }
+    .sos-ds-panel--form :is(.form-label,.form-check-label) {color:var(--sos-ds-text);font-weight:700;}
+    .sos-ds-panel--results :is(.feux-vc-g19__desktop,.feux-listagem-clientes__desktop) {
+        border:1px solid var(--sos-ds-border);border-radius:var(--sos-ds-radius-md);overflow-x:auto;
+    }
+    .sos-ds-panel--results .table {margin-bottom:0; --bs-table-striped-bg:#f6f9fd; --bs-table-hover-bg:#eaf3fd;}
+    .sos-ds-panel--results .table thead th {
+        background:#edf3fa;color:var(--sos-ds-ink);font-weight:800;white-space:nowrap;
+        border-bottom:1px solid var(--sos-ds-border);padding:.85rem .7rem;
+    }
+    .sos-ds-panel--results .table tbody td {padding:.75rem .7rem;vertical-align:middle;}
+    .sos-ds-panel--results :is(.feux-listagem-clientes__mobile,.feux-vc-g19__mobile,.feux-veiculos-g16__mobile) {
+        margin-top:.25rem;
+    }
+    .sos-ds-panel--form :is(.feux-vc-g19__ancora,[id^='feux-cliente-']) {scroll-margin-top:8rem;}
+    .sos-ds-panel--form .feux-vc-g19__ancora + .row {
+        padding:clamp(.8rem,2vw,1.1rem);margin-bottom:1rem!important;
+        background:var(--sos-ds-surface-alt);border:1px solid var(--sos-ds-border);
+        border-radius:var(--sos-ds-radius-md);
+    }
+    .feux-clientes-g18__formtop strong {color:var(--sos-ds-ink);}
+    .feux-clientes-g18__formtop small {color:var(--sos-ds-muted);}
+    :is(a,button,input,select,textarea,.btn):focus-visible {outline:3px solid var(--sos-ds-focus);outline-offset:3px;}
+}
+@media(max-width:767.98px) {
+    .cadastro.feux-moderno.sos-ds-page.sos-ds-p03b {
+        .sos-ds-profile-hero {flex-direction:column;align-items:stretch;}
+        .sos-ds-profile-hero__actions {width:100%;}
+        .sos-ds-profile-hero__actions .btn {flex:1;justify-content:center;}
+        .sos-ds-panel--results .table {min-width:0;}
+        :is(.feux-clientes-g18__formtop,.feux-vc-g19__toolbar) {flex-direction:column;align-items:stretch;}
+        .sos-ds-metrics {grid-template-columns:1fr;}
+    }
+}
+@media(prefers-reduced-motion:reduce) {
+    .cadastro.feux-moderno.sos-ds-page.sos-ds-p03b * {
+        scroll-behavior:auto;transition-duration:.01ms;
+    }
+}

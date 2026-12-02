@@ -9,7 +9,7 @@
     ];
     $podeAlterarAnexos = !in_array($conta->status, ['paga', 'cancelada'], true);
 @endphp
-<div class="card shadow-sm mb-4">
+<section class="card sos-socios__panel sos-socios__attachments shadow-sm mb-4" id="socios-anexos">
     <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2 text-start">
         <strong><i class="bi bi-paperclip me-1" aria-hidden="true"></i> Documentos e anexos</strong>
         <span class="badge text-bg-light border">{{ $conta->anexosVinculos->count() }} arquivo(s)</span>
@@ -50,17 +50,17 @@
             <p class="text-muted mb-0">Nenhum documento vinculado.</p>
         @else
         <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0">
+            <table data-socios-table="anexos" class="sos-socios__table table table-hover align-middle mb-0">
                 <thead><tr><th>Arquivo</th><th>Tipo</th><th>Tamanho</th><th>Observações</th><th>Ações</th></tr></thead>
                 <tbody>
                 @foreach($conta->anexosVinculos as $vinculo)
                     @php $anexo = $vinculo->anexo; @endphp
                     <tr>
-                        <td class="text-break">{{ $anexo->nome_original }}</td>
-                        <td>{{ $tipos[$vinculo->tipo] ?? $vinculo->tipo }}</td>
-                        <td>{{ number_format($anexo->tamanho / 1024, 1, ',', '.') }} KB</td>
-                        <td class="text-break">{{ $vinculo->observacoes ?: '—' }}</td>
-                        <td><div class="d-flex gap-1 flex-wrap">
+                        <td data-label="Arquivo" class="text-break">{{ $anexo->nome_original }}</td>
+                        <td data-label="Tipo">{{ $tipos[$vinculo->tipo] ?? $vinculo->tipo }}</td>
+                        <td data-label="Tamanho">{{ number_format($anexo->tamanho / 1024, 1, ',', '.') }} KB</td>
+                        <td data-label="Observações" class="text-break">{{ $vinculo->observacoes ?: '—' }}</td>
+                        <td data-label="Ações"><div class="d-flex gap-1 flex-wrap">
                             <a href="{{ route('anexos.show', $anexo) }}" class="btn btn-sm btn-outline-secondary" title="Visualizar arquivo" aria-label="Visualizar {{ $anexo->nome_original }}"><i class="bi bi-eye" aria-hidden="true"></i></a>
                             <a href="{{ route('anexos.download', $anexo) }}" class="btn btn-sm btn-outline-primary" title="Baixar arquivo" aria-label="Baixar {{ $anexo->nome_original }}"><i class="bi bi-download" aria-hidden="true"></i></a>
                             @if($podeAlterarAnexos)
@@ -78,7 +78,7 @@
         </div>
         @endif
     </div>
-</div>
+</section>
 @if($podeAlterarAnexos)
     @foreach($conta->anexosVinculos as $vinculo)
         <div class="modal fade" id="editar-anexo-socio-{{ $vinculo->id }}" tabindex="-1" aria-labelledby="titulo-anexo-socio-{{ $vinculo->id }}" aria-hidden="true">

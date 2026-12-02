@@ -22,6 +22,7 @@ class RegistrarPagamentoSocio
             $parcela = ParcelaContaPagarSocio::query()
                 ->whereKey($dados['parcela_id'])
                 ->where('conta_pagar_socio_id', $conta->id)
+                ->whereNull('arquivada_em')
                 ->lockForUpdate()
                 ->first();
 

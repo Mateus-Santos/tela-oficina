@@ -1,15 +1,12 @@
 @extends('layouts.layout')
 
 @section('content')
-<div class="container cadastro">
-    <x-list-header :title="'CONTAS A RECEBER — ' . $socio->nome" icon="bi-cash-coin" />
-
-    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4 text-start">
-        <p class="text-muted mb-0">Empréstimos e valores pessoais que terceiros devem a este sócio.</p>
-        <a href="{{ route('socios-financeiro.show', $socio) }}" class="btn btn-outline-secondary">
-            <i class="bi bi-arrow-left me-1"></i> Voltar ao sócio
-        </a>
-    </div>
+<main class="container cadastro feux-moderno sos-ds-page sos-socios sos-socios--receber-index" data-feux-socios="receber-index">
+    <x-socios-page-header :title="'A receber · ' . $socio->nome" eyebrow="Recebíveis pessoais" subtitle="Empréstimos e valores de terceiros registrados para este sócio." :back-url="route('socios-financeiro.show', $socio)" back-label="Voltar ao sócio" />
+    <nav class="sos-socios__quicknav" aria-label="Seções do financeiro pessoal">
+        <a class="sos-socios__quicknav-link" href="#socios-recebiveis">Contas a receber</a>
+        <a class="sos-socios__quicknav-link" href="#socios-novo-recebivel">Nova conta</a>
+    </nav>
 
     @if(session('success'))
         <div class="alert alert-success text-start">{{ session('success') }}</div>
@@ -26,13 +23,13 @@
         $recebido = $socio->recebiveis->sum(fn ($r) => $r->valor_recebido);
         $saldo = $socio->recebiveis->sum(fn ($r) => $r->saldo);
     @endphp
-    <div class="row g-3 mb-4">
+    <div class="row g-3 mb-4 sos-socios__metrics">
         <div class="col-md-4"><div class="card shadow-sm h-100"><div class="card-body text-start"><div class="small text-muted">Total emprestado</div><div class="fs-4 fw-bold">R$ {{ number_format($total,2,',','.') }}</div></div></div></div>
         <div class="col-md-4"><div class="card shadow-sm h-100"><div class="card-body text-start"><div class="small text-muted">Recebido</div><div class="fs-4 fw-bold text-success">R$ {{ number_format($recebido,2,',','.') }}</div></div></div></div>
         <div class="col-md-4"><div class="card shadow-sm h-100"><div class="card-body text-start"><div class="small text-muted">Ainda a receber</div><div class="fs-4 fw-bold text-danger">R$ {{ number_format($saldo,2,',','.') }}</div></div></div></div>
     </div>
 
-    <div class="card shadow-sm mb-4">
+    <div class="card sos-socios__panel shadow-sm mb-4" id="socios-novo-recebivel">
         <div class="card-header fw-bold text-start">Cadastrar empréstimo / conta pessoal a receber</div>
         <div class="card-body text-start">
             <form method="POST" action="{{ route('socios-financeiro.receber.store', $socio) }}" class="row g-3">
@@ -85,29 +82,29 @@
         </div>
     </div>
 
-    <div class="card shadow-sm">
+    <div class="card sos-socios__panel shadow-sm" id="socios-recebiveis">
         <div class="card-header fw-bold text-start">Contas pessoais a receber</div>
         <div class="table-responsive">
-            <table class="table table-hover align-middle text-start mb-0">
+            <table data-socios-table="recebiveis" class="sos-socios__table table table-hover align-middle text-start mb-0">
                 <thead><tr><th>Devedor</th><th>Descrição</th><th>Origem</th><th>Total</th><th>Recebido</th><th>Saldo</th><th>Situação</th><th></th></tr></thead>
                 <tbody>
                 @forelse($socio->recebiveis as $recebivel)
                     <tr>
-                        <td>{{ $recebivel->devedor }}</td>
-                        <td>{{ $recebivel->descricao }}</td>
-                        <td>{{ ucfirst($recebivel->origem) }} @if($recebivel->identificacao_cartao)<small class="text-muted">({{ $recebivel->identificacao_cartao }})</small>@endif</td>
-                        <td>R$ {{ number_format((float)$recebivel->valor,2,',','.') }}</td>
-                        <td>R$ {{ number_format($recebivel->valor_recebido,2,',','.') }}</td>
-                        <td>R$ {{ number_format($recebivel->saldo,2,',','.') }}</td>
-                        <td>{{ ucfirst($recebivel->status) }}</td>
-                        <td><a href="{{ route('socios-financeiro.receber.show', [$socio, $recebivel]) }}" class="btn btn-outline-primary btn-sm">Parcelas / receber</a></td>
+                        <td data-label="Devedor">{{ $recebivel->devedor }}</td>
+                        <td data-label="Descrição">{{ $recebivel->descricao }}</td>
+                        <td data-label="Origem">{{ ucfirst($recebivel->origem) }} @if($recebivel->identificacao_cartao)<small class="text-muted">({{ $recebivel->identificacao_cartao }})</small>@endif</td>
+                        <td data-label="Total">R$ {{ number_format((float)$recebivel->valor,2,',','.') }}</td>
+                        <td data-label="Recebido">R$ {{ number_format($recebivel->valor_recebido,2,',','.') }}</td>
+                        <td data-label="Saldo">R$ {{ number_format($recebivel->saldo,2,',','.') }}</td>
+                        <td data-label="Situação">{{ ucfirst($recebivel->status) }}</td>
+                        <td data-label="Acesso"><a href="{{ route('socios-financeiro.receber.show', [$socio, $recebivel]) }}" class="btn btn-outline-primary btn-sm">Parcelas / receber</a></td>
                     </tr>
                 @empty
-                    <tr><td colspan="8" class="text-center text-muted py-4">Nenhuma conta pessoal a receber cadastrada.</td></tr>
+                    <tr><td class="sos-socios__empty text-center text-muted py-4" colspan="8">Nenhuma conta pessoal a receber cadastrada.</td></tr>
                 @endforelse
                 </tbody>
             </table>
         </div>
     </div>
-</div>
+</main>
 @endsection

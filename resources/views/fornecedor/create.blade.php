@@ -2,10 +2,12 @@
 
 @section('content')
 
-<div class="container cadastro feux-moderno feux-forn-g20">
+<div class="container cadastro feux-moderno feux-forn-g20 sos-ds-page">
 
     <x-list-header
         title="CADASTRAR FORNECEDOR"
+        eyebrow="Cadastros / Fornecedores"
+        description="Preencha os dados comerciais. Apenas o nome é obrigatório."
         icon="bi-building-add"
     />
 
@@ -28,6 +30,11 @@
     >
         @csrf
 
+        <section class="sos-ds-panel sos-ds-panel--form" aria-label="Dados comerciais do fornecedor">
+            <header class="sos-ds-panel__head">
+                <h2 class="sos-ds-panel__title">Dados e contato</h2>
+                <p class="sos-ds-panel__description">Os dados são enviados pelo formulário Laravel original, com proteção CSRF.</p>
+            </header>
         {{-- G20: ações no topo mantêm o mesmo formulário Laravel. --}}
         <div class="feux-forn-g20__toolbar" aria-label="Ações do fornecedor">
             <nav class="feux-forn-g20__nav" aria-label="Campos do fornecedor">
@@ -41,6 +48,7 @@
         </div>
 
         @include('fornecedor._form')
+        </section>
     </form>
 
 </div>

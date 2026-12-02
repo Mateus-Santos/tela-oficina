@@ -1,9 +1,11 @@
 @extends('layouts.layout')
 
 @section('content')
-<div class="container cadastro feux-moderno" data-feux-est-g26>
+<div class="container cadastro feux-moderno sos-ds-page sos-ds-p03c sos-ds-p03c--transaction" data-feux-est-g26>
     <x-list-header
         title="AJUSTE DE ESTOQUE"
+        eyebrow="Operações / Estoque"
+        description="Informe o saldo físico final somente após conferir o estoque atual e o motivo."
         icon="bi-sliders"
         :create-route="$notaOrigem ? 'notas.show' : 'estoque.index'"
         :create-params="$notaOrigem ? [$notaOrigem->id] : []"
@@ -29,6 +31,8 @@
     @endif
 
     <span id="feux-est-g26-resumo-produto" class="feux-est-g26__ancora" aria-hidden="true"></span>
+    <section class="sos-ds-panel sos-ds-panel--form" aria-label="Conferir e registrar operação">
+        <header class="sos-ds-panel__head"><h2 class="sos-ds-panel__title">Produto e operação</h2><p class="sos-ds-panel__description">Revise os dados abaixo antes da confirmação no formulário original.</p></header>
     <div class="card feux-est-g26__form-card">
         <div class="card-body">
             <div class="mb-4">
@@ -188,6 +192,7 @@
             </form>
         </div>
     </div>
+    </section>
 </div>
 
 <script>

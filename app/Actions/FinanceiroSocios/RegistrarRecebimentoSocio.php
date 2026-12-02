@@ -22,6 +22,7 @@ class RegistrarRecebimentoSocio
             $parcela = ParcelaContaReceberSocio::query()
                 ->whereKey($dados['parcela_id'])
                 ->where('conta_receber_socio_id', $conta->id)
+                ->whereNull('arquivada_em')
                 ->lockForUpdate()->first();
 
             if (!$parcela) {

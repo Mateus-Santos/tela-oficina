@@ -1,9 +1,13 @@
 @extends('layouts.layout')
 
 @section('content')
-    <div class="container cadastro" data-feux-us-g27>
-        <div class="d-flex justify-content-between align-items-center mb-4">
-            <h1>DETALHES DO USUÁRIO</h1>
+    <div class="container cadastro feux-moderno sos-ds-page sos-ds-p03e sos-ds-p03e--user sos-ds-p03e--detail" data-feux-us-g27>
+        <header class="list-header sos-ds-p03e__hero">
+            <div class="sos-ds-heading__copy">
+                <span class="sos-ds-heading__eyebrow">Administração de acesso</span>
+                <h1><i class="bi bi-person-badge" aria-hidden="true"></i> Detalhes do usuário</h1>
+                <p class="sos-ds-heading__description">Identificação, perfil e endereços autorizados, sem alterar os dados exibidos.</p>
+            </div>
 
             <div>
                 <a
@@ -21,15 +25,15 @@
                     Editar
                 </a>
             </div>
-        </div>
+        </header>
 
         {{-- G27: apenas atalhos para secoes originais, sem duplicar endpoints. --}}
-        <nav class="feux-us-g27__nav" aria-label="Navegação dos detalhes do usuário">
+        <nav class="feux-us-g27__nav sos-ds-p03e__nav" aria-label="Navegação dos detalhes do usuário">
             <a href="#feux-us-g27-dados"><i class="bi bi-person-vcard" aria-hidden="true"></i> Dados pessoais</a>
             <a href="#feux-us-g27-enderecos"><i class="bi bi-geo-alt" aria-hidden="true"></i> Endereços</a>
         </nav>
         <span id="feux-us-g27-dados" class="feux-us-g27__ancora" aria-hidden="true"></span>
-        <div class="campos feux-us-g27__dados">
+        <div class="campos feux-us-g27__dados sos-ds-p03e__detail-body">
             <div class="row mb-3">
                 <div class="col-md-6">
                     <label
