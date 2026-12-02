@@ -1,0 +1,64 @@
+/* FEUX S01/S02 — adaptado ao Design System P03G, sem afetar outros módulos. */
+.sos-socios.sos-ds-page .sos-socios-s12 { margin: 1.35rem 0 1.75rem; color: #263b52; }
+.sos-socios .sos-socios-s12__heading { border-radius: 1.15rem 1.15rem 0 0; padding: clamp(1rem,2vw,1.5rem); display:flex; justify-content:space-between; gap:1.25rem; align-items:center; background:linear-gradient(115deg,#173a5e,#265b80); color:#fff; }
+.sos-socios .sos-socios-s12__heading h2 { color:#fff; font-size:clamp(1.35rem,2.1vw,1.7rem); font-weight:800; margin:.35rem 0; }
+.sos-socios .sos-socios-s12__heading p { color:#e5f1fc; margin:0; font-size:.92rem; max-width:68ch; }
+.sos-socios .sos-socios-s12__kicker { font-size:.76rem; text-transform:uppercase; letter-spacing:.075em; font-weight:800; color:#d3e9ff; }
+.sos-socios .sos-socios-s12__personal { display:inline-flex; border:1px solid #96b8d7; border-radius:999px; padding:.6rem .8rem; font-size:.82rem; font-weight:750; max-width:17rem; color:#fff; }
+.sos-socios .sos-socios-s12__app { border:1px solid #ccdae9; border-top:0; background:#f8fbff; border-radius:0 0 1.15rem 1.15rem; padding:clamp(.85rem,2vw,1.4rem); }
+.sos-socios .sos-socios-s12__summary,.sos-socios .sos-socios-s12__preview { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:.75rem; margin-bottom:1.2rem; }
+.sos-socios .sos-socios-s12__summary > div,.sos-socios .sos-socios-s12__preview > div { background:#fff; border:1px solid #d2e1ed; border-radius:.85rem; padding:.85rem 1rem; min-width:0; }
+.sos-socios .sos-socios-s12__summary small,.sos-socios .sos-socios-s12__preview small { display:block; font-size:.77rem; color:#526b82; font-weight:700; margin-bottom:.3rem; }
+.sos-socios .sos-socios-s12__summary strong,.sos-socios .sos-socios-s12__preview strong { display:block; font-size:clamp(1rem,1.6vw,1.35rem); font-weight:800; color:#183d62; overflow-wrap:anywhere; }
+.sos-socios .sos-socios-s12__status { font-size:1rem!important; text-transform:capitalize; }
+.sos-socios .sos-socios-s12__tabs { display:flex; flex-wrap:wrap; gap:.5rem; margin-bottom:.85rem; }
+.sos-socios .sos-socios-s12__tabs button { border:1px solid #adc7dd; border-radius:.7rem; background:#fff; color:#1a4c75; font-weight:750; padding:.8rem 1rem; min-height:44px; }
+.sos-socios .sos-socios-s12__tabs button.is-active { background:#174d78; color:#fff; border-color:#174d78; }
+.sos-socios .sos-socios-s12__form { border:1px solid #cbddea; border-radius:1rem; background:#fff; padding:clamp(.9rem,2vw,1.4rem); margin-bottom:.75rem; }
+.sos-socios .sos-socios-s12__formtitle { display:flex; justify-content:space-between; align-items:start; gap:1rem; margin-bottom:1rem; }
+.sos-socios .sos-socios-s12__formtitle h3 { font-size:1.17rem; font-weight:800; margin:0 0 .35rem; color:#193b5c; }
+.sos-socios .sos-socios-s12__formtitle p { color:#516a81; margin:0; font-size:.9rem; }
+.sos-socios .sos-socios-s12__step { font-size:.76rem; font-weight:800; color:#1b507b; background:#e4f1fc; border-radius:.6rem; padding:.45rem .6rem; }
+.sos-socios .sos-socios-s12__formgrid { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.7fr); gap:1rem; margin-bottom:1rem; }
+.sos-socios .sos-socios-s12__form :is(.form-control,.form-select),.sos-socios .sos-socios-s12__native .form-control { border:1px solid #a6c0d7; border-radius:.65rem; min-height:44px; color:#243e56; background:#fff; max-width:100%; }
+.sos-socios .sos-socios-s12__form .form-label { font-size:.88rem; font-weight:750; color:#314b63; display:block; }
+.sos-socios .sos-socios-s12__form textarea { resize:vertical; }
+.sos-socios .sos-socios-s12__form .sos-socios-s12__preview { margin:1rem 0; grid-template-columns:repeat(4,minmax(0,1fr)); }
+.sos-socios .sos-socios-s12__preview > div { background:#f3f8fe; }
+.sos-socios .sos-socios-s12__negative { color:#b22834!important; }
+.sos-socios .sos-socios-s12__footer { border-top:1px solid #dce7f1; display:flex; justify-content:space-between; align-items:center; gap:1rem; padding-top:1rem; margin-top:1rem; }
+.sos-socios .sos-socios-s12__footer span { color:#536981; font-size:.84rem; max-width:55ch; }
+.sos-socios .sos-socios-s12__footer button { min-height:44px; min-width:min(100%,12rem); font-weight:750; }
+.sos-socios .sos-socios-s12__warning { border-left:4px solid #ad5b1d; border-radius:.45rem; background:#fff3e6; color:#7b3c0d; padding:.8rem; font-size:.86rem; }
+.sos-socios .sos-socios-s12__parcelas { display:grid; gap:.65rem; }
+.sos-socios .sos-socios-s12__parcela { display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) minmax(0,1fr) minmax(0,.9fr); align-items:end; gap:.75rem; border:1px solid #d1dfed; border-radius:.85rem; padding:.85rem; background:#fbfdff; min-width:0; }
+.sos-socios .sos-socios-s12__parcela-title { align-self:center; min-width:0; }
+.sos-socios .sos-socios-s12__parcela-title strong { display:block; color:#183c5d; font-size:.97rem; }
+.sos-socios .sos-socios-s12__parcela-title span { display:block; color:#536c83; font-size:.77rem; }
+.sos-socios .sos-socios-s12__parcela .form-label { margin:0; }
+.sos-socios .sos-socios-s12__parcela .form-control { width:100%; min-width:0; }
+.sos-socios .sos-socios-s12__parcela-side { display:flex; flex-direction:column; gap:.45rem; align-self:center; }
+.sos-socios .sos-socios-s12__parcela-side small { font-size:.78rem; color:#516b83; }
+.sos-socios .sos-socios-s12__archive { display:inline-flex; gap:.5rem; align-items:center; font-weight:700; font-size:.87rem; }
+.sos-socios .sos-socios-s12__archive input { width:1.1rem; height:1.1rem; }
+.sos-socios .sos-socios-s12__hint { grid-column:1/-1; color:#6b4a2b; font-size:.78rem; }
+.sos-socios .sos-socios-s12__parcela.is-archived { background:#f4f5f6; border-style:dashed; }
+.sos-socios .sos-socios-s12__parcela--new { border-color:#8ec7b0; background:#f5fcf8; }
+.sos-socios .sos-socios-s12__add { margin:.8rem 0; min-height:44px; font-weight:700; }
+.sos-socios .sos-socios-s12__reason { max-width:55rem; }
+.sos-socios .sos-socios-s12__history-link { padding:.8rem; display:flex; flex-direction:column; gap:.25rem; font-size:.86rem; }
+.sos-socios .sos-socios-s12__history-link small { color:#51677f; }
+.sos-socios .sos-socios-s12__native { padding:1rem; border:1px solid #c4d6e5; border-radius:.85rem; background:#fff; }
+.sos-socios .sos-socios-s12__native h3 { font-size:1.1rem; }
+.sos-socios .sos-socios-s12__native-line { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.75rem; padding:.75rem; margin:1rem 0; border:1px solid #d3e1ed; border-radius:.6rem; }
+.sos-socios .sos-socios-s12__native-line legend { font-size:.9rem; font-weight:800; float:none; width:auto; margin:0; }
+.sos-socios .sos-socios-s12__fallback[hidden] { display:none!important; }
+.sos-socios .sos-socios-s12__form :is(input,textarea,button):focus-visible,.sos-socios .sos-socios-s12__tabs button:focus-visible,.sos-socios .sos-socios-s12__add:focus-visible { outline:3px solid #1855ad; outline-offset:3px; box-shadow:0 0 0 4px #d7eaff; }
+@media (max-width: 950px) { .sos-socios .sos-socios-s12__summary,.sos-socios .sos-socios-s12__form .sos-socios-s12__preview { grid-template-columns:repeat(2,minmax(0,1fr)); } .sos-socios .sos-socios-s12__parcela { grid-template-columns:repeat(2,minmax(0,1fr)); } .sos-socios .sos-socios-s12__parcela-title,.sos-socios .sos-socios-s12__parcela-side { grid-column:1/-1; } }
+@media (max-width: 575px) { .sos-socios .sos-socios-s12__heading { flex-direction:column; align-items:stretch; } .sos-socios .sos-socios-s12__personal { max-width:none; justify-content:center; } .sos-socios .sos-socios-s12__formgrid { grid-template-columns:1fr; } .sos-socios .sos-socios-s12__footer { flex-direction:column; align-items:stretch; } .sos-socios .sos-socios-s12__footer button { width:100%; } .sos-socios .sos-socios-s12__tabs button { flex:1 1 100%; } .sos-socios .sos-socios-s12__native-line { grid-template-columns:1fr; } }
+@media (max-width: 360px) { .sos-socios .sos-socios-s12__parcela { grid-template-columns:1fr; } .sos-socios .sos-socios-s12__summary,.sos-socios .sos-socios-s12__form .sos-socios-s12__preview { grid-template-columns:1fr; } }
+@media (prefers-reduced-motion: reduce) { .sos-socios .sos-socios-s12__tabs button { scroll-behavior:auto; } }
+
+.sos-socios .sos-socios-s12__legacy { border:1px dashed #c6d7e6; border-radius:.9rem; padding:.35rem .65rem; background:#f8fbff; }
+.sos-socios .sos-socios-s12__legacy > summary { color:#23577b; cursor:pointer; font-size:.84rem; font-weight:700; padding:.55rem; }
+.sos-socios .sos-socios-s12__legacy[open] > summary { margin-bottom:.6rem; }

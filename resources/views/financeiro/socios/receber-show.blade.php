@@ -12,10 +12,12 @@
     @if($errors->any())<div class="alert alert-danger text-start"><ul class="mb-0">@foreach($errors->all() as $erro)<li>{{ $erro }}</li>@endforeach</ul></div>@endif
 
     <div class="row g-3 mb-4 sos-socios__metrics">
-        <div class="col-md-4"><div class="card shadow-sm"><div class="card-body text-start"><div class="small text-muted">Total original</div><div class="fs-4 fw-bold">R$ {{ number_format((float)$recebivel->valor,2,',','.') }}</div></div></div></div>
+        <div class="col-md-4"><div class="card shadow-sm"><div class="card-body text-start"><div class="small text-muted">Total atual a receber</div><div class="fs-4 fw-bold">R$ {{ number_format((float)$recebivel->valor,2,',','.') }}</div></div></div></div>
         <div class="col-md-4"><div class="card shadow-sm"><div class="card-body text-start"><div class="small text-muted">Total recebido</div><div class="fs-4 fw-bold text-success">R$ {{ number_format($recebivel->valor_recebido,2,',','.') }}</div></div></div></div>
         <div class="col-md-4"><div class="card shadow-sm"><div class="card-body text-start"><div class="small text-muted">Saldo a receber</div><div class="fs-4 fw-bold text-danger">R$ {{ number_format($recebivel->saldo,2,',','.') }}</div></div></div></div>
     </div>
+
+    @include('financeiro.socios._s01s02_workspace', ['tipo' => 'receber', 'socio' => $socio, 'alvo' => $recebivel])
 
     @if($formasPagamento->isEmpty())
         <div class="alert alert-warning text-start">
@@ -94,4 +96,8 @@
     </div>
     <div class="alert alert-info text-start small">Recebimentos dos sócios não geram entradas no caixa empresarial. Caso a operação tenha sido feita com cartão emprestado, a fatura do titular é controlada separadamente.</div>
 </main>
+@endsection
+
+@section('scripts')
+    @vite('resources/js/financeiro/socios-parcelas.js')
 @endsection

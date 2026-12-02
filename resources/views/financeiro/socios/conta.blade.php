@@ -5,18 +5,21 @@
     <x-socios-page-header :title="$conta->descricao" eyebrow="Conta pessoal a pagar" :subtitle="'Sócio: ' . $socio->nome . ' · Credor: ' . ($conta->credor ?? 'Não informado')" :back-url="route('socios-financeiro.show', $socio)" back-label="Voltar ao sócio" />
     <nav class="sos-socios__quicknav" aria-label="Seções do financeiro pessoal">
         <a class="sos-socios__quicknav-link" href="#socios-agenda">Parcelas e pagamento</a>
-        <a class="sos-socios__quicknav-link" href="#socios-editar-parcelas">Editar parcelas</a>
+        <a class="sos-socios__quicknav-link" href="#socios-renegociacao">Reajustar e reprogramar</a>
         <a class="sos-socios__quicknav-link" href="#socios-pagamentos">Histórico</a>
         <a class="sos-socios__quicknav-link" href="#socios-anexos">Anexos</a>
     </nav>
     @if(session('success'))<div class="alert alert-success">{{ session('success') }}</div>@endif
     @if($errors->any())<div class="alert alert-danger"><ul class="mb-0">@foreach($errors->all() as $erro)<li>{{ $erro }}</li>@endforeach</ul></div>@endif
     <div class="row g-3 mb-4 sos-socios__metrics">
-        <div class="col-md-4"><div class="card shadow-sm"><div class="card-body text-start"><div class="text-muted small">Valor original</div><div class="fs-4 fw-bold">R$ {{ number_format((float)$conta->valor,2,',','.') }}</div></div></div></div>
+        <div class="col-md-4"><div class="card shadow-sm"><div class="card-body text-start"><div class="text-muted small">Valor atual da dívida</div><div class="fs-4 fw-bold">R$ {{ number_format((float)$conta->valor,2,',','.') }}</div></div></div></div>
         <div class="col-md-4"><div class="card shadow-sm"><div class="card-body text-start"><div class="text-muted small">Pago</div><div class="fs-4 fw-bold text-success">R$ {{ number_format($conta->valor_pago,2,',','.') }}</div></div></div></div>
         <div class="col-md-4"><div class="card shadow-sm"><div class="card-body text-start"><div class="text-muted small">Saldo em aberto</div><div class="fs-4 fw-bold">R$ {{ number_format($conta->saldo,2,',','.') }}</div></div></div></div>
     </div>
+    @include('financeiro.socios._s01s02_workspace', ['tipo' => 'pagar', 'socio' => $socio, 'alvo' => $conta])
+
     @if(!in_array($conta->status, ['paga', 'cancelada'], true))
+    <details class="sos-socios-s12__legacy mb-4"><summary>Editor anterior de parcelas (compatibilidade)</summary>
     <div class="card sos-socios__panel shadow-sm mb-4" id="socios-editar-parcelas">
         <div class="card-header fw-bold text-start"><i class="bi bi-pencil-square" aria-hidden="true"></i> Editar valores e vencimentos das parcelas</div>
         <div class="card-body text-start">
@@ -46,6 +49,7 @@
             </form>
         </div>
     </div>
+    </details>
     @endif
     <div class="card sos-socios__panel shadow-sm mb-4" id="socios-agenda">
         <div class="card-header fw-bold text-start">Agenda de parcelas e pagamentos</div>
