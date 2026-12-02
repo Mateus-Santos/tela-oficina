@@ -48,3 +48,61 @@
 @media(max-width:960px){.sos-cd__stats{grid-template-columns:repeat(2,minmax(0,1fr));}.sos-cd__hero-content{align-items:flex-start;}.sos-cd__navigation{gap:.25rem;}}
 @media(max-width:620px){.cadastro.feux-compras-g14.sos-cd-active{border-radius:10px;padding:.7rem;}.sos-cd__hero{border-radius:14px;padding:1rem;}.sos-cd__hero-actions{width:100%;}.sos-cd__hero-actions .sos-cd__button{flex:1 1 auto;}.sos-cd__stats{gap:.55rem;}.sos-cd__stat{padding:.8rem;}.sos-cd__stat>strong{font-size:1.05rem;}.sos-cd__step{font-size:.79rem;}.sos-cd__nav-tools{width:100%;}.sos-cd__mobile-only{display:inline-flex;}.sos-cd__navigation{display:none;flex-direction:column;align-items:stretch;}.sos-cd__navigation--open{display:flex;}.sos-cd__nav-button{justify-content:space-between;}.sos-cd__nav-button>span{flex:1;text-align:left;}}
 @media(prefers-reduced-motion:reduce){.sos-cd *{transition:none!important;scroll-behavior:auto!important;}}
+
+/* P04: ações nativas expostas em nova interface; resumo secundário recolhido. */
+.sos-cd__hero::after{display:none;}
+.sos-cd__hero{overflow:visible;}
+.sos-cd__hero-content{margin:1rem 0 1.2rem;align-items:end;}
+.sos-cd__identity{min-width:0;flex:1 1 20rem;}
+.sos-cd__identity h1{font-size:clamp(1.65rem,3vw,2.45rem);overflow-wrap:anywhere;}
+.sos-cd__total{display:flex;gap:.65rem;align-items:baseline;flex-wrap:wrap;margin-top:.9rem;}
+.sos-cd__total span{color:#dde9f9;font-size:.83rem;}
+.sos-cd__total strong{color:#fff;font-weight:800;font-size:clamp(1.2rem,2.5vw,1.8rem);}
+.sos-cd__more{position:relative;}
+.sos-cd__more>summary{list-style:none;user-select:none;}
+.sos-cd__more>summary::-webkit-details-marker{display:none;}
+.sos-cd__more-items{position:absolute;z-index:45;right:0;top:calc(100% + .4rem);display:flex;flex-direction:column;gap:.25rem;width:min(19rem,88vw);padding:.5rem;border-radius:12px;background:#fff;box-shadow:0 12px 30px #0b213c38;border:1px solid #bccde1;color:#1b3550;}
+.sos-cd__more-items :is(a,button){display:flex;align-items:center;gap:.65rem;width:100%;min-height:44px;padding:.6rem .75rem;background:transparent;border:0;border-radius:8px;color:#173450;text-decoration:none;font:inherit;font-size:.94rem;font-weight:700;text-align:left;cursor:pointer;}
+.sos-cd__more-items :is(a,button):hover{background:#edf3fa;color:#12304b;}
+.sos-cd__more-items .sos-cd__danger{color:#922832;}
+.sos-cd__more-items .sos-cd__danger:hover{background:#fff0ef;color:#772027;}
+.sos-cd__extra{background:#fff;border:1px solid #d5e0ec;border-radius:12px;margin:.9rem 0;padding:0 .95rem;}
+.sos-cd__extra>summary{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.85rem .2rem;cursor:pointer;color:#193651;font-size:.9rem;font-weight:700;min-height:44px;}
+.sos-cd__extra[open]>summary .bi{transform:rotate(180deg);}
+.sos-cd__extra .sos-cd__stats{margin:.2rem 0 .85rem;}
+.sos-cd__extra .sos-cd__context{border-color:#d6e1ed;color:#48617c;}
+.sos-cd__mobile-hint,.sos-cd__item-toggle{display:none;}
+.sos-cd :is(summary,.sos-cd__item-toggle):focus-visible{outline:3px solid #ffdc45;outline-offset:3px;}
+@media(max-width:768px){
+ .sos-cd__hero-actions{width:100%;align-items:stretch;}
+ .sos-cd__hero-actions>.sos-cd__button{flex:1 1 10rem;}
+ .sos-cd__more{flex:1 1 10rem;}
+ .sos-cd__more>summary{width:100%;}
+ .sos-cd__more-items{width:100%;min-width:16rem;}
+ .sos-cd__steps{gap:.3rem;}
+ .sos-cd__step{font-size:.78rem;}
+ .cadastro.feux-compras-g14.sos-cd-active.sos-cd-mobile-ready .sos-cd__mobile-hint{display:block;margin:.5rem 0;padding:.65rem .8rem;border-left:3px solid #265b9a;background:#eef5ff;color:#25415e;font-size:.9rem;}
+ .cadastro.feux-compras-g14.sos-cd-active.sos-cd-mobile-ready #feux-compra-g14-itens + .card .table-responsive{overflow-x:visible;}
+ .cadastro.feux-compras-g14.sos-cd-active.sos-cd-mobile-ready #feux-compra-g14-itens + .card table,
+ .cadastro.feux-compras-g14.sos-cd-active.sos-cd-mobile-ready #feux-compra-g14-itens + .card tbody{display:block;width:100%;min-width:0;}
+ .cadastro.feux-compras-g14.sos-cd-active.sos-cd-mobile-ready #feux-compra-g14-itens + .card thead{display:none;}
+ .cadastro.feux-compras-g14.sos-cd-active.sos-cd-mobile-ready #feux-compra-g14-itens + .card tbody tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.65rem;background:#fff;border:1px solid #cbd9e9;border-radius:12px;margin:.75rem 0;padding:.85rem;box-shadow:0 2px 8px #203a5912;}
+ .cadastro.feux-compras-g14.sos-cd-active.sos-cd-mobile-ready #feux-compra-g14-itens + .card tbody td{min-width:0;display:none;padding:.2rem;border:0;background:transparent;overflow-wrap:anywhere;}
+ .cadastro.feux-compras-g14.sos-cd-active.sos-cd-mobile-ready #feux-compra-g14-itens + .card tbody tr td:nth-child(1){display:block;grid-column:1/-1;border-bottom:1px solid #d8e3ef;padding-bottom:.6rem;}
+ .cadastro.feux-compras-g14.sos-cd-active.sos-cd-mobile-ready #feux-compra-g14-itens + .card tbody tr td:nth-child(3),
+ .cadastro.feux-compras-g14.sos-cd-active.sos-cd-mobile-ready #feux-compra-g14-itens + .card tbody tr td:nth-child(10),
+ .cadastro.feux-compras-g14.sos-cd-active.sos-cd-mobile-ready #feux-compra-g14-itens + .card tbody tr td:nth-child(11){display:block;}
+ .cadastro.feux-compras-g14.sos-cd-active.sos-cd-mobile-ready #feux-compra-g14-itens + .card tbody tr td:nth-child(11){grid-column:1/-1;}
+ .cadastro.feux-compras-g14.sos-cd-active.sos-cd-mobile-ready #feux-compra-g14-itens + .card tbody tr td:nth-child(3)::before{content:'Quantidade NF';}
+ .cadastro.feux-compras-g14.sos-cd-active.sos-cd-mobile-ready #feux-compra-g14-itens + .card tbody tr td:nth-child(10)::before{content:'Valor total';}
+ .cadastro.feux-compras-g14.sos-cd-active.sos-cd-mobile-ready #feux-compra-g14-itens + .card tbody tr td:nth-child(11)::before{content:'Situação estoque';}
+ .cadastro.feux-compras-g14.sos-cd-active.sos-cd-mobile-ready #feux-compra-g14-itens + .card tbody tr td:nth-child(3)::before,
+ .cadastro.feux-compras-g14.sos-cd-active.sos-cd-mobile-ready #feux-compra-g14-itens + .card tbody tr td:nth-child(10)::before,
+ .cadastro.feux-compras-g14.sos-cd-active.sos-cd-mobile-ready #feux-compra-g14-itens + .card tbody tr td:nth-child(11)::before{display:block;color:#50657d;font-size:.78rem;font-weight:650;margin-bottom:.15rem;}
+ .cadastro.feux-compras-g14.sos-cd-active.sos-cd-mobile-ready #feux-compra-g14-itens + .card tbody tr.sos-cd__item-row-open td{display:block;}
+ .cadastro.feux-compras-g14.sos-cd-active.sos-cd-mobile-ready #feux-compra-g14-itens + .card tbody tr.sos-cd__item-row-open td:nth-child(n+2):not(:nth-child(3)):not(:nth-child(10)):not(:nth-child(11)){grid-column:1/-1;border-top:1px solid #e3eaf3;padding-top:.6rem;}
+ .cadastro.feux-compras-g14.sos-cd-active.sos-cd-mobile-ready .sos-cd__item-toggle{display:flex;align-items:center;justify-content:center;width:100%;min-height:44px;margin-top:.65rem;padding:.5rem;border:1px solid #95b5db;border-radius:8px;background:#eff6ff;color:#214c7d;font-weight:750;font-size:.9rem;}
+ .cadastro.feux-compras-g14.sos-cd-active.sos-cd-mobile-ready .sos-cd__item-toggle:hover{background:#e1eeff;}
+ .cadastro.feux-compras-g14.sos-cd-active.sos-cd-mobile-ready #feux-compra-g14-itens + .card tbody tr.sos-cd__item-row-open :is(input,textarea){width:100%;}
+}
+@media(max-width:380px){.sos-cd__hero-actions{flex-direction:column;}.sos-cd__more-items{right:auto;left:0;width:min(19rem,80vw);}.sos-cd__step{font-size:.73rem;}}

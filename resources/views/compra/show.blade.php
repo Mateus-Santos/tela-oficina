@@ -158,9 +158,6 @@
     </div>
 </div>
 
-{{-- D01A: devolucoes com rastreabilidade, sem emissao fiscal ou conciliacao financeira --}}
-@include('compra.devolucoes.resumo')
-
 @if (auth()->user()?->isAdmin())
     <div class="mb-4">
         <a class="btn btn-outline-primary" href="{{ route('compras.preconciliacao.show', $compra) }}">
@@ -1256,6 +1253,9 @@
         </div>
     </div>
 </div>
+
+{{-- D01A: devolucoes com rastreabilidade, sem emissao fiscal ou conciliacao financeira --}}
+@include('compra.devolucoes.resumo')
 
 </div>
 

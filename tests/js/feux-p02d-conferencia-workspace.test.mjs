@@ -1,3 +1,4 @@
+import { normalizarShowP04 } from './helpers/feux-p04-preservacao.mjs';
 import { backendIntegradoOuHistorico } from './helpers/feux-p02f-reconciliacao-rotas.mjs';
 import { removerDuplicacaoD04 } from './helpers/feux-p02f-historico.mjs';
 import test from 'node:test';
@@ -18,7 +19,7 @@ test('P02D: integra ao P02B sem modificar show.js, Blade ou Vite',()=>{
  const expected=prev.replace("import ComprasDetailHub from './ComprasDetailHub.vue';", "import ComprasDetailHub from './ComprasDetailHub.vue';\nimport inicializarEstacaoConferencia from './conferencia-main.js';")
  .replace("        root.classList.add('sos-cd-active');\n        mount.hidden = false;", "        root.classList.add('sos-cd-active');\n        mount.hidden = false;\n        // O painel operacional e independente: uma falha nao desativa o cockpit P02B.\n        try { inicializarEstacaoConferencia(); } catch (error) { console.error('P02D: estacao de conferencia indisponivel; conferencia nativa preservada.', error); }");
  assert.equal(main,expected);
- for(const p of ['resources/js/compras/show.js','resources/views/compra/show.blade.php','vite.config.js']) assert.equal(read(p), p === 'resources/views/compra/show.blade.php' ? removerDuplicacaoD04(historic(p)) : historic(p), p);
+ for(const p of ['resources/js/compras/show.js','resources/views/compra/show.blade.php','vite.config.js']) assert.equal(p === 'resources/views/compra/show.blade.php' ? normalizarShowP04(read(p)) : read(p), p === 'resources/views/compra/show.blade.php' ? removerDuplicacaoD04(historic(p)) : historic(p), p);
 });
 test('P02D: monta somente com contrato valido e montagem Vue completa',()=>{
  for(const s of [".cadastro.feux-compras-g14.sos-cd-active", "form[data-feux-conferencia-v3]", "#feux-compra-g14-itens", "input[name=\"_token\"]", "const tr = Array.from(form.querySelectorAll('table tbody tr'))", "ids.has(match[1])", "app.mount(mount)", "mount.hidden=false"] )assert.ok(bridge.includes(s),s);
@@ -69,7 +70,7 @@ test('P02D: falhas preservam cockpit e conferencia Blade',()=>{
  assert.match(bridge,/root\.classList\.remove\('sos-ce-active'\)/);
 });
 test('P02D: nao altera contratos de backend ou operacoes existentes',()=>{
- for(const p of ['app/Http/Controllers/CompraController.php','routes/web.php','resources/views/compra/index.blade.php','resources/views/compra/create.blade.php','resources/views/compra/edit.blade.php','resources/js/compra.js','resources/views/compra/_form.blade.php']) assert.equal(read(p), p === 'resources/views/compra/show.blade.php' ? removerDuplicacaoD04(historic(p)) : backendIntegradoOuHistorico(p, historic), p);
+ for(const p of ['app/Http/Controllers/CompraController.php','routes/web.php','resources/views/compra/index.blade.php','resources/views/compra/create.blade.php','resources/views/compra/edit.blade.php','resources/js/compra.js','resources/views/compra/_form.blade.php']) assert.equal(p === 'resources/views/compra/show.blade.php' ? normalizarShowP04(read(p)) : read(p), p === 'resources/views/compra/show.blade.php' ? removerDuplicacaoD04(historic(p)) : backendIntegradoOuHistorico(p, historic), p);
 });
 test('P02D: exige QA real e reconciliacao antes de producao',()=>{
  for(const t of ['Vue 3','Blade','QA real','reconciliacao','sem deploy','financeiro','Laravel','aprovação'])assert.ok(doc.toLowerCase().includes(t.toLowerCase()),t);

@@ -1,3 +1,4 @@
+import { normalizarShowP04, normalizarShowMainP04 } from './helpers/feux-p04-preservacao.mjs';
 import { backendIntegradoOuHistorico } from './helpers/feux-p02f-reconciliacao-rotas.mjs';
 import { removerDuplicacaoD04, removerProjecaoAvisosHistorica } from './helpers/feux-p02f-historico.mjs';
 import test from 'node:test';
@@ -16,7 +17,7 @@ test('P02E incorpora no entry atual sem substituir cockpit e conferencia',()=>{
  const prev=historic('resources/js/compras/vue/show-main.js');
  const expected=prev.replace("import inicializarEstacaoConferencia from './conferencia-main.js';", "import inicializarEstacaoConferencia from './conferencia-main.js';\nimport inicializarPainelAprovacao from './aprovacao-main.js';")
  .replace("        try { inicializarEstacaoConferencia(); } catch (error) { console.error('P02D: estacao de conferencia indisponivel; conferencia nativa preservada.', error); }", "        try { inicializarEstacaoConferencia(); } catch (error) { console.error('P02D: estacao de conferencia indisponivel; conferencia nativa preservada.', error); }\n        try { inicializarPainelAprovacao(); } catch (error) { console.error('P02E: painel de aprovacao indisponivel; operacoes nativas preservadas.', error); }");
- assert.equal(main,removerProjecaoAvisosHistorica(expected));
+ assert.equal(normalizarShowMainP04(main),removerProjecaoAvisosHistorica(expected));
  assert.match(read('tests/js/feux-p02d-conferencia-workspace.test.mjs'), /75b8b7e774e249426796f796901f449a4adaed2e:resources\/js\/compras\/vue\/show-main\.js/);
 });
 test('P02E escopo somente conferindo ou aprovada e dados de DOM existente',()=>{
@@ -61,7 +62,7 @@ test('P02E montagem segura com fallback em divergência',()=>{
  assert.match(bridge,/root\.classList\.remove\('sos-ca-active'\)/);
 });
 test('P02E preserva o backend, os formulários e contratos originais',()=>{
- for(const p of ['resources/views/compra/show.blade.php','resources/views/compra/_form.blade.php','resources/views/compra/index.blade.php','resources/views/compra/create.blade.php','resources/views/compra/edit.blade.php','resources/js/compras/show.js','resources/js/compra.js','routes/web.php','app/Http/Controllers/CompraController.php','vite.config.js'])assert.equal(read(p), p === 'resources/views/compra/show.blade.php' ? removerDuplicacaoD04(historic(p)) : backendIntegradoOuHistorico(p, historic), p);
+ for(const p of ['resources/views/compra/show.blade.php','resources/views/compra/_form.blade.php','resources/views/compra/index.blade.php','resources/views/compra/create.blade.php','resources/views/compra/edit.blade.php','resources/js/compras/show.js','resources/js/compra.js','routes/web.php','app/Http/Controllers/CompraController.php','vite.config.js'])assert.equal(p === 'resources/views/compra/show.blade.php' ? normalizarShowP04(read(p)) : read(p), p === 'resources/views/compra/show.blade.php' ? removerDuplicacaoD04(historic(p)) : backendIntegradoOuHistorico(p, historic), p);
 });
 test('P02E CSS escopado, contraste, responsive e foco visível',()=>{
  for(const s of ['.sos-ca__hero','.sos-ca__timeline','.sos-ca__integrations','.sos-ca__decision',':focus-visible','min-height:44px','@media(max-width:650px)','@media(prefers-reduced-motion:reduce)'])assert.ok(css.includes(s),s);

@@ -1,3 +1,4 @@
+import { normalizarShowP04 } from './helpers/feux-p04-preservacao.mjs';
 import { backendIntegradoOuHistorico } from './helpers/feux-p02f-reconciliacao-rotas.mjs';
 import { removerDuplicacaoD04 } from './helpers/feux-p02f-historico.mjs';
 import test from 'node:test';
@@ -85,7 +86,7 @@ test('P02A: nao altera controlador, regras financeiras, estoque ou rotas',()=>{
  for(const p of ['app/Http/Controllers/CompraController.php','routes/web.php',
   'resources/views/compra/show.blade.php','resources/views/compra/create.blade.php',
   'resources/views/compra/edit.blade.php','resources/views/compra/_form.blade.php'])
-  assert.equal(read(p), p === 'resources/views/compra/show.blade.php' ? removerDuplicacaoD04(previous(p)) : backendIntegradoOuHistorico(p, previous), p);
+  assert.equal(p === 'resources/views/compra/show.blade.php' ? normalizarShowP04(read(p)) : read(p), p === 'resources/views/compra/show.blade.php' ? removerDuplicacaoD04(previous(p)) : backendIntegradoOuHistorico(p, previous), p);
 });
 test('P02A: documenta QA navegador, fallback, limites e revisao antes do PR',()=>{
  const doc=read('docs/FEUX_VUE_P02A_COMPRAS_WORKSPACE.md');
