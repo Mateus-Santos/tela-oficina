@@ -2,12 +2,14 @@
 
 @section('content')
 
-<section class="container cadastro py-4 feux-moderno feux-clientes-g18">
+<section class="container cadastro py-4 feux-moderno feux-clientes-g18 sos-ds-page sos-ds-p03b">
 
-    <h1 class="mb-4">
-        <i class="bi bi-person-gear"></i>
-        EDITAR CLIENTE
-    </h1>
+    <x-list-header title="EDITAR CLIENTE" icon="bi-person-gear"
+        eyebrow="Relacionamento / Clientes" description="Atualize os dados autorizados sem modificar veículos ou histórico financeiro." />
+    <div class="sos-ds-flow-guide" role="note">
+        <i class="bi bi-shield-check" aria-hidden="true"></i>
+        <p>Revise os dados pessoais e confirme a atualização. Os campos mantêm a validação original.</p>
+    </div>
 
     @if ($errors->any())
         <div class="alert alert-danger mensseger_error_container" role="alert" tabindex="-1">

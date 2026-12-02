@@ -2,15 +2,28 @@
 
 @section('content')
 
-<section class="container cadastro feux-listagem-clientes feux-moderno feux-clientes-g18">
+<section class="container cadastro feux-listagem-clientes feux-moderno feux-clientes-g18 sos-ds-page sos-ds-p03b">
 
     <x-list-header
-        title="LISTAR CLIENTES"
+        title="CLIENTES"
+        eyebrow="Relacionamento / Clientes"
+        description="Consulte cadastros, acesse fichas e vincule veículos com as operações oficiais."
         icon="bi-people"
         create-route="clientes.create"
         create-text="Novo Cliente"
         create-icon="bi-plus-lg"
     />
+
+    {{-- P03B: apenas agregados do paginator ja entregue pelo controller; sem consultas extras. --}}
+    <section class="sos-ds-metrics" aria-label="Indicadores de clientes">
+        <x-sos-ds.metric label="Clientes encontrados" :value="number_format($clientes->total(), 0, ',', '.')"
+            icon="bi-people" hint="Total dos resultados consultados" />
+        <x-sos-ds.metric label="Nesta página" :value="$clientes->count()"
+            icon="bi-list-ul" hint="Registros apresentados agora" tone="info" />
+        <x-sos-ds.metric label="Filtros ativos"
+            :value="(int) request()->filled('nome') + (int) request()->filled('cpf') + (int) request()->filled('telefone')"
+            icon="bi-funnel" hint="Nome, CPF e telefone" />
+    </section>
 
     {{-- G18: indicador de consulta, sem novos filtros nem consultas ao banco. --}}
     <div class="feux-clientes-g18__resumo" role="status" aria-live="polite">
@@ -57,6 +70,11 @@
 
     @endif
 
+    <section class="sos-ds-panel sos-ds-panel--filters" aria-label="Pesquisar clientes">
+        <header class="sos-ds-panel__head">
+            <h2 class="sos-ds-panel__title">Encontrar cliente</h2>
+            <p class="sos-ds-panel__description">Refine a lista pelos filtros oficiais, sem alterar o cadastro.</p>
+        </header>
     <x-filtros-container
         action="{{ route('clientes.index') }}"
         id="filtros-clientes"
@@ -160,8 +178,14 @@
         </div>
 
     </x-filtros-container>
+    </section>
 
     {{-- Tabela preservada em telas grandes, inclusive todas as colunas existentes. --}}
+    <section class="sos-ds-panel sos-ds-panel--results" aria-label="Resultados de clientes">
+        <header class="sos-ds-panel__head">
+            <h2 class="sos-ds-panel__title">Pessoas e relacionamento</h2>
+            <p class="sos-ds-panel__description">Ficha, edição e veículos estão disponíveis conforme as permissões atuais.</p>
+        </header>
     <div class="table-responsive d-none d-lg-block feux-listagem-clientes__desktop">
 
         <table class="table table-striped table-hover align-middle">
@@ -407,6 +431,7 @@
         </nav>
 
     @endif
+    </section>
 
 </section>
 

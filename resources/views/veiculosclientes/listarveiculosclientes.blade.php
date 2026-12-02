@@ -2,16 +2,28 @@
 
 @section('content')
 
-<div class="container cadastro feux-moderno feux-veiculos-clientes">
+<div class="container cadastro feux-moderno feux-veiculos-clientes sos-ds-page sos-ds-p03b">
 
     <x-list-header
-        title="LISTAR VEÍCULOS DE CLIENTES"
+        title="VEÍCULOS DOS CLIENTES"
+        eyebrow="Relacionamento / Frota"
+        description="Encontre veículos pela placa ou responsável, sem confundir o veículo com o cadastro do modelo."
         icon="bi-car-front"
         create-route="veiculosclientes.create"
         create-text="Novo Veículo"
         create-icon="bi-plus-lg"
     />
 
+    <section class="sos-ds-metrics" aria-label="Indicadores de veículos vinculados">
+        <x-sos-ds.metric label="Veículos encontrados"
+            :value="number_format($veiculosclientes->total(), 0, ',', '.')"
+            icon="bi-car-front" hint="Total após os filtros" />
+        <x-sos-ds.metric label="Nesta página" :value="$veiculosclientes->count()"
+            icon="bi-list-ul" hint="Registros visíveis agora" tone="info" />
+        <x-sos-ds.metric label="Filtros ativos"
+            :value="(int) request()->filled('cliente') + (int) request()->filled('placa') + (int) request()->filled('veiculo') + (int) request()->filled('montadora') + (int) request()->filled('ano') + (int) request()->filled('cor')"
+            icon="bi-funnel" hint="Cliente, placa, modelo e características" />
+    </section>
     <section class="feux-vc-g19__resumo" aria-label="Resumo dos veículos encontrados">
         <div>
             <strong>{{ number_format($veiculosclientes->total(), 0, ',', '.') }}</strong>
@@ -38,6 +50,11 @@
 
     @endif
 
+    <section class="sos-ds-panel sos-ds-panel--filters" aria-label="Pesquisar veículos de clientes">
+        <header class="sos-ds-panel__head">
+            <h2 class="sos-ds-panel__title">Localizar veículo ou responsável</h2>
+            <p class="sos-ds-panel__description">Use filtros combináveis de cliente, placa, modelo e características.</p>
+        </header>
     <x-filtros-container
         action="{{ route('veiculosclientes.index') }}"
         id="filtros-veiculos-clientes"
@@ -241,6 +258,7 @@
         </x-slot:advanced>
 
     </x-filtros-container>
+    </section>
 
     @php
         $possuiFiltros = request()->hasAny([
@@ -274,6 +292,11 @@
     @endif
 
     @if ($veiculosclientes->isNotEmpty())
+        <section class="sos-ds-panel sos-ds-panel--results" aria-label="Resultados de veículos vinculados">
+            <header class="sos-ds-panel__head">
+                <h2 class="sos-ds-panel__title">Veículos e responsáveis</h2>
+                <p class="sos-ds-panel__description">As ações de alteração e exclusão permanecem nas rotas e permissões oficiais.</p>
+            </header>
 
         <div class="table-responsive d-none d-lg-block feux-vc-g19__desktop">
 
@@ -546,6 +569,7 @@
 
         @endif
 
+        </section>
     @endif
 
 </div>
