@@ -1,0 +1,128 @@
+/* FEUX P03E — interface administrativa: Formas de Pagamento e Usuários.
+   Escopo opt-in; integra com P03A–P03D. Sem mudança de rota, formulário ou Livewire.
+*/
+.cadastro.feux-moderno.sos-ds-page.sos-ds-p03e {
+    min-width: 0;
+
+    > .list-header {
+        background: linear-gradient(115deg, #142c46 4%, #21597c 100%);
+        box-shadow: 0 15px 32px rgba(21, 53, 82, .14);
+        isolation: isolate;
+    }
+    &.sos-ds-p03e--payment > .list-header { background: linear-gradient(112deg, #163349, #17626b); }
+    &.sos-ds-p03e--user > .list-header { background: linear-gradient(112deg, #172b46, #385b82); }
+
+    > .list-header .sos-ds-heading__copy { min-width: 0; }
+    > .list-header .btn { white-space: normal; text-align: center; }
+    .sos-ds-p03e__nav, .feux-us-g27__nav, .feux-fp-g21__show-nav {
+        display: flex; flex-wrap: wrap; gap: .5rem;
+        margin: 0 0 1.1rem; padding: .65rem;
+        background: var(--sos-ds-surface); border: 1px solid var(--sos-ds-border);
+        border-radius: var(--sos-ds-radius-md); box-shadow: var(--sos-ds-shadow);
+    }
+    :is(.feux-us-g27__nav, .feux-fp-g21__nav, .feux-fp-g21__show-nav) a {
+        display: inline-flex; align-items: center; justify-content: center;
+        min-height: 2.8rem; padding: .55rem .9rem;
+        border: 1px solid var(--sos-ds-border);
+        border-radius: var(--sos-ds-radius-sm);
+        color: var(--sos-ds-text); background: var(--sos-ds-surface-alt);
+        font-size: .9rem; line-height: 1.3; font-weight: 750; text-decoration: none;
+    }
+    :is(.feux-us-g27__nav, .feux-fp-g21__nav, .feux-fp-g21__show-nav) a:hover {
+        color: var(--sos-ds-accent-hover); border-color: #93b6d8;
+        background: #eaf3fc; text-decoration: none;
+    }
+    :is(.feux-us-g27__nav, .feux-fp-g21__nav, .feux-fp-g21__show-nav) a:focus-visible,
+    :is(a, button, input, select, textarea):focus-visible {
+        outline: 3px solid var(--sos-ds-focus); outline-offset: 2px;
+    }
+    .sos-ds-p03e__summary {
+        display: flex; align-items: flex-start; gap: 1.4rem;
+        border: 1px solid var(--sos-ds-border);
+        border-radius: var(--sos-ds-radius-lg);
+        background: var(--sos-ds-surface); box-shadow: var(--sos-ds-shadow);
+        margin: 0 0 1.2rem; padding: 1.15rem 1.35rem;
+    }
+    .sos-ds-p03e__summary strong { color: var(--sos-ds-ink); font-variant-numeric: tabular-nums; }
+    .sos-ds-p03e__summary p { flex: 1; min-width: 0; color: var(--sos-ds-muted); }
+    .sos-ds-p03e__results {
+        margin: 0 0 1rem; padding: clamp(.9rem, 1.7vw, 1.4rem);
+        background: var(--sos-ds-surface); border: 1px solid var(--sos-ds-border);
+        border-radius: var(--sos-ds-radius-lg); box-shadow: var(--sos-ds-shadow);
+        scroll-margin-top: 7rem;
+    }
+    .sos-ds-p03e__section-heading { margin-bottom: 1rem; }
+    .sos-ds-p03e__section-heading h2 {
+        font-family: var(--sos-ui-font-heading, system-ui, sans-serif);
+        margin: 0; padding: 0; border: 0; background: transparent; box-shadow: none;
+        color: var(--sos-ds-ink); font-size: clamp(1.15rem, 1.7vw, 1.4rem);
+        font-weight: 800; text-align: left;
+    }
+    .sos-ds-p03e__section-heading p {
+        margin: .35rem 0 0; color: var(--sos-ds-muted); font-size: .9rem; line-height: 1.5;
+    }
+    .sos-ds-p03e__results .table-responsive { border: 1px solid var(--sos-ds-border); border-radius: .8rem; }
+    .sos-ds-p03e__results .table {
+        margin-bottom: 0; --bs-table-striped-bg: #f5f9fd; --bs-table-hover-bg: #eaf3fc;
+    }
+    .sos-ds-p03e__results .table th { background: #ebf2fa; color: var(--sos-ds-ink); font-weight: 800; }
+    .sos-ds-p03e__results .table td { border-color: #e2eaf3; vertical-align: middle; }
+    .sos-ds-p03e__results :is(.feux-fp-g21__mobile .card, .feux-us-g27__table tr) {
+        border-color: var(--sos-ds-border); border-radius: var(--sos-ds-radius-md);
+    }
+    .sos-ds-p03e__toolbar {
+        border: 1px solid var(--sos-ds-border); border-radius: var(--sos-ds-radius-md);
+        background: var(--sos-ds-surface); box-shadow: var(--sos-ds-shadow);
+    }
+    .sos-ds-p03e__form-body,
+    &.sos-ds-p03e--user.sos-ds-p03e--form > form,
+    .sos-ds-p03e__detail-body {
+        background: var(--sos-ds-surface); border: 1px solid var(--sos-ds-border);
+        border-radius: var(--sos-ds-radius-lg); padding: clamp(1rem, 2vw, 1.5rem);
+        box-shadow: var(--sos-ds-shadow); min-width: 0;
+    }
+    &.sos-ds-p03e--user.sos-ds-p03e--form > form { margin: 0; }
+    .sos-ds-p03e__form-body .row { row-gap: .65rem; }
+    .sos-ds-p03e__form-body :is(.form-control, .form-select),
+    .sos-ds-p03e__detail-body .form-control,
+    &.sos-ds-p03e--user.sos-ds-p03e--form :is(.form-control, .form-select) {
+        border: 1px solid var(--sos-ds-border-strong); border-radius: var(--sos-ds-radius-sm);
+        min-height: 2.75rem; color: var(--sos-ds-ink); background-color: #fff;
+    }
+    .sos-ds-p03e__detail-body .form-control[disabled] { background: #f5f8fb; opacity: 1; }
+    :is(.form-label, label) { color: var(--sos-ds-text); font-weight: 650; }
+    :is(.btn, button.btn) { min-height: 2.65rem; }
+    &.sos-ds-p03e--user .feux-us-g27__nota,
+    &.sos-ds-p03e--user .sos-ds-p03e__notice {
+        border-color: var(--sos-ds-border); border-left: 4px solid var(--sos-ds-accent);
+        border-radius: var(--sos-ds-radius-md); background: #f0f6fc;
+        padding: .9rem 1rem;
+    }
+    &.sos-ds-p03e--user .sos-ds-p03e__notice {
+        background: #f4f8fc; box-shadow: var(--sos-ds-shadow); display: flex;
+        flex-direction: column; justify-content: center; gap: .4rem;
+    }
+    &.sos-ds-p03e--detail .feux-us-g27__enderecos-tabela { margin-top: 1rem; }
+    .feux-fp-g21__ficha, .feux-us-g27__dados { overflow-wrap: anywhere; }
+    .feux-us-g27__ancora, [id^="feux-fp-g21-"] { scroll-margin-top: 7rem; }
+}
+@media (max-width: 767.98px) {
+    .cadastro.feux-moderno.sos-ds-page.sos-ds-p03e {
+        .sos-ds-p03e__summary { flex-direction: column; gap: .6rem; padding: .9rem; }
+        .sos-ds-p03e__results { padding: .85rem; }
+        .sos-ds-p03e__nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .sos-ds-p03e__results .feux-us-g27__tabela { overflow: visible; }
+        .sos-ds-p03e__results .feux-us-g27__table tr { background: #fff; }
+    }
+}
+@media (max-width: 420px) {
+    .cadastro.feux-moderno.sos-ds-page.sos-ds-p03e {
+        .sos-ds-p03e__nav { grid-template-columns: 1fr; }
+        > .list-header .btn { width: 100%; }
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .cadastro.feux-moderno.sos-ds-page.sos-ds-p03e * {
+        scroll-behavior: auto; transition-duration: .01ms;
+    }
+}

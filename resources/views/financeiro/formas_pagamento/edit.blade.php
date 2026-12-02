@@ -2,12 +2,15 @@
 
 @section('content')
 
-<section class="container cadastro feux-moderno feux-fp-g21">
+<section class="container cadastro feux-moderno feux-fp-g21 sos-ds-page sos-ds-p03e sos-ds-p03e--payment sos-ds-p03e--form">
 
-<h1>
-    <i class="bi bi-credit-card-fill"></i>
-    EDITAR FORMA DE PAGAMENTO
-</h1>
+<header class="list-header sos-ds-p03e__hero">
+    <div class="sos-ds-heading__copy">
+        <span class="sos-ds-heading__eyebrow">Cadastros financeiros</span>
+        <h1><i class="bi bi-credit-card-fill" aria-hidden="true"></i> Editar forma de pagamento</h1>
+        <p class="sos-ds-heading__description">Atualize apenas os campos permitidos. Alterações de status afetam opções financeiras futuras.</p>
+    </div>
+</header>
 
 @if ($errors->any())
     <div class="alert alert-danger mensseger_error_container">
@@ -25,12 +28,12 @@
     </div>
 @endif
 
-    <nav class="feux-fp-g21__nav" aria-label="Navegação no formulário">
+    <nav class="feux-fp-g21__nav sos-ds-p03e__nav" aria-label="Navegação no formulário">
         <a href="#nome"><i class="bi bi-credit-card" aria-hidden="true"></i> Nome</a>
         <a href="#ativo"><i class="bi bi-toggle-on" aria-hidden="true"></i> Status</a>
     </nav>
 
-<div class="feux-fp-g21__toolbar" role="group" aria-label="Ações da forma de pagamento">
+<div class="feux-fp-g21__toolbar sos-ds-p03e__toolbar" role="group" aria-label="Ações da forma de pagamento">
     <a class="btn btn-outline-secondary" href="{{ route('formas-pagamento.index') }}">
         <i class="bi bi-arrow-left" aria-hidden="true"></i> Voltar à lista
     </a>
@@ -46,7 +49,7 @@
     @csrf
     @method('PUT')
 
-    <div class="campos feux-fp-g21__form-campos">
+    <div class="campos feux-fp-g21__form-campos sos-ds-p03e__form-body">
 
         <div class="row mb-3">
 

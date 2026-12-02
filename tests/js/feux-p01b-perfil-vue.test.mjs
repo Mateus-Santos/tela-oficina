@@ -71,8 +71,13 @@ test('P01B tipografia clara e estilos escopados por tela',()=>{
  assert.doesNotMatch(css,/^(?:body|html|\.cadastro|\.form-label|input)\s*\{/m);
 });
 test('P01B sem mudancas nas regras de seguranca e autorizacao',()=>{
- for(const f of ['app/Http/Controllers/UserController.php','app/Http/Requests/Usuario/UpdatePerfilRequest.php','routes/web.php','resources/views/user/listaruser.blade.php'])
+ for(const f of ['app/Http/Controllers/UserController.php','app/Http/Requests/Usuario/UpdatePerfilRequest.php','routes/web.php'])
   assert.equal(read(f),previous(f),f);
+ // A lista de usuarios recebeu o redesign P03E; suas operacoes originais
+ // permanecem protegidas por G27 e P03E, sem afetar o perfil pessoal.
+ const users='resources/views/user/listaruser.blade.php';
+ const routeNames=s=>[...s.matchAll(/route\(\s*'([^']+)'/g)].map(m=>m[1]).sort();
+ assert.deepEqual(routeNames(read(users)),routeNames(previous(users)));
  assert.match(vue,/:value="perfil" disabled/);
 });
 test('P01B documenta fallback, QA real e limite de migracao',()=>{

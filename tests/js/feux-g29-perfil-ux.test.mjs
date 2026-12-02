@@ -13,8 +13,15 @@ const inputIds=s=>[...s.matchAll(/\bid="([^"\n]+)"/g)].map(m=>m[1]).filter(x=>!x
 
 test('G29 modifica somente Meu Perfil e nao a administracao de usuarios',()=>{
  assert.match(s, /data-feux-perfil-g29/);
- for(const f of ['resources/views/user/listaruser.blade.php','resources/views/user/cadastrouser.blade.php','resources/views/user/editaruser.blade.php','resources/views/user/showuser.blade.php','resources/views/portal-cliente/notas/index.blade.php'])
-  assert.equal(file(f),before(f),f);
+ // P03E modernizou a administracao depois do G29; conferir os contratos
+ // em vez de exigir bytes identicos nas quatro telas redesenhadas.
+ for(const f of ['resources/views/user/listaruser.blade.php','resources/views/user/cadastrouser.blade.php','resources/views/user/editaruser.blade.php','resources/views/user/showuser.blade.php']) {
+  assert.deepEqual(routes(file(f)),routes(before(f)),f);
+  assert.deepEqual(names(file(f)),names(before(f)),f);
+  for(const marker of ['<form','@csrf','@method(','@livewire('])
+   assert.equal(count(file(f),marker),count(before(f),marker),`${f} ${marker}`);
+ }
+ assert.equal(file('resources/views/portal-cliente/notas/index.blade.php'),before('resources/views/portal-cliente/notas/index.blade.php'));
 });
 
 test('G29 mantem unico formulario PUT oficial, CSRF e validacoes originais',()=>{

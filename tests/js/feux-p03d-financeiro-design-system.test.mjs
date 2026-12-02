@@ -78,7 +78,11 @@ test('P03D: SCSS é opt-in e não oculta controles ou substitui autorização do
 
 test('P03D: preserva Notas, Compras, backend, banco e scripts financeiros', () => {
   // Confirma que a mudança só ocorre nas 8 views e CSS/testes/documentação.
-  const changes = execFileSync('git', ['diff', '--name-only'], {encoding:'utf8'}).trim().split('\n').filter(Boolean);
+  // P03D agora e um commit consolidado; o diff relevante e o historico P03D,
+  // nao as modificacoes de trabalho de um lote visual posterior.
+  const p03eExists=(()=>{try{execFileSync('git',['cat-file','-e','HEAD:docs/FEUX_P03E_USUARIOS_FORMAS_PAGAMENTO.md']);return true;}catch{return false;}})();
+  const commit=p03eExists?'HEAD^':'HEAD';
+  const changes = execFileSync('git', ['diff', '--name-only', `${commit}^`, commit], {encoding:'utf8'}).trim().split('\n').filter(Boolean);
   assert.ok(changes.length > 0);
   for (const path of changes) {
     assert.ok(path.startsWith('resources/views/financeiro/contas_receber/') ||

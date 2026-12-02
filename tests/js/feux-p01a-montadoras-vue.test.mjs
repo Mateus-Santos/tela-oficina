@@ -95,7 +95,7 @@ test('P01A tipografia e contraste nao propagam regras para outros modulos',()=>{
   assert.doesNotMatch(style,/(^|\n)\s*(body|html|\.cadastro|label|h1|h2)\s*\{/);
   assert.equal(f('resources/scss/_app.scss'),old('resources/scss/_app.scss'));
   // P03A/P03B/P03C/P03D importam somente DS opt-in; o corpo P00A permanece intacto.
-  const semDS = content => content.replace(/^(?:@use '\.\/_feux_design_system_p03[abcd]\.scss';\n)+\n/, '');
+  const semDS = content => content.replace(/^(?:@use '\.\/_feux_design_system_p03[abcde]\.scss';\n)+\n/, '');
   assert.equal(semDS(f('resources/scss/_feux_ui_base_p00.scss')),
     semDS(old('resources/scss/_feux_ui_base_p00.scss')));
 });

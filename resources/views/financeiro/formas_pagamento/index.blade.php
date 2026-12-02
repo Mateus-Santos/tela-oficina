@@ -2,11 +2,18 @@
 
 @section('content')
 
-<section class="container cadastro feux-moderno feux-fp-g21">
+<section class="container cadastro feux-moderno feux-fp-g21 sos-ds-page sos-ds-p03e sos-ds-p03e--payment sos-ds-p03e--list">
 
-<h1>
-    <i class="bi bi-credit-card-fill"></i> FORMAS DE PAGAMENTO
-</h1>
+<header class="list-header sos-ds-p03e__hero">
+    <div class="sos-ds-heading__copy">
+        <span class="sos-ds-heading__eyebrow">Cadastros financeiros</span>
+        <h1><i class="bi bi-credit-card-fill" aria-hidden="true"></i> Formas de pagamento</h1>
+        <p class="sos-ds-heading__description">Gerencie as opções disponíveis nas operações financeiras, mantendo os status atuais.</p>
+    </div>
+    <a href="{{ route('formas-pagamento.create') }}" class="btn btn-success">
+        <i class="bi bi-plus-circle" aria-hidden="true"></i> Cadastrar forma
+    </a>
+</header>
 
 @if (session('success'))
     <div class="alert alert-success mensseger_error_container">
@@ -30,20 +37,21 @@
     </div>
 @endif
 
-<section class="feux-fp-g21__resumo" aria-label="Resultado da consulta de formas de pagamento">
+<section class="feux-fp-g21__resumo sos-ds-p03e__summary" aria-label="Resultado da consulta de formas de pagamento">
     <div><strong>{{ number_format($formasPagamento->total(), 0, ',', '.') }}</strong>
         <span>{{ $formasPagamento->total() === 1 ? 'forma de pagamento cadastrada' : 'formas de pagamento cadastradas' }}</span>
     </div>
     <p class="mb-0">O status ativo/inativo influencia a seleção em operações financeiras. Confira antes de editar ou excluir.</p>
 </section>
 
-<div class="d-flex justify-content-end mb-4">
-    <a href="{{ route('formas-pagamento.create') }}" class="btn btn-success">
-        <i class="bi bi-plus-circle"></i>
-        Cadastrar Forma de Pagamento
-    </a>
-</div>
 
+<section class="sos-ds-p03e__results" aria-labelledby="sos-ds-p03e-fp-results">
+    <div class="sos-ds-p03e__section-heading">
+        <div>
+            <h2 id="sos-ds-p03e-fp-results">Formas cadastradas</h2>
+            <p>Consulte o status e utilize as ações disponíveis em cada registro.</p>
+        </div>
+    </div>
 <div class="table-responsive d-none d-lg-block feux-fp-g21__desktop">
 
     <table class="table table-striped table-hover align-middle">
@@ -186,6 +194,8 @@
         @endforeach
     </div>
 </div>
+
+</section>
 
 @if ($formasPagamento->hasPages())
     <div class="d-flex justify-content-center mt-4">
