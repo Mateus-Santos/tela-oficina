@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {fonteAntesP05} from './helpers/sos-notas-p05-historico.mjs';
 import { readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { removerDuplicacaoD04, removerProjecaoAvisosHistorica } from './helpers/feux-p02f-historico.mjs';
@@ -73,5 +74,5 @@ test('P02F: CSS de Notas preservado integralmente fora dos tokens autorizados', 
     assert.equal(esperado.split(antes).length - 1, 1, `Edicao historica nao unica: ${antes}`);
     esperado = esperado.replace(antes, depois);
   }
-  assert.equal(read('resources/css/notas/vue.css'), esperado);
+  assert.equal(fonteAntesP05('resources/css/notas/vue.css', read('resources/css/notas/vue.css')), esperado);
 });

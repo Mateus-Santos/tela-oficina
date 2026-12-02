@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {fonteAntesP05} from './helpers/sos-notas-p05-historico.mjs';
 import {readFileSync} from 'node:fs';
 import {execFileSync} from 'node:child_process';
 
@@ -96,7 +97,7 @@ test('P03G apenas importa o estilo opt-in e não altera arquivos protegidos do b
     'resources/js/notas/vue/NotasApp.vue',
     'resources/views/notas_item/vue/index.blade.php',
     'resources/views/layouts/layout.blade.php',
-  ]) assert.equal(read(p),prior(p),p);
+  ]) assert.equal(fonteAntesP05(p, read(p)),prior(p),p);
   for (const nome of ['contas.valor.update','receber.valor.update','contas.reprogramar','receber.reprogramar']) assert.ok(read('routes/web.php').includes('socios-financeiro.'+nome),nome);
 });
 

@@ -1,6 +1,7 @@
 import {semRotasSociosS01S02} from './helpers/sos-socios-s01s02-rotas-historicas.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {fonteAntesP05} from './helpers/sos-notas-p05-historico.mjs';
 import {readFileSync} from 'node:fs';
 import {execFileSync} from 'node:child_process';
 
@@ -78,7 +79,7 @@ test('P03F preserva dominios e telas protegidas sem modificacoes',()=>{
     'resources/scss/_app.scss',
     'app/Http/Controllers/PortalCliente/EnderecosClienteController.php',
     'app/Http/Controllers/PortalCliente/SolicitacoesMarketingClienteController.php'
-  ]) assert.equal(path === 'routes/web.php' ? semRotasSociosS01S02(f(path)) : f(path),base(path),path);
+  ]) assert.equal(path === 'routes/web.php' ? semRotasSociosS01S02(f(path)) : fonteAntesP05(path, f(path)),base(path),path);
 });
 
 test('P03F CSS opt-in e referencia padrao compartilhado existente',()=>{

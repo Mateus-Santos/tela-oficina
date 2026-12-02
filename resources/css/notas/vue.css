@@ -514,3 +514,40 @@
  .sos-vue-notas-shell .sos-note-form-toolbar__actions .sos-btn {flex:1 1 125px;}
  .sos-vue-notas-shell .sos-note-product__media--small { width:44px;height:44px; }
 }
+
+/* SOS_NOTAS_P05_MODAL_DESCONTO_DETALHAMENTO — apenas Central de Notas Vue. */
+.sos-vue-notas-shell .sos-discount-dialog {
+    width:min(560px,calc(100vw - 24px));max-width:none;max-height:min(88dvh,720px);
+    overflow:auto;border:1px solid #d8e4f0;border-radius:17px;padding:0;background:#fff;
+    color:var(--sos-text-primary);box-shadow:0 12px 28px #12233a35;
+    overscroll-behavior:contain;
+}
+.sos-vue-notas-shell .sos-discount-dialog::backdrop {
+    background:rgba(9,22,38,.55);backdrop-filter:none;-webkit-backdrop-filter:none;
+}
+.sos-vue-notas-shell .sos-discount-dialog__inner {padding:20px;display:grid;gap:16px;}
+.sos-vue-notas-shell .sos-discount-dialog__head {display:flex;justify-content:space-between;align-items:flex-start;gap:14px;}
+.sos-vue-notas-shell .sos-discount-dialog__head h3 {margin:3px 0 0;font-size:1.2rem;font-weight:800;}
+.sos-vue-notas-shell .sos-discount-dialog__preview {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;padding:12px;background:#f3f7fc;border:1px solid #dfe9f5;border-radius:12px;}
+.sos-vue-notas-shell .sos-discount-dialog__preview span {display:grid;gap:4px;font-size:.75rem;color:var(--sos-text-secondary);}
+.sos-vue-notas-shell .sos-discount-dialog__preview strong {font-size:.93rem;color:var(--sos-text-value);}
+.sos-vue-notas-shell .sos-discount-dialog .sos-field input,.sos-vue-notas-shell .sos-discount-dialog .sos-field select {width:100%;min-width:0;border:1px solid #ccd7e5;border-radius:10px;padding:10px;}
+.sos-vue-notas-shell .sos-discount-dialog button:focus-visible,.sos-vue-notas-shell .sos-discount-dialog input:focus-visible,.sos-vue-notas-shell .sos-discount-dialog select:focus-visible {outline:3px solid #1855ad;outline-offset:2px;}
+.sos-vue-notas-shell .sos-notas-breakdown {margin-top:16px;padding:15px;border:1px solid #dfe8f5;border-radius:13px;background:#fbfdff;}
+.sos-vue-notas-shell .sos-notas-breakdown h3,.sos-vue-notas-shell .sos-notas-breakdown h4 {font-size:1rem;font-weight:800;margin:0 0 10px;}
+.sos-vue-notas-shell .sos-notas-breakdown__scroll {max-width:100%;overflow-x:auto;}
+.sos-vue-notas-shell .sos-notas-breakdown table {width:100%;min-width:490px;border-collapse:collapse;font-size:.83rem;font-variant-numeric:tabular-nums;}
+.sos-vue-notas-shell .sos-notas-breakdown th,.sos-vue-notas-shell .sos-notas-breakdown td {padding:10px 9px;border-bottom:1px solid #e7edf5;text-align:right;white-space:nowrap;}
+.sos-vue-notas-shell .sos-notas-breakdown th:first-child,.sos-vue-notas-shell .sos-notas-breakdown td:first-child {text-align:left;}
+.sos-vue-notas-shell .sos-notas-breakdown thead th {font-weight:800;color:var(--sos-text-secondary);}
+.sos-vue-notas-shell .sos-notas-breakdown__total {background:#eaf2fe;font-weight:850;color:var(--sos-text-value);}
+.sos-vue-notas-shell .sos-notas-breakdown__source {margin:9px 0 0;font-size:.78rem;color:var(--sos-text-secondary);}
+/* Modal de detalhes: evita pintar itens fora da regiao visivel e filtros de blur GPU caros. */
+.sos-vue-notas-shell .sos-detail__items .sos-note-product {content-visibility:auto;contain-intrinsic-size:auto 130px;}
+.sos-vue-notas-shell .sos-modal::backdrop {backdrop-filter:none !important;-webkit-backdrop-filter:none !important;}
+@media (max-width:650px){
+    .sos-vue-notas-shell .sos-discount-dialog__inner {padding:14px;gap:12px;}
+    .sos-vue-notas-shell .sos-discount-dialog__preview {grid-template-columns:1fr;}
+    .sos-vue-notas-shell .sos-notas-breakdown {padding:10px;}
+}
+@media (prefers-reduced-motion:reduce){.sos-vue-notas-shell .sos-discount-dialog {scroll-behavior:auto;}}
