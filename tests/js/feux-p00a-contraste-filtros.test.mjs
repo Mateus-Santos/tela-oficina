@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
+import { execFileSync } from 'node:child_process';
 const f = p => readFileSync(p, 'utf8');
 // Baselines imutaveis: G29 anterior ao P00A + CSS Notas do PR167.
 const hashes = Object.freeze({
@@ -39,7 +40,6 @@ const views = [
   'resources/views/contas_pagar/create.blade.php',
   'resources/views/contas_pagar/edit.blade.php',
   'resources/views/financeiro/contas_receber/index.blade.php',
-  'resources/views/estoque/index.blade.php',
   'resources/views/notas_item/listar_notas_itens.blade.php'
 ];
 const lum = hex => {
@@ -97,6 +97,22 @@ test('P00A preserva filtros GET, rotas, campos e operacoes originais', () => {
   assert.match(notasCss, /--sos-text-link-hover:\s*#113d7f;/);
   assert.match(notasCss, /--sos-text-media-muted:\s*#617894;/);
   assert.match(notasCss, /\.sos-note-product__media\s*\{[^}]*color:var\(--sos-text-media-muted\)/);
+});
+
+// P03C altera somente os painéis visuais de Estoque; o contrato antigo segue idêntico.
+test('P00A/P03C: estoque preserva filtros, campos, rotas e ações originais', () => {
+  const path='resources/views/estoque/index.blade.php';
+  const current=f(path);
+  const baseline=execFileSync('git',['show',`HEAD:${path}`],{encoding:'utf8'});
+  const routes = s => [...s.matchAll(/route\(\s*'([^']+)'/g)].map(x=>x[1]).sort();
+  const fields = s => [...s.matchAll(/\bname="([^"]+)"/g)].map(x=>x[1]).sort();
+  assert.deepEqual(routes(current),routes(baseline));
+  assert.deepEqual(fields(current),fields(baseline));
+  for(const value of ['<form','@csrf','@method(','<x-filtros-container','</x-filtros-container>'])
+    assert.equal(current.split(value).length,baseline.split(value).length,value);
+  for(const value of ['$totalProdutos','$produtosEstoqueNormal','$produtosBaixoEstoque','$produtosZerados'])
+    assert.ok(current.includes(value), value);
+  assert.match(current,/sos-ds-page sos-ds-p03c/);
 });
 
 test('P00A novo estilo e importados ao final sem reordenar CSS preexistente', () => {
