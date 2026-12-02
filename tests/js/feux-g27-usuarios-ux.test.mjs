@@ -1,3 +1,4 @@
+import {semRotasSociosS01S02} from './helpers/sos-socios-s01s02-rotas-historicas.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -63,7 +64,7 @@ test('G27 ficha preserva todos os campos e operacoes de endereco',()=>{
 });
 test('G27 nao altera controller, permissoes ou componente toggle',()=>{
  const files=['app/Http/Controllers/UserController.php','app/Livewire/ToggleSwitch.php','resources/views/livewire/toggle-switch.blade.php','routes/web.php'];
- for(const p of files) assert.equal(read(p),before(p),p);
+ for(const p of files) assert.equal(p === 'routes/web.php' ? semRotasSociosS01S02(read(p)) : read(p),p === 'routes/web.php' ? execFileSync('git',['show','8e49735d5180d8703ac93aea961cb9bded74591e:routes/web.php'],{encoding:'utf8'}) : before(p),p);
  for(const p of [root+'listaruser.blade.php',root+'cadastrouser.blade.php',root+'editaruser.blade.php',root+'showuser.blade.php']){
   const s=read(p),o=before(p);
   assert.equal(count(s,'<form'),count(o,'<form'));

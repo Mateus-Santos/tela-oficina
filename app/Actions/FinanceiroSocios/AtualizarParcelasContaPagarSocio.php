@@ -28,6 +28,7 @@ class AtualizarParcelasContaPagarSocio
 
             $parcelas = ParcelaContaPagarSocio::query()
                 ->where('conta_pagar_socio_id', $conta->id)
+                ->whereNull('arquivada_em')
                 ->orderBy('id')->lockForUpdate()->get()->keyBy('id');
             if ($parcelas->count() !== count($entradas)) {
                 throw new InvalidArgumentException('O conjunto de parcelas deve permanecer completo.');

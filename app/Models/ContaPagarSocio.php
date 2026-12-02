@@ -25,7 +25,7 @@ class ContaPagarSocio extends Model
 
     public function parcelas(): HasMany
     {
-        return $this->hasMany(ParcelaContaPagarSocio::class)->orderBy('numero');
+        return $this->hasMany(ParcelaContaPagarSocio::class)->whereNull('arquivada_em')->orderBy('numero');
     }
 
     public function pagamentos(): HasMany

@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Actions\FinanceiroSocios\CriarContaReceberSocio;
+use App\Actions\FinanceiroSocios\ReajustarValorTotalSocio;
+use App\Actions\FinanceiroSocios\ReprogramarParcelasSocio;
 use App\Actions\FinanceiroSocios\EstornarRecebimentoSocio;
 use App\Actions\FinanceiroSocios\RegistrarRecebimentoSocio;
 use App\Models\ContaReceberSocio;
@@ -52,13 +54,58 @@ class FinanceiroSociosReceberController extends Controller
     public function show(Socio $socio, ContaReceberSocio $recebivel): View
     {
         $this->validarPertencimento($socio, $recebivel);
-        $recebivel->load(['parcelas.recebimentosAtivos', 'recebimentos.parcela', 'recebimentos.formaPagamento']);
+        $recebivel->load(['parcelas.recebimentosAtivos', 'parcelas.recebimentos', 'recebimentos.parcela', 'recebimentos.formaPagamento']);
         $formasPagamento = FormaPagamento::query()
             ->where('ativo', true)
             ->orderBy('nome')
             ->get();
 
         return view('financeiro.socios.receber-show', compact('socio', 'recebivel', 'formasPagamento'));
+    }
+
+public function reajustarValor(
+    Request $request, Socio $socio, ContaReceberSocio $recebivel,
+    ReajustarValorTotalSocio $action
+): RedirectResponse {
+    $this->validarPertencimento($socio, $recebivel);
+    $dados = $request->validate([
+        'novo_valor_total' => ['required', 'regex:/^\d{1,10}(?:\.\d{1,2})?$/'],
+        'motivo' => ['required', 'string', 'min:5', 'max:500'],
+    ]);
+    try {
+        $alterado = $action->execute($recebivel, $dados['novo_valor_total'], $dados['motivo'], $request->user()?->id);
+    } catch (InvalidArgumentException $e) {
+        throw ValidationException::withMessages(['novo_valor_total' => $e->getMessage()]);
+    }
+    return back()->with('success', $alterado
+        ? 'Valor a receber reajustado e parcelas reconciliadas com segurança.'
+        : 'O valor informado já corresponde ao total a receber.');
+}
+
+    public function reprogramarParcelas(
+        Request $request, Socio $socio, ContaReceberSocio $recebivel,
+        ReprogramarParcelasSocio $action
+    ): RedirectResponse {
+        $this->validarPertencimento($socio, $recebivel);
+        $dados = $request->validate([
+            'motivo' => ['required', 'string', 'min:5', 'max:500'],
+            'parcelas' => ['required', 'array', 'min:1', 'max:120'],
+            'parcelas.*.id' => ['required', 'integer', 'distinct'],
+            'parcelas.*.valor' => ['required', 'regex:/^\d{1,10}(?:\.\d{1,2})?$/'],
+            'parcelas.*.data_vencimento' => ['required', 'date_format:Y-m-d'],
+            'parcelas.*.remover' => ['sometimes', 'boolean'],
+            'novas_parcelas' => ['sometimes', 'array', 'max:120'],
+            'novas_parcelas.*.valor' => ['required', 'regex:/^\d{1,10}(?:\.\d{1,2})?$/'],
+            'novas_parcelas.*.data_vencimento' => ['required', 'date_format:Y-m-d'],
+        ]);
+        try {
+            $resultado = $action->execute($recebivel, $dados, $request->user()?->id);
+        } catch (InvalidArgumentException $e) {
+            throw ValidationException::withMessages(['parcelas' => $e->getMessage()]);
+        }
+        return back()->with('success', $resultado['alteradas'] || $resultado['incluidas']
+            ? 'Parcelamento a receber reprogramado com histórico preservado.'
+            : 'Parcelamento já estava atualizado.');
     }
 
     public function registrar(

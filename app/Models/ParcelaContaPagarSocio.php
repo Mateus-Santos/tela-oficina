@@ -10,12 +10,13 @@ class ParcelaContaPagarSocio extends Model
 {
     protected $table = 'parcelas_contas_pagar_socios';
 
-    protected $fillable = ['conta_pagar_socio_id', 'numero', 'valor', 'data_vencimento'];
+    protected $fillable = ['conta_pagar_socio_id', 'numero', 'valor', 'data_vencimento', 'arquivada_em'];
 
     protected $casts = [
         'valor' => 'decimal:2',
         'numero' => 'integer',
         'data_vencimento' => 'date',
+        'arquivada_em' => 'datetime',
     ];
 
     public function conta(): BelongsTo

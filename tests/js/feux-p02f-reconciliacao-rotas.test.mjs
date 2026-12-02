@@ -1,3 +1,4 @@
+import {semRotasSociosS01S02} from './helpers/sos-socios-s01s02-rotas-historicas.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -14,14 +15,14 @@ test('P02F integrado: feature nao alterou rotas desde a base historica',()=>{
   assert.equal(blob(FEUX),blob(BASE));
   assert.equal(blob(DEV),'b0114364e2cc33c10a84bb319f6220ad58b16dde');
   assert.notEqual(blob(BASE),blob(DEV));
-  assert.equal(readFileSync('routes/web.php','utf8'),execFileSync('git',['show',`${DEV}:routes/web.php`],{encoding:'utf8'}));
+  assert.equal(semRotasSociosS01S02(readFileSync('routes/web.php','utf8')),execFileSync('git',['show','8e49735d5180d8703ac93aea961cb9bded74591e:routes/web.php'],{encoding:'utf8'}));
 });
 test('P02F integrado: contratos historicos continuam ativos nos demais arquivos',()=>{
   let chamadas=0;
   const historico=path=>{ chamadas++; return 'original:'+path; };
   assert.equal(backendIntegradoOuHistorico('resources/js/compra.js',historico), 'original:resources/js/compra.js');
   assert.equal(chamadas,1);
-  assert.equal(backendIntegradoOuHistorico('routes/web.php',historico),
-    execFileSync('git',['show',`${DEV}:routes/web.php`],{encoding:'utf8'}));
+  assert.equal(semRotasSociosS01S02(backendIntegradoOuHistorico('routes/web.php',historico)),
+    execFileSync('git',['show','8e49735d5180d8703ac93aea961cb9bded74591e:routes/web.php'],{encoding:'utf8'}));
   assert.equal(chamadas,1);
 });

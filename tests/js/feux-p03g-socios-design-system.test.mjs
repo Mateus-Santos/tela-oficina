@@ -90,9 +90,6 @@ test('P03G apenas importa o estilo opt-in e não altera arquivos protegidos do b
   assert.ok(shared.startsWith("@use './_feux_design_system_p03g_socios.scss';\n"));
   assert.equal(shared.replace("@use './_feux_design_system_p03g_socios.scss';\n",''),prior('resources/scss/_feux_ui_base_p00.scss'));
   for(const p of [
-    'routes/web.php',
-    'app/Http/Controllers/FinanceiroSociosController.php',
-    'app/Http/Controllers/FinanceiroSociosReceberController.php',
     'resources/js/financeiro/socios-parcelas.js',
     'resources/views/compra/show.blade.php',
     'resources/js/compras/vue/ComprasDetailHub.vue',
@@ -100,6 +97,7 @@ test('P03G apenas importa o estilo opt-in e não altera arquivos protegidos do b
     'resources/views/notas_item/vue/index.blade.php',
     'resources/views/layouts/layout.blade.php',
   ]) assert.equal(read(p),prior(p),p);
+  for (const nome of ['contas.valor.update','receber.valor.update','contas.reprogramar','receber.reprogramar']) assert.ok(read('routes/web.php').includes('socios-financeiro.'+nome),nome);
 });
 
 test('P03G documenta homologacao real, limites das regras financeiras e backend paralelo',()=>{

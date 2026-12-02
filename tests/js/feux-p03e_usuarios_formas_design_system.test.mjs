@@ -1,3 +1,4 @@
+import {semRotasSociosS01S02} from './helpers/sos-socios-s01s02-rotas-historicas.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -86,5 +87,5 @@ test('P03E: diff restrito a Formas de Pagamento, Usuários, CSS e contratos',()=
   assert.ok(paths.length>=10,paths.join('\n'));
   const allowed=new Set([...all,'resources/scss/_feux_design_system_p03e.scss','resources/scss/_feux_ui_base_p00.scss','tests/js/feux-p03d-financeiro-design-system.test.mjs','tests/js/feux-g29-perfil-ux.test.mjs','tests/js/feux-p01a-montadoras-vue.test.mjs','tests/js/feux-p01b-perfil-vue.test.mjs','tests/js/feux-p03e_usuarios_formas_design_system.test.mjs','docs/FEUX_P03E_USUARIOS_FORMAS_PAGAMENTO.md','docs/FEUX_P03E_MATRIZ_QA.md']);
   for(const path of paths)assert.ok(allowed.has(path),`fora do escopo: ${path}`);
-  for(const path of ['app/Http/Controllers/UserController.php','app/Http/Controllers/FormaPagamentoController.php','routes/web.php','resources/views/livewire/toggle-switch.blade.php','resources/js/notas/vue/NotasApp.vue','resources/views/compra/show.blade.php']) assert.equal(read(path),prev(path),path);
+  for(const path of ['app/Http/Controllers/UserController.php','app/Http/Controllers/FormaPagamentoController.php','routes/web.php','resources/views/livewire/toggle-switch.blade.php','resources/js/notas/vue/NotasApp.vue','resources/views/compra/show.blade.php']) assert.equal(path === 'routes/web.php' ? semRotasSociosS01S02(read(path)) : read(path),prev(path),path);
 });

@@ -1,3 +1,4 @@
+import {semRotasSociosS01S02} from './helpers/sos-socios-s01s02-rotas-historicas.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -72,7 +73,7 @@ test('P01B tipografia clara e estilos escopados por tela',()=>{
 });
 test('P01B sem mudancas nas regras de seguranca e autorizacao',()=>{
  for(const f of ['app/Http/Controllers/UserController.php','app/Http/Requests/Usuario/UpdatePerfilRequest.php','routes/web.php'])
-  assert.equal(read(f),previous(f),f);
+  assert.equal(f === 'routes/web.php' ? semRotasSociosS01S02(read(f)) : read(f),f === 'routes/web.php' ? execFileSync('git',['show','8e49735d5180d8703ac93aea961cb9bded74591e:routes/web.php'],{encoding:'utf8'}) : previous(f),f);
  // A lista de usuarios recebeu o redesign P03E; suas operacoes originais
  // permanecem protegidas por G27 e P03E, sem afetar o perfil pessoal.
  const users='resources/views/user/listaruser.blade.php';

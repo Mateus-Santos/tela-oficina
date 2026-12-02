@@ -1,3 +1,4 @@
+import {rotasComSociosS02} from './sos-socios-s01s02-rotas-historicas.mjs';
 // FEUX P02F x development: somente routes/web.php mudou no backend integrado.
 // Os demais arquivos permanecem sob os contratos historicos P02A-P02E.
 import { execFileSync } from 'node:child_process';
@@ -8,5 +9,5 @@ export function backendIntegradoOuHistorico(path, historico) {
   if (path !== 'routes/web.php') return historico(path);
   const sha = execFileSync('git', ['rev-parse', `${DEV}:routes/web.php`], { encoding: 'utf8' }).trim();
   if (sha !== ROTA_BLOB) throw new Error('Rotas da development integrada divergiram');
-  return execFileSync('git', ['show', `${DEV}:routes/web.php`], { encoding: 'utf8' });
+  return rotasComSociosS02(execFileSync('git', ['show', '8e49735d5180d8703ac93aea961cb9bded74591e:routes/web.php'], { encoding: 'utf8' }));
 }

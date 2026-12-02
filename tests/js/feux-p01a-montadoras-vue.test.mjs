@@ -1,3 +1,4 @@
+import {semRotasSociosS01S02} from './helpers/sos-socios-s01s02-rotas-historicas.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync as read } from 'node:fs';
@@ -62,7 +63,7 @@ test('P01A preserva operacoes seguras, confirmacao e bloqueio de exclusao',()=>{
   const controller=f('app/Http/Controllers/MontadoraController.php');
   assert.equal(controller,old('app/Http/Controllers/MontadoraController.php'));
   assert.match(controller,/\$montadora->veiculos\(\)->exists\(\)/);
-  assert.equal(f('routes/web.php'),old('routes/web.php'));
+  assert.equal(semRotasSociosS01S02(f('routes/web.php')),execFileSync('git',['show','8e49735d5180d8703ac93aea961cb9bded74591e:routes/web.php'],{encoding:'utf8'}));
 });
 
 test('P01A cadastro/edicao preservam Request, validacao, old e CSRF',()=>{
