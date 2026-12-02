@@ -2,10 +2,12 @@
 
 @section('content')
 
-<div class="container cadastro feux-moderno" data-feux-mov-g25>
+<div class="container cadastro feux-moderno sos-ds-page sos-ds-p03c sos-ds-p03c--movements" data-feux-mov-g25>
 
     <x-list-header
         title="MOVIMENTAÇÕES DE ESTOQUE"
+        eyebrow="Operações / Rastreabilidade"
+        description="Investigue entradas, saídas e ajustes pelos registros existentes, sem alterar quantidades ou origem documental."
         icon="bi-arrow-left-right"
         create-route="estoque.index"
         create-text="Voltar ao Estoque"
@@ -27,7 +29,14 @@
         </div>
     @endif
 
+    <section class="sos-ds-metrics" aria-label="Resumo do histórico">
+        <x-sos-ds.metric label="Movimentações encontradas" :value="number_format($movimentacoes->total(), 0, ',', '.')" icon="bi-arrow-left-right" hint="Histórico filtrado" />
+        <x-sos-ds.metric label="Nesta página" :value="$movimentacoes->count()" icon="bi-list-check" hint="Registros exibidos" tone="info" />
+        <x-sos-ds.metric label="Página atual" :value="$movimentacoes->currentPage()" icon="bi-journal-text" hint="Paginação original" />
+    </section>
     <span id="feux-mov-g25-filtros" class="feux-mov-g25__ancora" aria-hidden="true"></span>
+    <section class="sos-ds-panel sos-ds-panel--filters" aria-label="Pesquisar movimentações">
+        <header class="sos-ds-panel__head"><h2 class="sos-ds-panel__title">Pesquisar histórico</h2><p class="sos-ds-panel__description">Filtre por peça, tipo e período usando a consulta atual.</p></header>
     <x-filtros-container
         action="{{ route('estoque.movimentacoes.index') }}"
         id="filtros-movimentacoes"
@@ -190,8 +199,11 @@
         </x-slot:advanced>
 
     </x-filtros-container>
+    </section>
 
     <span id="feux-mov-g25-historico" class="feux-mov-g25__ancora" aria-hidden="true"></span>
+    <section class="sos-ds-panel sos-ds-panel--results" aria-label="Histórico de movimentações">
+        <header class="sos-ds-panel__head"><h2 class="sos-ds-panel__title">Movimentações registradas</h2><p class="sos-ds-panel__description">Saldos e valores são apenas os exibidos pelo sistema.</p></header>
     <div class="feux-mov-g25__resumo" role="status">
         <strong>{{ number_format($movimentacoes->total(), 0, ',', '.') }}</strong>
         {{ $movimentacoes->total() === 1 ? 'movimentação encontrada' : 'movimentações encontradas' }}.
@@ -641,6 +653,7 @@
         @endif
 
     @endif
+    </section>
 
 </div>
 

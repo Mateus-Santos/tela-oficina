@@ -2,10 +2,12 @@
 
 @section('content')
 
-<div class="container cadastro feux-moderno" data-feux-est-g26>
+<div class="container cadastro feux-moderno sos-ds-page sos-ds-p03c sos-ds-p03c--stock" data-feux-est-g26>
 
     <x-list-header
-        title="ESTOQUE"
+        title="ESTOQUE FÍSICO"
+        eyebrow="Operações / Estoque"
+        description="Acompanhe saldos, identifique reposição necessária e consulte o histórico antes de movimentar produtos."
         icon="bi-boxes"
         create-route="produtos.create"
         create-text="Novo Produto"
@@ -21,6 +23,7 @@
     <p class="feux-est-g26__aviso" role="note">Esta listagem apresenta o estoque físico cadastrado na oficina. Consulte o histórico de cada produto para conferir entradas, saídas e ajustes já registrados.</p>
 
     <span id="feux-est-g26-resumo" class="feux-est-g26__ancora" aria-hidden="true"></span>
+    <section class="sos-ds-p03c-kpis" aria-label="Indicadores físicos de estoque">
     <div class="row g-3 mb-4">
 
         <div class="col-12 col-sm-6 col-lg-3">
@@ -96,6 +99,7 @@
         </div>
 
     </div>
+    </section>
 
     @if(request()->filled('produto_id'))
         <div class="alert alert-info d-flex justify-content-between align-items-center gap-2 flex-wrap" role="status">
@@ -105,6 +109,8 @@
     @endif
 
     <span id="feux-est-g26-filtros" class="feux-est-g26__ancora" aria-hidden="true"></span>
+    <section class="sos-ds-panel sos-ds-panel--filters" aria-label="Filtrar estoque físico">
+        <header class="sos-ds-panel__head"><h2 class="sos-ds-panel__title">Consultar saldos</h2><p class="sos-ds-panel__description">Filtros e paginação continuam executados pelo backend.</p></header>
     <x-filtros-container
         action="{{ route('estoque.index') }}"
         id="filtros-estoque"
@@ -404,8 +410,11 @@
         </x-slot:advanced>
 
     </x-filtros-container>
+    </section>
 
     <span id="feux-est-g26-produtos" class="feux-est-g26__ancora" aria-hidden="true"></span>
+    <section class="sos-ds-panel sos-ds-panel--results" aria-label="Produtos em estoque">
+        <header class="sos-ds-panel__head"><h2 class="sos-ds-panel__title">Produtos e situação de estoque</h2><p class="sos-ds-panel__description">Operações individuais dependem das permissões oficiais.</p></header>
     <p class="feux-est-g26__contagem" role="status">
         <strong>{{ number_format($produtos->total(), 0, ',', '.') }}</strong>
         {{ $produtos->total() === 1 ? 'produto encontrado' : 'produtos encontrados' }}.
@@ -742,6 +751,7 @@
         @endif
 
     @endif
+    </section>
 
 </div>
 

@@ -2,21 +2,23 @@
 
 @section('content')
 
-<div class="container cadastro feux-moderno" data-feux-cp-g23>
+<div class="container cadastro feux-moderno sos-ds-page sos-ds-p03d sos-ds-p03d--detail sos-ds-p03d--pagaveis" data-feux-cp-g23>
 
     <x-list-header
         title="DETALHES DA CONTA A PAGAR"
         icon="bi-wallet2"
+        eyebrow="Financeiro / Ficha financeira"
+        description="Consulte parcelas, anexos e pagamentos pelos controles oficiais."
     />
 
     {{-- G23: acesso às seções existentes, sem replicar modais nem formulários. --}}
-    <nav class="feux-cp-g23__nav" aria-label="Seções da conta a pagar">
+    <nav class="feux-cp-g23__nav sos-ds-p03d__nav" aria-label="Seções da conta a pagar">
         <a href="#feux-cp-g23-dados"><i class="bi bi-info-circle" aria-hidden="true"></i> Dados</a>
         <a href="#feux-cp-g23-parcelas"><i class="bi bi-list-ol" aria-hidden="true"></i> Parcelas</a>
         <a href="#feux-cp-g23-anexos"><i class="bi bi-paperclip" aria-hidden="true"></i> Anexos</a>
         <a href="#feux-cp-g23-pagamentos"><i class="bi bi-cash-coin" aria-hidden="true"></i> Pagamentos</a>
     </nav>
-    <p class="feux-cp-g23__aviso">Valores, edição de parcelas, pagamentos e estornos seguem as permissões e validações do sistema.</p>
+    <p class="feux-cp-g23__aviso sos-ds-p03d__guide">Valores, edição de parcelas, pagamentos e estornos seguem as permissões e validações do sistema.</p>
 
     <div class="d-flex justify-content-end gap-2 mb-4">
 

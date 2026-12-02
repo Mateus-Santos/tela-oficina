@@ -1,5 +1,6 @@
 /** FEUX Compras V2 / D01A: auxílio visual. Backend continua fonte de verdade. */
 import { lerQuantidadeMilessimos, formatarQuantidadeMilessimos } from './devolucoes-documental.js';
+import { inicializarChaveDevolucao } from './devolucoes-chave-nfe.js';
 
 export function resumirDevolucaoOperacional(linhas) {
     const erros = [];
@@ -24,6 +25,7 @@ export function resumirDevolucaoOperacional(linhas) {
 export function iniciarDevolucaoOperacional(raiz) {
     const form = raiz.querySelector('[data-feux-devolucao-operacional]');
     if (!form) return false;
+    inicializarChaveDevolucao(form);
     const cards = Array.from(form.querySelectorAll('[data-feux-item-operacional]'));
     const status = form.querySelector('[data-feux-resumo-operacional]');
     const global = form.querySelector('[data-feux-erro-global]');

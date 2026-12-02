@@ -1,3 +1,4 @@
+import { normalizarShowP04 } from './helpers/feux-p04-preservacao.mjs';
 import { backendIntegradoOuHistorico } from './helpers/feux-p02f-reconciliacao-rotas.mjs';
 import { removerDuplicacaoD04 } from './helpers/feux-p02f-historico.mjs';
 import test from 'node:test';
@@ -20,7 +21,7 @@ test('P02B importa a tela Vue pelo mesmo entry Show; nao muda Blade nem Vite',()
  assert.match(app,/<script setup>/);
  assert.match(app,/data-feux-compras-detail-hub/);
  assert.equal(read('vite.config.js'),previous('vite.config.js'));
- assert.equal(read('resources/views/compra/show.blade.php'),removerDuplicacaoD04(previous('resources/views/compra/show.blade.php')));
+ assert.equal(normalizarShowP04(read('resources/views/compra/show.blade.php')),removerDuplicacaoD04(previous('resources/views/compra/show.blade.php')));
 });
 test('P02B preserva todos os scripts legados antes de montar painel',()=>{
  for(const n of ['inicializarAprovacaoCompra','inicializarGeracaoContaCompra','inicializarConferenciaCompra','inicializarResumoAprovacao']){
@@ -44,7 +45,7 @@ test('P02B nao cria operacoes de dinheiro, estoque ou anexos no Vue',()=>{
 test('P02B mantem CSRF, metodos e form de todas as operacoes nativas',()=>{
  const view=read('resources/views/compra/show.blade.php');
  for(const token of ['@csrf',"route('compras.conferir', $compra)","route('compras.estoque', $compra)","route('compras.cancelar', $compra)","route('compras.estornar', $compra)",'data-feux-conferencia-v3','#modalAprovarCompra'])assert.ok(view.includes(token),token);
- assert.equal(view,removerDuplicacaoD04(previous('resources/views/compra/show.blade.php')));
+ assert.equal(normalizarShowP04(view),removerDuplicacaoD04(previous('resources/views/compra/show.blade.php')));
 });
 test('P02B preserva fallback se Vue nao montar ou nao tiver dados',()=>{
  assert.match(main,/if \(!dados\) return/);

@@ -1,3 +1,4 @@
+import { normalizarShowP04 } from './helpers/feux-p04-preservacao.mjs';
 import { backendIntegradoOuHistorico } from './helpers/feux-p02f-reconciliacao-rotas.mjs';
 import { removerDuplicacaoD04 } from './helpers/feux-p02f-historico.mjs';
 import test from 'node:test';
@@ -21,7 +22,7 @@ test('P02C: Vue 3 montado no entry existente sem substituir formularios',()=>{
  assert.equal((entry.match(/inicializarWorkspaceFormularioCompra\(\)/g)||[]).length,1);
 });
 test('P02C: preserva contratos de create edit form e modulos operacionais',()=>{
- for(const p of ['resources/views/compra/create.blade.php','resources/views/compra/edit.blade.php','resources/views/compra/_form.blade.php','resources/js/compras/itens.js','resources/js/compras/anexos.js','resources/js/compras/chave-nfe.js','resources/js/compras/rascunho-sessao.js'])assert.equal(read(p), p === 'resources/views/compra/show.blade.php' ? removerDuplicacaoD04(original(p)) : original(p), p);
+ for(const p of ['resources/views/compra/create.blade.php','resources/views/compra/edit.blade.php','resources/views/compra/_form.blade.php','resources/js/compras/itens.js','resources/js/compras/anexos.js','resources/js/compras/chave-nfe.js','resources/js/compras/rascunho-sessao.js'])assert.equal(p === 'resources/views/compra/show.blade.php' ? normalizarShowP04(read(p)) : read(p), p === 'resources/views/compra/show.blade.php' ? removerDuplicacaoD04(original(p)) : original(p), p);
  for(const s of ['inicializarChaveNfe();','inicializarItensCompra();','inicializarAnexosCompra();','inicializarFeedbackFormulario();','inicializarRascunhoCompra();','inicializarFluxoG14();'])assert.ok(entry.includes(s),s);
 });
 test('P02C: preserve exactly original entry plus one import and mount',()=>{
@@ -77,7 +78,7 @@ test('P02C: estilo moderno, contraste e responsividade escopados',()=>{
  assert.doesNotMatch(css,/^\s*(?:body|html|\.cadastro)\s*\{/m);
 });
 test('P02C: sem modificação de backend, rotas, histórico financeiro e estoque',()=>{
- for(const p of ['app/Http/Controllers/CompraController.php','routes/web.php','resources/views/compra/show.blade.php','resources/views/compra/index.blade.php','resources/js/compras/show.js']) assert.equal(read(p), p === 'resources/views/compra/show.blade.php' ? removerDuplicacaoD04(original(p)) : backendIntegradoOuHistorico(p, original), p);
+ for(const p of ['app/Http/Controllers/CompraController.php','routes/web.php','resources/views/compra/show.blade.php','resources/views/compra/index.blade.php','resources/js/compras/show.js']) assert.equal(p === 'resources/views/compra/show.blade.php' ? normalizarShowP04(read(p)) : read(p), p === 'resources/views/compra/show.blade.php' ? removerDuplicacaoD04(original(p)) : backendIntegradoOuHistorico(p, original), p);
 });
 test('P02C: documento exige QA real antes de integração ou produção',()=>{
  for(const s of ['Vue 3','Blade','QA real','reconciliacao','sem deploy','anexos','Laravel'])assert.ok(doc.toLowerCase().includes(s.toLowerCase()),s);

@@ -1,17 +1,15 @@
 @extends('layouts.layout')
 
 @section('content')
-<div class="container cadastro">
-    <x-list-header :title="'FINANCEIRO — ' . $socio->nome" icon="bi-person-vcard" />
-    <div class="d-flex justify-content-end mb-3">
-        <a href="{{ route('socios-financeiro.receber.index', $socio) }}" class="btn btn-success">
-            <i class="bi bi-cash-coin me-1"></i> Contas a receber pessoais
-        </a>
-    </div>
-    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4 text-start">
-        <p class="text-muted mb-0">Dívidas pessoais e retiradas definitivas.</p>
-        <a class="btn btn-outline-secondary" href="{{ route('socios-financeiro.index') }}"><i class="bi bi-arrow-left me-1"></i> Voltar aos sócios</a>
-    </div>
+<main class="container cadastro feux-moderno sos-ds-page sos-socios sos-socios--show" data-feux-socios="show">
+    <x-socios-page-header :title="$socio->nome" eyebrow="Painel do sócio" subtitle="Dívidas, parcelas e retiradas registradas." :back-url="route('socios-financeiro.index')" back-label="Todos os sócios" />
+    <nav class="sos-socios__quicknav" aria-label="Seções do financeiro pessoal">
+        <a class="sos-socios__quicknav-link" href="#socios-contas">Contas a pagar</a>
+        <a class="sos-socios__quicknav-link" href="#socios-nova-conta">Nova dívida</a>
+        <a class="sos-socios__quicknav-link" href="#socios-retiradas">Retiradas</a>
+        <a class="sos-socios__quicknav-link" href="#socios-historico">Histórico</a>
+        <a class="sos-socios__quicknav-link sos-socios__quicknav-link--primary" href="{{ route('socios-financeiro.receber.index', $socio) }}"><i class="bi bi-arrow-down-circle" aria-hidden="true"></i> Contas a receber</a>
+    </nav>
     @if(session('success'))<div class="alert alert-success">{{ session('success') }}</div>@endif
     @if($errors->any())<div class="alert alert-danger"><ul class="mb-0">@foreach($errors->all() as $erro)<li>{{ $erro }}</li>@endforeach</ul></div>@endif
     @php
@@ -21,13 +19,13 @@
         $retiradasDividas = $retiradas->where('tipo','pagamento_divida')->sum(fn($r) => (float)$r->valor);
         $remuneracao = $retiradas->where('tipo','remuneracao')->sum(fn($r) => (float)$r->valor);
     @endphp
-    <div class="row g-3 mb-4">
+    <div class="row g-3 mb-4 sos-socios__metrics">
         <div class="col-md-4"><div class="card shadow-sm"><div class="card-body text-start"><div class="text-muted small">Saldo das dívidas</div><div class="fs-4 fw-bold">R$ {{ number_format($saldo,2,',','.') }}</div></div></div></div>
         <div class="col-md-4"><div class="card shadow-sm"><div class="card-body text-start"><div class="text-muted small">Total de saídas pela oficina</div><div class="fs-4 fw-bold">R$ {{ number_format($totalRetiradas,2,',','.') }}</div></div></div></div>
         <div class="col-md-4"><div class="card shadow-sm"><div class="card-body text-start"><div class="text-muted small">Para dívidas / Remuneração</div><div class="fw-bold">R$ {{ number_format($retiradasDividas,2,',','.') }} / R$ {{ number_format($remuneracao,2,',','.') }}</div></div></div></div>
     </div>
 
-    <div class="card shadow-sm mb-4">
+    <div class="card sos-socios__panel shadow-sm mb-4" id="socios-nova-conta">
         <div class="card-header fw-bold text-start">Nova dívida pessoal</div>
         <div class="card-body text-start">
             <form method="POST" action="{{ route('socios-financeiro.contas.store',$socio) }}" class="row g-3" data-socios-cadastro>
@@ -46,7 +44,7 @@
                     </div>
                 </div>
                 <div class="col-12" data-painel-parcelas hidden>
-                    <div class="table-responsive border rounded"><table class="table table-sm align-middle mb-0">
+                    <div class="table-responsive border rounded"><table data-socios-table="parcelas-nova" class="sos-socios__table table table-sm align-middle mb-0">
                         <thead><tr><th>Parcela</th><th>Valor (R$)</th><th>Vencimento</th></tr></thead>
                         <tbody data-linhas-parcelas></tbody>
                     </table></div>
@@ -59,26 +57,26 @@
         </div>
     </div>
 
-    <div class="card shadow-sm mb-4">
+    <div class="card sos-socios__panel shadow-sm mb-4" id="socios-contas">
         <div class="card-header fw-bold text-start">Contas e parcelas</div>
-        <div class="table-responsive"><table class="table table-hover align-middle text-start mb-0">
+        <div class="table-responsive"><table data-socios-table="contas" class="sos-socios__table table table-hover align-middle text-start mb-0">
             <thead><tr><th>Descrição</th><th>Credor</th><th>Categoria</th><th>Valor</th><th>Saldo</th><th>Status</th><th></th></tr></thead>
             <tbody>
             @forelse($socio->contas as $conta)
             <tr>
-                <td>{{ $conta->descricao }}</td><td>{{ $conta->credor ?? '—' }}</td><td>{{ $conta->categoria }}</td>
-                <td>R$ {{ number_format((float)$conta->valor,2,',','.') }}</td>
-                <td>R$ {{ number_format($conta->saldo,2,',','.') }}</td><td>{{ str_replace('_',' ',$conta->status) }}</td>
-                <td><a class="btn btn-outline-primary btn-sm" href="{{ route('socios-financeiro.contas.show',[$socio,$conta]) }}">Parcelas / pagar</a></td>
+                <td data-label="Descrição">{{ $conta->descricao }}</td><td data-label="Credor">{{ $conta->credor ?? '—' }}</td><td data-label="Categoria">{{ $conta->categoria }}</td>
+                <td data-label="Valor">R$ {{ number_format((float)$conta->valor,2,',','.') }}</td>
+                <td data-label="Saldo">R$ {{ number_format($conta->saldo,2,',','.') }}</td><td data-label="Situação">{{ str_replace('_',' ',$conta->status) }}</td>
+                <td data-label="Acesso"><a class="btn btn-outline-primary btn-sm" href="{{ route('socios-financeiro.contas.show',[$socio,$conta]) }}">Parcelas / pagar</a></td>
             </tr>
             @empty
-            <tr><td colspan="7" class="text-center py-4 text-muted">Nenhuma dívida cadastrada.</td></tr>
+            <tr><td class="sos-socios__empty text-center py-4 text-muted" colspan="7">Nenhuma dívida cadastrada.</td></tr>
             @endforelse
             </tbody>
         </table></div>
     </div>
 
-    <div class="card shadow-sm mb-4">
+    <div class="card sos-socios__panel shadow-sm mb-4" id="socios-retiradas">
         <div class="card-header fw-bold text-start">Registrar saída da oficina para o sócio</div>
         <div class="card-body text-start">
             <form method="POST" action="{{ route('socios-financeiro.retiradas.store',$socio) }}" class="row g-3">
@@ -93,19 +91,19 @@
         </div>
     </div>
 
-    <div class="card shadow-sm">
+    <div class="card sos-socios__panel shadow-sm" id="socios-historico">
         <div class="card-header fw-bold text-start">Histórico de retiradas / remuneração</div>
-        <div class="table-responsive"><table class="table table-sm align-middle text-start mb-0">
+        <div class="table-responsive"><table data-socios-table="retiradas" class="sos-socios__table table table-sm align-middle text-start mb-0">
             <thead><tr><th>Data</th><th>Natureza</th><th>Valor</th><th>Situação</th><th>Observações</th><th></th></tr></thead>
             <tbody>
             @forelse($socio->retiradas as $retirada)
             <tr>
-                <td>{{ $retirada->data_retirada->format('d/m/Y') }}</td>
-                <td>{{ str_replace('_',' ',$retirada->tipo) }}</td>
-                <td>R$ {{ number_format((float)$retirada->valor,2,',','.') }}</td>
-                <td>{{ $retirada->estornado_em ? 'Estornada' : 'Ativa' }}</td>
-                <td>{{ $retirada->observacoes }}</td>
-                <td>
+                <td data-label="Data">{{ $retirada->data_retirada->format('d/m/Y') }}</td>
+                <td data-label="Natureza">{{ str_replace('_',' ',$retirada->tipo) }}</td>
+                <td data-label="Valor">R$ {{ number_format((float)$retirada->valor,2,',','.') }}</td>
+                <td data-label="Situação">{{ $retirada->estornado_em ? 'Estornada' : 'Ativa' }}</td>
+                <td data-label="Observações">{{ $retirada->observacoes }}</td>
+                <td data-label="Ações">
                     @if(!$retirada->estornado_em && !$retirada->pagamento_conta_pagar_socio_id)
                     <form method="POST" action="{{ route('socios-financeiro.retiradas.estornar',[$socio,$retirada]) }}" class="d-flex gap-1 align-items-center">
                         @csrf <input name="motivo" class="form-control form-control-sm" placeholder="Motivo do estorno" minlength="5" required><button class="btn btn-outline-danger btn-sm">Estornar</button>
@@ -113,11 +111,11 @@
                     @endif
                 </td>
             </tr>
-            @empty<tr><td colspan="6" class="text-center py-3 text-muted">Sem retiradas.</td></tr>@endforelse
+            @empty<tr><td class="sos-socios__empty text-center py-3 text-muted" colspan="6">Sem retiradas.</td></tr>@endforelse
             </tbody>
         </table></div>
     </div>
-</div>
+</main>
 @endsection
 
 @section('scripts')

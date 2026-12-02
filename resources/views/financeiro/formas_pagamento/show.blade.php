@@ -2,12 +2,15 @@
 
 @section('content')
 
-<section class="container cadastro feux-moderno feux-fp-g21">
+<section class="container cadastro feux-moderno feux-fp-g21 sos-ds-page sos-ds-p03e sos-ds-p03e--payment sos-ds-p03e--detail">
 
-<h1>
-    <i class="bi bi-credit-card-fill"></i>
-    FORMA DE PAGAMENTO
-</h1>
+<header class="list-header sos-ds-p03e__hero">
+    <div class="sos-ds-heading__copy">
+        <span class="sos-ds-heading__eyebrow">Ficha financeira</span>
+        <h1><i class="bi bi-credit-card-fill" aria-hidden="true"></i> {{ $formaPagamento->nome }}</h1>
+        <p class="sos-ds-heading__description">Confira identificação, disponibilidade e histórico de cadastro.</p>
+    </div>
+</header>
 
 @if (session('success'))
     <div class="alert alert-success mensseger_error_container">
@@ -21,12 +24,12 @@
     </div>
 @endif
 
-<nav class="feux-fp-g21__show-nav" aria-label="Seções da forma de pagamento">
+<nav class="feux-fp-g21__show-nav sos-ds-p03e__nav" aria-label="Seções da forma de pagamento">
     <a href="#feux-fp-g21-dados">Dados principais</a>
     <a href="#feux-fp-g21-historico">Datas</a>
 </nav>
 
-<div class="campos feux-fp-g21__ficha">
+<div class="campos feux-fp-g21__ficha sos-ds-p03e__detail-body">
 
     <div class="row mb-3" id="feux-fp-g21-dados">
 

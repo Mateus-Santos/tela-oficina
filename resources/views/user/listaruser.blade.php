@@ -1,9 +1,13 @@
 @extends('layouts.layout')
 
 @section('content')
-    <div class="container cadastro" data-feux-us-g27>
-        <div class="d-flex justify-content-between align-items-center mb-4">
-            <h1>LISTAR USUÁRIOS</h1>
+    <div class="container cadastro feux-moderno sos-ds-page sos-ds-p03e sos-ds-p03e--user sos-ds-p03e--list" data-feux-us-g27>
+        <header class="list-header sos-ds-p03e__hero">
+            <div class="sos-ds-heading__copy">
+                <span class="sos-ds-heading__eyebrow">Administração de acesso</span>
+                <h1><i class="bi bi-people-fill" aria-hidden="true"></i> Usuários</h1>
+                <p class="sos-ds-heading__description">Consulte usuários, confira seus perfis e acesse somente as ações autorizadas.</p>
+            </div>
 
             <a
                 href="{{ route('users.create') }}"
@@ -12,17 +16,27 @@
                 <i class="bi bi-plus-circle"></i>
                 Cadastrar Usuário
             </a>
-        </div>
+        </header>
 
         {{-- G27: navegação e contagem; o toggle Livewire continua unico por usuario. --}}
-        <nav class="feux-us-g27__nav" aria-label="Navegação de usuários">
+        <nav class="feux-us-g27__nav sos-ds-p03e__nav" aria-label="Navegação de usuários">
             <a href="#feux-us-g27-lista"><i class="bi bi-people" aria-hidden="true"></i> Lista de usuários</a>
             <a href="{{ route('users.create') }}"><i class="bi bi-person-plus" aria-hidden="true"></i> Cadastrar usuário</a>
         </nav>
-        <p class="feux-us-g27__nota" role="status">
-            <strong>{{ $users->count() }}</strong> {{ $users->count() === 1 ? 'usuário encontrado' : 'usuários encontrados' }}.
-            O bloqueio de acesso e a exclusão seguem as permissões atuais do sistema.
-        </p>
+        <section class="sos-ds-metrics sos-ds-metrics--two" aria-label="Resumo da lista">
+            <div class="sos-ds-metric">
+                <div class="sos-ds-metric__top">
+                    <span class="sos-ds-metric__label">Registros nesta consulta</span>
+                    <i class="bi bi-people sos-ds-metric__icon" aria-hidden="true"></i>
+                </div>
+                <strong class="sos-ds-metric__value">{{ $users->count() }}</strong>
+                <span class="sos-ds-metric__hint">{{ $users->count() === 1 ? 'Usuário encontrado' : 'Usuários encontrados' }}</span>
+            </div>
+            <div class="sos-ds-metric sos-ds-p03e__notice" role="note">
+                <span class="sos-ds-metric__label">Controle de acesso</span>
+                <p class="sos-ds-metric__hint mb-0">Ativação e exclusão dependem das permissões atuais do sistema. Nenhum status é alterado automaticamente.</p>
+            </div>
+        </section>
 
         @if (session('success'))
             <div class="alert alert-success">
@@ -31,6 +45,13 @@
         @endif
 
         <span id="feux-us-g27-lista" class="feux-us-g27__ancora" aria-hidden="true"></span>
+        <section class="sos-ds-p03e__results" aria-labelledby="sos-ds-p03e-users-results">
+        <div class="sos-ds-p03e__section-heading">
+            <div>
+                <h2 id="sos-ds-p03e-users-results">Pessoas cadastradas</h2>
+                <p>A visualização em cartões no celular mantém os mesmos controles e a mesma autorização.</p>
+            </div>
+        </div>
         <div class="table-responsive feux-us-g27__tabela">
             <table class="table table-striped table-hover align-middle feux-us-g27__table">
                 <thead>
@@ -149,5 +170,6 @@
                 </tbody>
             </table>
         </div>
+        </section>
     </div>
 @endsection

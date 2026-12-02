@@ -1,11 +1,16 @@
 @extends('layouts.layout')
 
 @section('content')
-<section class="container cadastro feux-moderno" data-feux-cr-g22>
-    <h1><i class="bi bi-cash-stack"></i> CONTA A RECEBER #{{ str_pad($contaReceber->id, 6, '0', STR_PAD_LEFT) }}</h1>
+<section class="container cadastro feux-moderno sos-ds-page sos-ds-p03d sos-ds-p03d--detail sos-ds-p03d--recebiveis" data-feux-cr-g22>
+    <x-list-header
+        title="CONTA A RECEBER #{{ str_pad($contaReceber->id, 6, '0', STR_PAD_LEFT) }}"
+        icon="bi-cash-stack"
+        eyebrow="Financeiro / Ficha financeira"
+        description="Resumo, documentos, parcelas e recebimentos da conta."
+    />
 
     {{-- G22: atalhos somente de leitura; formulários de anexos e estorno não são duplicados. --}}
-    <nav class="feux-cr-g22__nav" aria-label="Seções da conta a receber">
+    <nav class="feux-cr-g22__nav sos-ds-p03d__nav" aria-label="Seções da conta a receber">
         <a href="#feux-cr-g22-resumo"><i class="bi bi-graph-up" aria-hidden="true"></i> Resumo</a>
         <a href="#feux-cr-g22-dados"><i class="bi bi-info-circle" aria-hidden="true"></i> Dados</a>
         <a href="#feux-cr-g22-anexos"><i class="bi bi-paperclip" aria-hidden="true"></i> Anexos</a>
@@ -32,7 +37,7 @@
     @endif
 
     {{-- RESUMO FINANCEIRO --}}
-    <div class="row mb-4 feux-cr-g22__resumo" id="feux-cr-g22-resumo">
+    <div class="row mb-4 feux-cr-g22__resumo sos-ds-p03d__summary" role="group" aria-label="Resumo da conta a receber" id="feux-cr-g22-resumo">
         <div class="col-md-3 mb-3">
             <div class="card h-100">
                 <div class="card-body">

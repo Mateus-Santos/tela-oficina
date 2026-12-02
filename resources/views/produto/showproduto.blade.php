@@ -99,9 +99,11 @@
         ?? collect();
 @endphp
 
-<section class="container cadastro" data-feux-produtos-g24>
+<section class="container cadastro feux-moderno sos-ds-page sos-ds-p03c sos-ds-p03c--detail" data-feux-produtos-g24>
 
     {{-- CABEÇALHO --}}
+    <div class="sos-ds-product-hero__frame">
+        <span class="sos-ds-heading__eyebrow">Catálogo / Ficha do produto</span>
     <div
         class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4"
     >
@@ -176,6 +178,8 @@
             @endif
 
         </div>
+
+    </div>
 
     </div>
 

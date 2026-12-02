@@ -9,10 +9,12 @@ const props = defineProps({
   anexos: {type:String,required:true}, back: {type:String,required:true},
   edit: {type:String,default:''}, duplicate: {type:String,default:''},
   canApprove: {type:Boolean,default:false}, route: {type:Object,required:true},
+  nativeActions: {type:Object,default:()=>({start:'',cancel:'',reverse:''})},
 });
 const focusMode = ref(false);
 const activeSection = ref('resumo');
 const navOpen = ref(false);
+const moreActions = ref(null);
 let observer;
 const labels = {
   resumo: ['Visão geral', 'bi-grid-1x2'],
@@ -49,6 +51,7 @@ function openSection(key) {
   try { node.focus({preventScroll:true}); } catch { /* Foco nativo não disponível */ }
   node.scrollIntoView({behavior:window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',block:'start'});
 }
+function closeMore() { if (moreActions.value) moreActions.value.open = false; }
 function toggleFocus() {
   focusMode.value = !focusMode.value;
   const root = document.querySelector('.cadastro.feux-compras-g14.sos-cd-active');
@@ -81,31 +84,52 @@ onUnmounted(() => {
         <span :class="['sos-cd__status',`sos-cd__status--${statusCode}`]"><span class="sos-cd__status-dot"></span>{{ status }}</span>
       </div>
       <div class="sos-cd__hero-content">
-        <div><p class="sos-cd__eyebrow">CENTRAL DE COMPRAS · VISÃO OPERACIONAL</p><h1>{{ numeroCompra }} <span>· NF {{ nf }}</span></h1><p class="sos-cd__subtitle">{{ fornecedor }}</p></div>
-        <div class="sos-cd__hero-actions">
-          <a v-if="edit" :href="edit" class="sos-cd__button sos-cd__button--accent"><i class="bi bi-pencil-square" aria-hidden="true"></i> Editar</a>
-          <button v-else-if="canApprove" type="button" class="sos-cd__button sos-cd__button--accent" data-bs-toggle="modal" data-bs-target="#modalAprovarCompra"><i class="bi bi-check2-circle" aria-hidden="true"></i> Aprovar compra</button>
-          <button v-else type="button" class="sos-cd__button sos-cd__button--accent" @click="openSection(statusCode==='conferindo'?'itens':'operacoes')"><i class="bi bi-arrow-right-circle" aria-hidden="true"></i> Ver próximas ações</button>
-          <a v-if="duplicate" :href="duplicate" class="sos-cd__button sos-cd__button--outline"><i class="bi bi-files" aria-hidden="true"></i> Duplicar</a>
+        <div class="sos-cd__identity">
+          <p class="sos-cd__eyebrow">COMPRA · {{ numeroCompra }}</p>
+          <h1>NF {{ nf }}</h1>
+          <p class="sos-cd__subtitle">{{ fornecedor }}</p>
+          <div class="sos-cd__total"><span>Valor total da NF</span><strong>{{ valor }}</strong></div>
+        </div>
+        <div class="sos-cd__hero-actions" aria-label="Ações da compra">
+          <button v-if="statusCode==='pendente' && nativeActions.start" type="submit" :form="nativeActions.start" class="sos-cd__button sos-cd__button--accent"><i class="bi bi-clipboard-check" aria-hidden="true"></i> Iniciar conferência</button>
+          <a v-else-if="statusCode==='pendente' && edit" :href="edit" class="sos-cd__button sos-cd__button--accent"><i class="bi bi-pencil" aria-hidden="true"></i> Editar</a>
+          <button v-else-if="statusCode==='conferindo' && canApprove" type="button" class="sos-cd__button sos-cd__button--accent" data-bs-toggle="modal" data-bs-target="#modalAprovarCompra"><i class="bi bi-check-circle" aria-hidden="true"></i> Aprovar compra</button>
+          <button v-else-if="statusCode==='conferindo'" type="button" class="sos-cd__button sos-cd__button--accent" @click="openSection('itens')"><i class="bi bi-box-seam" aria-hidden="true"></i> Conferir itens</button>
+          <button v-else-if="statusCode==='aprovada'" type="button" class="sos-cd__button sos-cd__button--accent" @click="openSection(route.integracoes?'integracoes':'operacoes')"><i class="bi bi-diagram-3" aria-hidden="true"></i> Estoque e financeiro</button>
+          <button v-else type="button" class="sos-cd__button sos-cd__button--accent" @click="openSection('operacoes')">Consultar histórico</button>
+          <details ref="moreActions" class="sos-cd__more" @keydown.esc="closeMore">
+            <summary class="sos-cd__button sos-cd__button--outline"><i class="bi bi-three-dots" aria-hidden="true"></i> Mais ações</summary>
+            <div class="sos-cd__more-items" aria-label="Outras ações autorizadas">
+              <a v-if="edit" :href="edit" @click="closeMore"><i class="bi bi-pencil" aria-hidden="true"></i> Editar</a>
+              <a v-if="duplicate" :href="duplicate" @click="closeMore"><i class="bi bi-files" aria-hidden="true"></i> Duplicar compra</a>
+              <button v-if="nativeActions.cancel" type="submit" :form="nativeActions.cancel" class="sos-cd__danger"><i class="bi bi-x-circle" aria-hidden="true"></i> Cancelar compra</button>
+              <button v-if="nativeActions.reverse" type="submit" :form="nativeActions.reverse" class="sos-cd__danger"><i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i> Estornar e cancelar</button>
+              <button type="button" @click="openSection('operacoes');closeMore()"><i class="bi bi-lightning-charge" aria-hidden="true"></i> Operações detalhadas</button>
+              <button v-if="route.devolucoes" type="button" @click="openSection('devolucoes');closeMore()"><i class="bi bi-arrow-return-left" aria-hidden="true"></i> Devoluções</button>
+            </div>
+          </details>
         </div>
       </div>
       <div class="sos-cd__steps" aria-label="Etapas da compra">
         <div v-for="(s,i) in ['Cadastro','Conferência','Aprovação']" :key="s" :class="['sos-cd__step', { 'is-done': phase > i, 'is-current': phase === i, 'is-disabled': phase < 0 }]"><span class="sos-cd__step-num">{{ phase > i ? '✓' : i+1 }}</span><span>{{ s }}</span></div>
       </div>
-      <p class="sos-cd__context"><i class="bi bi-info-circle" aria-hidden="true"></i> {{ instruction }}</p>
     </header>
 
-    <div class="sos-cd__stats" aria-label="Resumo da compra">
-      <div class="sos-cd__stat sos-cd__stat--amount"><span>Valor total da NF</span><strong>{{ valor }}</strong><small>Valores e abatimentos detalhados na seção financeira</small></div>
-      <div class="sos-cd__stat"><span>Produtos</span><strong>{{ itens }}</strong><small>Quantidade e conferência originais</small></div>
-      <div class="sos-cd__stat"><span>Documentos</span><strong>{{ anexos }}</strong><small>Anexos e comprovantes da compra</small></div>
-      <div class="sos-cd__stat"><span>Entrada</span><strong>{{ entrada || '—' }}</strong><small>Emissão: {{ emissao || '—' }}</small></div>
-    </div>
+    <details class="sos-cd__extra">
+      <summary>Mais informações da compra <i class="bi bi-chevron-down" aria-hidden="true"></i></summary>
+      <div class="sos-cd__stats" aria-label="Resumo da compra">
+        <div class="sos-cd__stat sos-cd__stat--amount"><span>Valor total da NF</span><strong>{{ valor }}</strong></div>
+        <div class="sos-cd__stat"><span>Produtos</span><strong>{{ itens }}</strong></div>
+        <div class="sos-cd__stat"><span>Documentos</span><strong>{{ anexos }}</strong></div>
+        <div class="sos-cd__stat"><span>Entrada</span><strong>{{ entrada || '—' }}</strong><small>Emissão: {{ emissao || '—' }}</small></div>
+      </div>
+      <p class="sos-cd__context"><i class="bi bi-info-circle" aria-hidden="true"></i> {{ instruction }}</p>
+    </details>
 
-    <div class="sos-cd__nav-head"><div><p class="sos-cd__eyebrow">WORKSPACE DA COMPRA</p><h2>Detalhes e operações</h2><p>Os formulários abaixo continuam utilizando as validações e permissões originais do Laravel.</p></div><div class="sos-cd__nav-tools"><button type="button" class="sos-cd__button sos-cd__button--outline" :aria-pressed="focusMode" @click="toggleFocus"><i class="bi bi-arrows-collapse" aria-hidden="true"></i>{{ focusMode ? 'Espaçamento normal' : 'Visão compacta' }}</button><button class="sos-cd__button sos-cd__button--outline sos-cd__mobile-only" type="button" :aria-expanded="navOpen" aria-controls="sos-cd-section-nav" @click="navOpen=!navOpen"><i class="bi bi-list" aria-hidden="true"></i> Seções</button></div></div>
+    <div class="sos-cd__nav-head"><div><p class="sos-cd__eyebrow">WORKSPACE DA COMPRA</p><h2>Detalhes e operações</h2></div><div class="sos-cd__nav-tools"><button type="button" class="sos-cd__button sos-cd__button--outline" :aria-pressed="focusMode" @click="toggleFocus"><i class="bi bi-arrows-collapse" aria-hidden="true"></i>{{ focusMode ? 'Espaçamento normal' : 'Visão compacta' }}</button><button class="sos-cd__button sos-cd__button--outline sos-cd__mobile-only" type="button" :aria-expanded="navOpen" aria-controls="sos-cd-section-nav" @click="navOpen=!navOpen"><i class="bi bi-list" aria-hidden="true"></i> Seções</button></div></div>
     <nav id="sos-cd-section-nav" :class="['sos-cd__navigation',{'sos-cd__navigation--open':navOpen}]" aria-label="Navegação da compra">
       <button v-for="sec in sections" :key="sec.key" type="button" :class="['sos-cd__nav-button',{'is-active':activeSection===sec.key}]" :aria-current="activeSection===sec.key ? 'location':undefined" @click="openSection(sec.key)"><i :class="['bi',sec.icon]" aria-hidden="true"></i><span>{{ sec.label }}</span><i class="bi bi-arrow-down-right" aria-hidden="true"></i></button>
     </nav>
-    <p class="sos-cd__section-hint">Navegue pelas seções. Conferência, aprovação, estorno, documentos e contas permanecem nas áreas operacionais abaixo.</p>
+    <p class="sos-cd__section-hint">Selecione uma seção para consultar os formulários e registros oficiais.</p>
   </div>
 </template>

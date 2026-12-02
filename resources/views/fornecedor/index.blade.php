@@ -2,10 +2,12 @@
 
 @section('content')
 
-<div class="container cadastro feux-moderno feux-forn-g20">
+<div class="container cadastro feux-moderno feux-forn-g20 sos-ds-page">
 
     <x-list-header
         title="LISTAR FORNECEDORES"
+        eyebrow="Cadastros / Fornecedores"
+        description="Localize parceiros comerciais, acompanhe vínculos e acesse as ações disponíveis."
         icon="bi-building"
         create-route="fornecedores.create"
         create-text="Novo Fornecedor"
@@ -26,13 +28,24 @@
         </div>
     @endif
 
-    {{-- G20: leitura do resultado sem alterar filtros ou contagem oficial. --}}
-    <section class="feux-forn-g20__resumo" aria-label="Resumo de fornecedores encontrados">
-        <div><strong>{{ number_format($fornecedores->total(), 0, ',', '.') }}</strong>
-            <span>{{ $fornecedores->total() === 1 ? 'fornecedor encontrado' : 'fornecedores encontrados' }}</span></div>
-        <p class="mb-0">Consulte dados, produtos e compras. Fornecedores com compras vinculadas não podem ser excluídos.</p>
+    {{-- P03A: resumo visual reutilizavel, usando apenas o paginator ja carregado. --}}
+    <section class="sos-ds-metrics" aria-label="Indicadores da página de fornecedores">
+        <x-sos-ds.metric label="Fornecedores encontrados"
+            :value="number_format($fornecedores->total(), 0, ',', '.')"
+            icon="bi-buildings" hint="Total após os filtros GET" />
+        <x-sos-ds.metric label="Exibidos nesta página"
+            :value="$fornecedores->count()" icon="bi-list-ul"
+            hint="Registros da página atual" tone="info" />
+        <x-sos-ds.metric label="Filtros ativos"
+            :value="(int) request()->filled('nome') + (int) request()->filled('cnpj')"
+            icon="bi-funnel" hint="Nome e CNPJ" />
     </section>
 
+    <section class="sos-ds-panel sos-ds-panel--filters" aria-label="Pesquisar fornecedores">
+        <header class="sos-ds-panel__head">
+            <h2 class="sos-ds-panel__title">Encontrar fornecedor</h2>
+            <p class="sos-ds-panel__description">Filtre pelo nome ou CNPJ. A pesquisa mantém a paginação oficial.</p>
+        </header>
     <x-filtros-container
         action="{{ route('fornecedores.index') }}"
         id="filtros-fornecedores"
@@ -91,6 +104,7 @@
             </div>
         </div>
     </x-filtros-container>
+    </section>
 
     @php
         $possuiFiltros = request()->filled('nome') || request()->filled('cnpj');
@@ -106,6 +120,11 @@
     @endif
 
     @if ($fornecedores->isNotEmpty())
+        <section class="sos-ds-panel sos-ds-panel--results" aria-label="Resultados de fornecedores">
+            <header class="sos-ds-panel__head">
+                <h2 class="sos-ds-panel__title">Fornecedores encontrados</h2>
+                <p class="sos-ds-panel__description">Consulte a ficha ou edite os dados. Exclusões com compras vinculadas permanecem bloqueadas.</p>
+            </header>
         <div class="table-responsive d-none d-lg-block feux-forn-g20__desktop">
             <table class="table table-striped table-hover align-middle">
                 <thead>
@@ -296,6 +315,7 @@
                 {{ $fornecedores->links() }}
             </div>
         @endif
+        </section>
     @endif
 
 </div>

@@ -1,0 +1,190 @@
+/* FEUX P03G — Design System Sócios, opt-in em 5 páginas e 1 partial.
+   Não esconde formulário, botões nem operações, inclusive em JS desabilitado. */
+.cadastro.feux-moderno.sos-ds-page.sos-socios {
+    --sos-socios-ink: var(--sos-ds-ink, #172b45);
+    --sos-socios-text: var(--sos-ds-text, #273d55);
+    --sos-socios-muted: var(--sos-ds-muted, #536983);
+    --sos-socios-border: var(--sos-ds-border, #d1dfed);
+    --sos-socios-focus: var(--sos-ds-focus, #1855ad);
+    color: var(--sos-socios-text);
+    font-family: var(--sos-ui-font-body, system-ui, sans-serif);
+    min-width: 0;
+    padding-block: clamp(1rem, 2.5vw, 2rem);
+    text-align: start;
+
+    .sos-socios__hero {
+        background: linear-gradient(116deg, #182c47 0%, #20527a 100%);
+        color: #fff;
+        border: 1px solid #355b7e;
+        border-radius: var(--sos-ds-radius-lg, 1.35rem);
+        box-shadow: var(--sos-ds-shadow, 0 9px 28px rgba(23,43,69,.065));
+        padding: clamp(1.15rem, 3vw, 2rem);
+        margin-bottom: 1rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 1rem 1.5rem;
+    }
+    .sos-socios__hero-main { min-width: 0; flex: 1 1 15rem; }
+    .sos-socios__eyebrow {
+        display: inline-flex; align-items: center; gap: .45rem;
+        color: #d0e7fa; text-transform: uppercase; letter-spacing: .075em;
+        font-size: .77rem; font-weight: 800; margin-bottom: .55rem;
+    }
+    .sos-socios__title {
+        color: #fff !important;
+        font: 750 clamp(1.45rem, 3vw, 2.2rem)/1.17 var(--sos-ui-font-heading, system-ui, sans-serif);
+        margin: 0; overflow-wrap: anywhere;
+    }
+    .sos-socios__subtitle {
+        color: #e0effb !important; font-size: .96rem;
+        line-height: 1.55; margin: .55rem 0 0; max-width: 66ch;
+    }
+    .sos-socios__back {
+        background: #fff !important; color: #174268 !important;
+        border: 1px solid #fff !important; border-radius: .75rem;
+        display: inline-flex; align-items: center; gap: .5rem;
+        font-weight: 750; min-height: 2.75rem; white-space: normal;
+    }
+    .sos-socios__back:hover { background: #e6f3fe !important; }
+    .sos-socios__quicknav {
+        display: flex; gap: .5rem; padding: .6rem; margin: 0 0 1.25rem;
+        border: 1px solid var(--sos-socios-border); border-radius: 1rem;
+        background: #fff; box-shadow: var(--sos-ds-shadow, 0 9px 28px rgba(23,43,69,.065));
+        overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: thin;
+        max-width: 100%;
+    }
+    .sos-socios__quicknav-link {
+        display: inline-flex; align-items: center; justify-content: center;
+        gap: .4rem; flex: 0 0 auto; min-height: 2.75rem;
+        border: 1px solid #d1dfed; color: #1a4c79;
+        background: #f7fbff; border-radius: .7rem;
+        padding: .55rem .9rem; font-size: .91rem;
+        font-weight: 750; text-decoration: none; scroll-snap-align: start;
+    }
+    .sos-socios__quicknav-link:hover {
+        color: #173e66; background: #e9f3fe; border-color: #a8c8e5;
+    }
+    .sos-socios__quicknav-link--primary {
+        color: #fff; background: #175a81; border-color: #175a81;
+    }
+    .sos-socios__quicknav-link--primary:hover { color: #fff; background: #134765; }
+    .sos-socios__metrics > [class*="col-"] { min-width: 0; }
+    .sos-socios__metrics .card {
+        height: 100%; border: 1px solid var(--sos-socios-border) !important;
+        border-radius: 1rem; box-shadow: 0 4px 15px rgba(23,43,69,.045) !important;
+        background: #fff; min-width: 0;
+    }
+    .sos-socios__metrics .card-body { padding: clamp(1rem, 2vw, 1.35rem); }
+    .sos-socios__metrics .card-body > :first-child {
+        color: #4c627a !important; font-size: .82rem;
+        font-weight: 700; line-height: 1.4; margin-bottom: .45rem;
+    }
+    .sos-socios__metrics .card-body > :nth-child(2) {
+        color: var(--sos-socios-ink); font-family: var(--sos-ui-font-heading, system-ui, sans-serif);
+        font-size: clamp(1.2rem, 2.3vw, 1.55rem); line-height: 1.3;
+        font-weight: 800; overflow-wrap: anywhere;
+    }
+    .sos-socios__panel {
+        border: 1px solid var(--sos-socios-border) !important;
+        border-radius: var(--sos-ds-radius-lg, 1.35rem);
+        box-shadow: var(--sos-ds-shadow, 0 9px 28px rgba(23,43,69,.065)) !important;
+        background: #fff; overflow: visible;
+        min-width: 0; scroll-margin-top: 5.5rem;
+    }
+    .sos-socios__panel > .card-header {
+        color: var(--sos-socios-ink); background: #f1f6fc;
+        border-bottom: 1px solid var(--sos-socios-border);
+        border-radius: 1.25rem 1.25rem 0 0;
+        font-family: var(--sos-ui-font-heading, system-ui, sans-serif);
+        font-size: clamp(1.04rem, 2vw, 1.2rem); font-weight: 760;
+        padding: .95rem 1.2rem;
+    }
+    .sos-socios__panel > .card-body { padding: clamp(1rem, 2.4vw, 1.4rem); }
+    .sos-socios__panel :is(.form-label, label.small) {
+        color: #283f58; font-weight: 700; font-size: .9rem;
+    }
+    .sos-socios__panel :is(.form-control, .form-select) {
+        min-height: 2.75rem; border-color: #aabfd4;
+        color: #1e3249; border-radius: .65rem;
+        max-width: 100%;
+    }
+    .sos-socios__panel .form-control::placeholder { color: #5e7084; opacity: 1; }
+    .sos-socios__panel .btn { min-height: 2.75rem; border-radius: .65rem; font-weight: 700; }
+    .sos-socios__panel .btn-sm { min-height: 2.5rem; }
+    .sos-socios__panel .table { --bs-table-bg: transparent; color: #283f58; }
+    .sos-socios__panel .table thead th {
+        color: #314d69; background: #f4f8fd; font-weight: 750;
+        font-size: .84rem; vertical-align: middle;
+    }
+    .sos-socios__panel .table tbody td { vertical-align: middle; }
+    .sos-socios__panel .table-responsive { max-width: 100%; }
+    .sos-socios__entry-form { min-width: 0; width: min(100%, 33rem); }
+    .sos-socios__entry-form .form-control,
+    .sos-socios__entry-form .form-select { min-width: 0; }
+    .sos-socios__panel form:has(button.btn-outline-danger) {
+        gap: .4rem; flex-wrap: wrap;
+    }
+    .sos-socios__panel form:has(button.btn-outline-danger) input[name="motivo"] {
+        min-width: min(100%, 12rem); flex: 1 1 11rem;
+    }
+    .sos-socios__empty { text-align: center; color: var(--sos-socios-muted); }
+    :is(.sos-socios__quicknav-link,.sos-socios__back,.btn,.form-control,.form-select):focus-visible {
+        outline: 3px solid var(--sos-socios-focus); outline-offset: 3px;
+        box-shadow: 0 0 0 4px #d7eaff;
+    }
+    .alert { text-align: start; border-radius: .85rem; }
+    .sos-socios__attachments .modal { text-align: start; }
+    @media (max-width: 767.98px) {
+        padding-inline: .6rem;
+        .sos-socios__hero { align-items: stretch; }
+        .sos-socios__back { justify-content: center; }
+        .sos-socios__quicknav { padding: .4rem; gap: .35rem; }
+        .sos-socios__quicknav-link { padding-inline: .75rem; }
+        .sos-socios__panel > .card-header { padding: .8rem 1rem; }
+        .sos-socios__panel .table-responsive { overflow-x: visible; }
+        .sos-socios__table { display: block; width: 100%; min-width: 0; }
+        .sos-socios__table thead {
+            position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+            overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+        }
+        .sos-socios__table tbody { display: grid; gap: .8rem; }
+        .sos-socios__table tbody tr {
+            display: grid; grid-template-columns: repeat(2, minmax(0,1fr));
+            min-width: 0; padding: .8rem; gap: .55rem;
+            border: 1px solid var(--sos-socios-border);
+            border-radius: .85rem; background: #f9fcff;
+        }
+        .sos-socios__table tbody td {
+            display: flex; flex-direction: column; align-items: stretch;
+            gap: .18rem; min-width: 0; padding: .25rem .3rem;
+            border: none; overflow-wrap: anywhere;
+        }
+        .sos-socios__table tbody td::before {
+            content: attr(data-label); display: block;
+            color: #4b6179; font-size: .74rem; line-height: 1.25;
+            font-weight: 750; text-transform: uppercase; letter-spacing: .035em;
+        }
+        .sos-socios__table tbody td:last-child,
+        .sos-socios__table tbody td:has(form),
+        .sos-socios__table tbody td:has(.btn),
+        .sos-socios__table tbody td.sos-socios__empty {
+            grid-column: 1 / -1;
+        }
+        .sos-socios__table tbody td.sos-socios__empty::before { content: none; }
+        .sos-socios__table tbody td .btn { width: 100%; }
+        .sos-socios__table tbody td form { width: 100%; margin: 0; }
+        .sos-socios__table tbody td form .btn { width: 100%; }
+        .sos-socios__panel :is(input,select,textarea) { font-size: 1rem; }
+        .sos-socios__entry-form { width: 100%; }
+    }
+    @media (max-width: 375px) {
+        .sos-socios__table tbody tr { grid-template-columns: minmax(0,1fr); padding: .6rem; }
+        .sos-socios__table tbody td { grid-column: 1 / -1; }
+        .sos-socios__hero { padding: 1rem; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .sos-socios__quicknav { scroll-behavior: auto; }
+    }
+}

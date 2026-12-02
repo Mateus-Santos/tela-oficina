@@ -1,11 +1,17 @@
 @extends('layouts.layout')
 
 @section('content')
-    <div class="container cadastro" data-feux-us-g27>
-        <h1>EDIÇÃO DE USUÁRIO</h1>
+    <div class="container cadastro feux-moderno sos-ds-page sos-ds-p03e sos-ds-p03e--user sos-ds-p03e--form" data-feux-us-g27>
+        <header class="list-header sos-ds-p03e__hero">
+            <div class="sos-ds-heading__copy">
+                <span class="sos-ds-heading__eyebrow">Administração de acesso</span>
+                <h1><i class="bi bi-person-vcard" aria-hidden="true"></i> Editar usuário</h1>
+                <p class="sos-ds-heading__description">Atualize os dados permitidos sem modificar perfil, senha ou status de acesso.</p>
+            </div>
+        </header>
 
         {{-- G27: atalhos para campos existentes. Sem novo formulario ou alteracao de perfil. --}}
-        <nav class="feux-us-g27__nav" aria-label="Navegação do formulário de usuário">
+        <nav class="feux-us-g27__nav sos-ds-p03e__nav" aria-label="Navegação do formulário de usuário">
             <a href="#nome"><i class="bi bi-person-vcard" aria-hidden="true"></i> Identificação</a>
             <a href="#telefone_1"><i class="bi bi-telephone" aria-hidden="true"></i> Contato</a>
             <a href="#data_nascimento"><i class="bi bi-calendar3" aria-hidden="true"></i> Nascimento</a>
@@ -30,7 +36,7 @@
             @csrf
             @method('PUT')
 
-            <div class="campos">
+            <div class="campos sos-ds-p03e__form-body">
                 <div class="row mb-3">
                     <div class="col-md-6">
                         <label

@@ -1,17 +1,19 @@
 @extends('layouts.layout')
 
 @section('content')
-<div class="container cadastro feux-moderno" data-feux-cr-g22 data-feux-cr-g22-list>
+<div class="container cadastro feux-moderno sos-ds-page sos-ds-p03d sos-ds-p03d--list sos-ds-p03d--recebiveis" data-feux-cr-g22 data-feux-cr-g22-list>
     <x-list-header
         title="LISTAR CONTAS A RECEBER"
         icon="bi-cash-stack"
+        eyebrow="Financeiro / Recebimentos"
+        description="Acompanhe saldos, vencimentos e o histórico das parcelas a receber."
         create-route="contas-receber.create"
         create-text="Nova Conta"
         create-icon="bi-plus-lg"
     />
 
     {{-- G22: navegacao de leitura, sem alterar filtros, valores ou operacoes financeiras. --}}
-    <nav class="feux-cr-g22__nav" aria-label="Seções de contas a receber">
+    <nav class="feux-cr-g22__nav sos-ds-p03d__nav" aria-label="Seções de contas a receber">
         <a href="#feux-cr-g22-resumo"><i class="bi bi-graph-up" aria-hidden="true"></i> Resumo</a>
         <a href="#filtros-contas-receber"><i class="bi bi-funnel" aria-hidden="true"></i> Filtros</a>
         <a href="#feux-cr-g22-agenda"><i class="bi bi-calendar-check" aria-hidden="true"></i> Agenda</a>
@@ -44,7 +46,7 @@
     @endif
 
     {{-- RESUMO --}}
-    <div class="row g-3 mb-4" id="feux-cr-g22-resumo">
+    <div class="row g-3 mb-4 sos-ds-p03d__summary" id="feux-cr-g22-resumo" role="group" aria-label="Indicadores de contas a receber">
         <div class="col-12 col-md-6 col-xl-3">
             <div class="card h-100 shadow-sm border-0">
                 <div class="card-body">
@@ -107,6 +109,11 @@
         </div>
     </div>
 
+    <section class="sos-ds-p03d__filters" aria-labelledby="sos-p03d-receber-filtros">
+        <header class="sos-ds-p03d__section-head">
+            <h2 id="sos-p03d-receber-filtros">Refinar recebimentos</h2>
+            <p>Use os filtros oficiais para localizar clientes, notas e situações.</p>
+        </header>
     {{-- FILTROS --}}
     <x-filtros-container
         action="{{ route('contas-receber.index') }}"
@@ -164,8 +171,13 @@
             </div>
         </x-slot:advanced>
     </x-filtros-container>
+    </section>
 
     {{-- RESULTADOS --}}
+    <header class="sos-ds-p03d__section-head sos-ds-p03d__section-head--agenda">
+        <h2>Agenda de recebimentos</h2>
+        <p>Parcelas agrupadas por vencimento, com as ações originais do Laravel.</p>
+    </header>
     @if($parcelasReceber->isEmpty())
         <div class="card border-0 shadow-sm">
             <div class="card-body text-center py-5">
@@ -192,7 +204,7 @@
 
         <div class="d-flex align-items-center justify-content-between mb-3" id="feux-cr-g22-agenda">
             <div>
-                <h5 class="mb-1">Agenda de recebimentos</h5>
+                <h3 class="mb-1 sos-ds-p03d__group-count">Vencimentos encontrados</h3>
                 <div class="text-muted small">
                     {{ $parcelasReceber->total() }} {{ $parcelasReceber->total() === 1 ? 'parcela encontrada' : 'parcelas encontradas' }}
                 </div>
