@@ -84,8 +84,24 @@ test('P00A design tokens reutilizaveis sem alterar fontes globais', () => {
   expectUntouched('resources/scss/_style_cad.scss');
 });
 
-test('P00A preserva filtros GET, rotas, campos e operacoes originais', () => {
-  for (const p of views) expectUntouched(p);
+test('P00A/P03D preservam filtros, rotas, campos e operacoes financeiras', () => {
+  for (const path of views) {
+    if (path.startsWith('resources/views/notas_item/')) {
+      expectUntouched(path);
+      continue;
+    }
+    // Visual P03D comparado ao HEAD P04: nenhuma operação financeira nova.
+    const current = f(path);
+    const previous = execFileSync('git', ['show', `HEAD:${path}`], {encoding:'utf8'});
+    const routes = text => [...text.matchAll(/route\(\s*'([^']+)'/g)].map(m => m[1]).sort();
+    const fields = text => [...text.matchAll(/\bname="([^"]+)"/g)].map(m => m[1]).sort();
+    assert.deepEqual(routes(current), routes(previous), path);
+    assert.deepEqual(fields(current), fields(previous), path);
+    for (const marker of ['<form', '@csrf', '@method(', '<x-filtros-container', '</x-filtros-container>']) {
+      assert.equal(current.split(marker).length, previous.split(marker).length, `${path}: ${marker}`);
+    }
+    assert.match(current, /sos-ds-p03d/, path);
+  }
   for (const p of ['resources/views/components/filtros-container.blade.php',
                    'app/Http/Controllers/ContaPagarController.php',
                    'resources/js/notas/vue/main.js']) expectUntouched(p);

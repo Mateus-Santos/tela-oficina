@@ -34,16 +34,18 @@
 @endphp
 
 <section
-    class="container cadastro feux-moderno"
+    class="container cadastro feux-moderno sos-ds-page sos-ds-p03d sos-ds-p03d--form sos-ds-p03d--recebiveis"
     id="cadastro-conta-receber"
     data-feux-cr-g22
     data-clientes-endpoint="{{ route('api.contas-receber.clientes.buscar') }}"
     data-notas-endpoint="{{ route('api.contas-receber.notas.buscar') }}"
 >
-    <h1>
-        <i class="bi bi-cash-stack"></i>
-        CADASTRO DE CONTA A RECEBER
-    </h1>
+    <x-list-header
+        title="NOVA CONTA A RECEBER"
+        icon="bi-cash-stack"
+        eyebrow="Financeiro / Nova conta"
+        description="Identifique cliente, nota e valores antes de configurar as parcelas."
+    />
 
     @if ($errors->any())
         <div class="alert alert-danger mensseger_error_container">
@@ -62,13 +64,13 @@
     @endif
 
     {{-- G22: atalhos visuais preservam o unico formulario oficial e o JS de parcelamento. --}}
-    <nav class="feux-cr-g22__nav" aria-label="Etapas do cadastro da conta a receber">
+    <nav class="feux-cr-g22__nav sos-ds-p03d__nav" aria-label="Etapas do cadastro da conta a receber">
         <a href="#feux-cr-g22-cliente-nota"><i class="bi bi-person-vcard" aria-hidden="true"></i> Cliente e nota</a>
         <a href="#feux-cr-g22-dados"><i class="bi bi-file-earmark-text" aria-hidden="true"></i> Dados e valores</a>
         <a href="#feux-cr-g22-parcelas"><i class="bi bi-calendar2-range" aria-hidden="true"></i> Parcelamento</a>
         <a href="#btn-cadastrar-conta"><i class="bi bi-check2-circle" aria-hidden="true"></i> Conferir e cadastrar</a>
     </nav>
-    <p class="feux-cr-g22__aviso">Confira cliente, nota, valores e parcelas antes de cadastrar. O servidor valida o registro.</p>
+    <p class="feux-cr-g22__aviso sos-ds-p03d__guide">Confira cliente, nota, valores e parcelas antes de cadastrar. O servidor valida o registro.</p>
 
     <form data-feux-form="true"
         action="{{ route('contas-receber.store') }}"

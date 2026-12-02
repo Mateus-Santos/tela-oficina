@@ -11,7 +11,7 @@ const routes=s=>[...new Set([...s.matchAll(/route\(\s*'([^']+)'/g)].map(x=>x[1])
 const fields=s=>[...s.matchAll(/\bname="([^"]+)"/g)].map(x=>x[1]).sort();
 
 test('G22 mantem quatro views com classe feux-moderno e escopo CSS aditivo',()=>{
- for(const p of views){const s=read(p);assert.match(s,/class="container cadastro feux-moderno"/);assert.match(s,/data-feux-cr-g22/);}
+ for(const p of views){const s=read(p);assert.match(s,/class="container cadastro feux-moderno sos-ds-page sos-ds-p03d /);assert.match(s,/data-feux-cr-g22/);}
  const app=read('resources/scss/_app.scss');
  assert.equal(count(app,"@use './_feux_contas_receber_g22.scss';"),1);
 });
