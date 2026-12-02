@@ -2,9 +2,9 @@
 
 @section('content')
 
-<main class="container mt-5 py-5" style="min-height: 70vh;">
+<main class="container mt-5 py-5 sos-ds-portal sos-ds-portal--produtos" style="min-height: 70vh;">
 
-    <div class="row mb-4">
+    <div class="row mb-4 sos-ds-portal__hero">
         <div class="col-12 col-lg-9">
 
             <span class="text-uppercase text-secondary small fw-semibold">
@@ -24,7 +24,9 @@
         </div>
     </div>
 
-    <div class="card border-0 shadow-sm mb-4">
+    <x-portal-cliente-nav active="produtos" />
+
+    <div class="card border-0 shadow-sm mb-4 sos-ds-portal__filter">
         <div class="card-body">
 
             <form
@@ -89,7 +91,13 @@
 
     @else
 
-        <div class="row g-3 mb-4">
+        <section class="sos-ds-portal__results" aria-labelledby="sos-portal-produtos-resultados">
+            <div class="sos-ds-portal__section-heading">
+                <div><span class="sos-ds-portal__section-eyebrow">Catálogo</span>
+                <h2 id="sos-portal-produtos-resultados">Produtos encontrados</h2></div>
+                <p>{{ $produtos->total() }} resultado(s) da consulta</p>
+            </div>
+            <div class="row g-3 mb-4">
 
             @foreach ($produtos as $produto)
 
@@ -149,6 +157,7 @@
         <nav aria-label="Páginas dos produtos disponíveis">
             {{ $produtos->links() }}
         </nav>
+        </section>
 
     @endif
 

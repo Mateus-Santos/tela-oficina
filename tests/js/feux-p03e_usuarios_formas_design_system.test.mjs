@@ -4,9 +4,11 @@ import { readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 
 const read = path => readFileSync(path,'utf8');
-// Antes do commit, comparar ao HEAD P03D; depois, ao pai P03D.
-const p03eCommitted=(()=>{try{execFileSync('git',['cat-file','-e','HEAD:docs/FEUX_P03E_USUARIOS_FORMAS_PAGAMENTO.md']);return true;}catch{return false;}})();
-const baseRef=p03eCommitted?'HEAD^':'HEAD';
+// O histórico do lote P03E é localizado pelo documento introduzido no commit.
+// Assim, P03F e lotes futuros não alteram a referência dos contratos P03E.
+const p03eCommit=execFileSync('git',['log','-1','--format=%H','HEAD','--','docs/FEUX_P03E_USUARIOS_FORMAS_PAGAMENTO.md'],{encoding:'utf8'}).trim();
+const p03eCommitted=/^[a-f0-9]{40}$/.test(p03eCommit);
+const baseRef=p03eCommitted?`${p03eCommit}^`:'HEAD';
 const prev = path => execFileSync('git',['show',`${baseRef}:${path}`],{encoding:'utf8'});
 const count = (s,t) => s.split(t).length - 1;
 const routes = s => [...s.matchAll(/route\(\s*'([^']+)'/g)].map(m=>m[1]).sort();
@@ -79,7 +81,7 @@ test('P03E: CSS opt-in não oculta operações e herda design global',()=>{
 });
 test('P03E: diff restrito a Formas de Pagamento, Usuários, CSS e contratos',()=>{
   const paths=p03eCommitted
-    ?execFileSync('git',['diff','--name-only','HEAD^','HEAD'],{encoding:'utf8'}).split('\n').filter(Boolean)
+    ?execFileSync('git',['diff','--name-only',`${p03eCommit}^`,p03eCommit],{encoding:'utf8'}).split('\n').filter(Boolean)
     :execFileSync('git',['status','--porcelain','--untracked-files=all'],{encoding:'utf8'}).split('\n').filter(Boolean).map(s=>s.slice(3));
   assert.ok(paths.length>=10,paths.join('\n'));
   const allowed=new Set([...all,'resources/scss/_feux_design_system_p03e.scss','resources/scss/_feux_ui_base_p00.scss','tests/js/feux-p03d-financeiro-design-system.test.mjs','tests/js/feux-g29-perfil-ux.test.mjs','tests/js/feux-p01a-montadoras-vue.test.mjs','tests/js/feux-p01b-perfil-vue.test.mjs','tests/js/feux-p03e_usuarios_formas_design_system.test.mjs','docs/FEUX_P03E_USUARIOS_FORMAS_PAGAMENTO.md','docs/FEUX_P03E_MATRIZ_QA.md']);

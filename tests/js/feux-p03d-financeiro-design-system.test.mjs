@@ -80,8 +80,10 @@ test('P03D: preserva Notas, Compras, backend, banco e scripts financeiros', () =
   // Confirma que a mudança só ocorre nas 8 views e CSS/testes/documentação.
   // P03D agora e um commit consolidado; o diff relevante e o historico P03D,
   // nao as modificacoes de trabalho de um lote visual posterior.
-  const p03eExists=(()=>{try{execFileSync('git',['cat-file','-e','HEAD:docs/FEUX_P03E_USUARIOS_FORMAS_PAGAMENTO.md']);return true;}catch{return false;}})();
-  const commit=p03eExists?'HEAD^':'HEAD';
+  // Ancorar o lote no commit que introduziu sua documentação, não em HEAD^.
+  // Isso impede que um patch visual posterior seja confundido com P03D.
+  const commit=execFileSync('git',['log','-1','--format=%H','HEAD','--','docs/FEUX_P03D_FINANCEIRO_DESIGN_SYSTEM.md'],{encoding:'utf8'}).trim();
+  assert.match(commit,/^[a-f0-9]{40}$/);
   const changes = execFileSync('git', ['diff', '--name-only', `${commit}^`, commit], {encoding:'utf8'}).trim().split('\n').filter(Boolean);
   assert.ok(changes.length > 0);
   for (const path of changes) {

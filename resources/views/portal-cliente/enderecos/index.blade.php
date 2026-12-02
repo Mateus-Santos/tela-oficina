@@ -1,9 +1,9 @@
 @extends('layouts.layout')
 
 @section('content')
-<main class="container mt-5 py-5" style="min-height: 70vh;">
+<main class="container mt-5 py-5 sos-ds-portal sos-ds-portal--enderecos" style="min-height: 70vh;">
 
-    <header class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <header class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4 sos-ds-portal__hero">
         <div>
             <span class="small text-secondary text-uppercase fw-semibold">
                 Área do cliente
@@ -21,6 +21,8 @@
         </a>
     </header>
 
+    <x-portal-cliente-nav active="enderecos" />
+
     @if (session('success'))
         <div class="alert alert-success" role="status">
             {{ session('success') }}
@@ -33,6 +35,12 @@
         </div>
     @else
 
+        <section class="sos-ds-portal__results" aria-labelledby="sos-portal-enderecos-resultados">
+        <div class="sos-ds-portal__section-heading">
+            <div><span class="sos-ds-portal__section-eyebrow">Dados de contato</span>
+            <h2 id="sos-portal-enderecos-resultados">Endereços cadastrados</h2></div>
+            <p>{{ $enderecos->total() }} endereço(s)</p>
+        </div>
         <div class="row g-3 mb-4">
             @foreach ($enderecos as $endereco)
                 <div class="col-12 col-md-6">
@@ -84,6 +92,7 @@
         <nav aria-label="Paginação dos endereços">
             {{ $enderecos->links() }}
         </nav>
+    </section>
     @endif
 
 </main>

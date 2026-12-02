@@ -1,0 +1,192 @@
+/* FEUX P03F — Portal do Cliente. Opt-in; não afeta a Central de Notas nem o admin.
+   Navegação privada continua condicionada à autorização do Laravel, não ao CSS. */
+main.sos-ds-portal {
+    --sos-portal-ink: var(--sos-ds-ink, #172b45);
+    --sos-portal-text: var(--sos-ds-text, #273d55);
+    --sos-portal-muted: var(--sos-ds-muted, #536983);
+    --sos-portal-border: var(--sos-ds-border, #d1dfed);
+    --sos-portal-focus: var(--sos-ds-focus, #1855ad);
+    color: var(--sos-portal-text);
+    font-family: var(--sos-ui-font-body, system-ui, sans-serif);
+    min-width: 0;
+
+    .sos-ds-portal__hero {
+        background: linear-gradient(118deg, #172a43 0%, #244e76 100%);
+        border: 1px solid #345b7d;
+        border-radius: var(--sos-ds-radius-lg, 1.35rem);
+        box-shadow: var(--sos-ds-shadow, 0 9px 28px rgba(23,43,69,.065));
+        padding: clamp(1.1rem, 3vw, 2rem);
+        color: #fff;
+        min-width: 0;
+        margin-bottom: 1rem !important;
+    }
+    .sos-ds-portal__hero h1 {
+        color: #fff;
+        font-family: var(--sos-ui-font-heading, system-ui, sans-serif);
+        letter-spacing: -.025em;
+        line-height: 1.2;
+        font-size: clamp(1.5rem, 3vw, 2.2rem);
+    }
+    .sos-ds-portal__hero :is(.text-secondary, p) { color: #e2edf9 !important; }
+    .sos-ds-portal__hero :is(.small.text-secondary, .text-uppercase.text-secondary) { color: #bfd8f1 !important; }
+    .sos-ds-portal__hero .btn {
+        background: #fff;
+        color: #163b61;
+        border-color: #fff;
+        font-weight: 700;
+    }
+    .sos-ds-portal__hero .btn:hover { background: #e5f1fe; }
+    .sos-ds-portal__nav {
+        display: flex;
+        flex-wrap: nowrap;
+        align-items: stretch;
+        gap: .45rem;
+        overflow-x: auto;
+        max-width: 100%;
+        padding: .55rem;
+        border: 1px solid var(--sos-portal-border);
+        background: #fff;
+        border-radius: 1rem;
+        margin: 0 0 1.25rem;
+        box-shadow: var(--sos-ds-shadow, 0 9px 28px rgba(23,43,69,.065));
+        scrollbar-width: thin;
+    }
+    .sos-ds-portal__nav-link {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: .5rem;
+        flex: 0 0 auto;
+        min-height: 2.75rem;
+        border-radius: .7rem;
+        padding: .6rem .9rem;
+        border: 1px solid transparent;
+        color: #2c4764;
+        font-weight: 700;
+        font-size: .9rem;
+        text-decoration: none;
+        white-space: nowrap;
+        scroll-snap-align: start;
+    }
+    .sos-ds-portal__nav-link:hover { color: #154b8d; border-color: #c3d6e9; background: #f0f6fc; }
+    .sos-ds-portal__nav-link.is-active {
+        color: #fff;
+        background: #1e557f;
+        border-color: #1e557f;
+    }
+    .sos-ds-portal__section, .sos-ds-portal__results {
+        border: 1px solid var(--sos-portal-border);
+        background: #f8fbff;
+        border-radius: 1.2rem;
+        padding: clamp(.95rem, 2.5vw, 1.5rem);
+        margin-bottom: 1.3rem;
+        min-width: 0;
+    }
+    .sos-ds-portal__section-heading {
+        display: flex;
+        align-items: end;
+        justify-content: space-between;
+        gap: .8rem 1.25rem;
+        margin: 0 0 1.2rem;
+    }
+    .sos-ds-portal__section-eyebrow {
+        color: #376487;
+        display: block;
+        font-size: .75rem;
+        font-weight: 800;
+        letter-spacing: .07em;
+        text-transform: uppercase;
+        margin-bottom: .3rem;
+    }
+    .sos-ds-portal__section-heading h2 {
+        color: var(--sos-portal-ink);
+        margin: 0;
+        font-size: clamp(1.15rem, 2.2vw, 1.55rem);
+        font-family: var(--sos-ui-font-heading, system-ui, sans-serif);
+        font-weight: 750;
+    }
+    .sos-ds-portal__section-heading p {
+        color: var(--sos-portal-muted);
+        margin: 0;
+        font-size: .9rem;
+    }
+    .sos-ds-portal__tiles .card,
+    .sos-ds-portal__results .card {
+        border: 1px solid var(--sos-portal-border) !important;
+        border-radius: 1rem;
+        box-shadow: 0 4px 15px rgba(23,43,69,.04) !important;
+        transition: border-color .15s ease, transform .15s ease;
+    }
+    .sos-ds-portal__tiles .card:hover,
+    .sos-ds-portal__results .card:hover { border-color: #96b9da !important; }
+    .sos-ds-portal__tiles .card-body,
+    .sos-ds-portal__results .card-body { padding: clamp(1rem, 2.1vw, 1.4rem); }
+    .sos-ds-portal__tiles h2, .sos-ds-portal__results h2 {
+        color: var(--sos-portal-ink);
+        font-family: var(--sos-ui-font-heading, system-ui, sans-serif);
+        font-weight: 750;
+    }
+    .sos-ds-portal__tiles .card-body { display: flex; flex-direction: column; align-items: flex-start; gap: .55rem; }
+    .sos-ds-portal__tiles .card-body p { flex: 1; }
+    .sos-ds-portal__tiles .card-body .btn { margin-top: auto; }
+    .sos-ds-portal__filter, .sos-ds-portal__form-card, .sos-ds-portal__detail-card {
+        border: 1px solid var(--sos-portal-border) !important;
+        border-radius: 1.1rem;
+        box-shadow: var(--sos-ds-shadow, 0 9px 28px rgba(23,43,69,.065));
+    }
+    .sos-ds-portal__filter .card-body { padding: clamp(1rem, 2vw, 1.4rem); }
+    .sos-ds-portal__filter .form-label { color: var(--sos-portal-ink); }
+    :is(.form-control, .form-select) {
+        min-height: 2.75rem;
+        border-color: #adc1d7;
+        border-radius: .65rem;
+        color: #1b293b;
+    }
+    :is(.btn, button.btn) { min-height: 2.75rem; border-radius: .65rem; }
+    .sos-ds-portal__form-heading {
+        padding: 0 0 1rem;
+        margin-bottom: 1.25rem;
+        border-bottom: 1px solid var(--sos-portal-border);
+    }
+    .sos-ds-portal__form-heading h1 {
+        color: var(--sos-portal-ink);
+        font-family: var(--sos-ui-font-heading, system-ui, sans-serif);
+    }
+    .sos-ds-portal__form-heading p { color: var(--sos-portal-muted); margin: 0; }
+    .sos-ds-portal__disclaimer {
+        border-left: 3px solid #5a7f9e;
+        padding: .75rem 1rem;
+        background: #f1f6fb;
+        border-radius: .35rem;
+    }
+    :is(a, button, input, select, textarea):focus-visible {
+        outline: 3px solid var(--sos-portal-focus) !important;
+        outline-offset: 3px;
+    }
+    .pagination { flex-wrap: wrap; }
+}
+@media (max-width: 767.98px) {
+    main.sos-ds-portal {
+        padding-top: 1rem !important;
+        padding-bottom: 2rem !important;
+        .sos-ds-portal__hero { padding: 1.2rem; }
+        .sos-ds-portal__hero > .btn { width: 100%; }
+        .sos-ds-portal__hero .btn { max-width: 100%; }
+        .sos-ds-portal__nav { scroll-snap-type: x proximity; }
+        .sos-ds-portal__section-heading { flex-direction: column; align-items: flex-start; }
+        .sos-ds-portal__results .card-body .btn { width: 100%; }
+        .sos-ds-portal__filter form .d-flex { flex-wrap: wrap; }
+        .sos-ds-portal__form-card .card-body { padding: 1.1rem !important; }
+        .sos-ds-portal__form-card form .btn[type="submit"] { width: 100%; }
+    }
+}
+@media (max-width: 375px) {
+    main.sos-ds-portal {
+        .sos-ds-portal__nav-link { padding: .56rem .7rem; }
+        .sos-ds-portal__section, .sos-ds-portal__results { padding: .85rem; }
+        .sos-ds-portal__hero h1 { font-size: 1.48rem; }
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    main.sos-ds-portal :is(.card, .sos-ds-portal__nav-link) { transition-duration: .01ms; }
+}
