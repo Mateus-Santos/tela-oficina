@@ -1,3 +1,4 @@
+import './socios-renegociacao.js';
 /** Sprint S01: somente apresentacao. Valores financeiros sao revalidados no Laravel. */
 const dinheiro = centavos => (centavos / 100).toLocaleString('pt-BR', {
     style: 'currency', currency: 'BRL'
