@@ -122,3 +122,38 @@ test('relatorio separa CVEs de misconfiguracoes e continua emitindo evidencias',
   assert.match(s,/trivy image --input \/inputs\/image\.tar/);
   assert.equal((s.match(/python3 -m json\.tool/g) || []).length,2);
 });
+
+// Regressao do erro real ECONNRESET no npm ci da trilha experimental Alpine.
+import {mkdtempSync as mkdtempAlpine, readFileSync as readAlpine, rmSync as rmAlpine} from 'node:fs';
+import {tmpdir as tmpdirAlpine} from 'node:os';
+import {join as joinAlpine} from 'node:path';
+import {spawnSync as spawnAlpine} from 'node:child_process';
+
+test('Alpine reutiliza vendor e assets da imagem validada, sem novos npm/composer install', () => {
+  const s=read('scripts/security/diagnostico_fase1.sh');
+  const work=read('.github/workflows/deploy.yml');
+  const job=work.split('  seguranca_fase1:\n')[1].split('\n  release:\n')[0];
+  assert.match(job,/if: matrix\.alvo == 'app-atual' \|\| matrix\.alvo == 'php-alpine-experimental'/);
+  assert.match(s,/docker pull "\$BASELINE_APP"/);
+  assert.match(s,/BASELINE_PIN="\$\(docker image inspect/);
+  assert.match(s,/APP_BASELINE_LABEL_SHA_DIVERGENTE/);
+  assert.match(s,/APP_BASELINE_MANIFEST_DIVERGENTE/);
+  assert.match(s,/APP_BASELINE_ARTEFATOS_AUSENTES/);
+  assert.match(s,/--build-arg "BASELINE_APP_IMAGE=\$BASELINE_PIN"/);
+  assert.match(s,/scan_imagem "\$APP_TAG" local/);
+  const match=s.match(/python3 - "\$TMP\/Dockerfile\.alpine-app" <<'PY_APP_DOCKERFILE'\n([\s\S]*?)\nPY_APP_DOCKERFILE/);
+  assert.ok(match,'Gerador Python do Dockerfile experimental ausente');
+  const dir=mkdtempAlpine(joinAlpine(tmpdirAlpine(),'sos-alpine-artifacts-'));
+  try {
+    const dest=joinAlpine(dir,'Dockerfile.app');
+    const result=spawnAlpine('python3',['-c',match[1],dest],{encoding:'utf8'});
+    assert.equal(result.status,0,`Falha no gerador real: ${result.stderr}`);
+    const dockerfile=readAlpine(dest,'utf8');
+    assert.match(dockerfile,/FROM \$\{BASELINE_APP_IMAGE\} AS reference/);
+    assert.match(dockerfile,/FROM \$\{PHP_BASE_IMAGE\} AS php-base/);
+    assert.match(dockerfile,/COPY --from=reference --chown=1000:1000 \/var\/www\/html\/vendor/);
+    assert.match(dockerfile,/COPY --from=reference --chown=1000:1000 \/var\/www\/html\/public\/build/);
+    assert.match(dockerfile,/RUN addgroup -g 1000 -S sos && adduser -u 1000 -S -G sos -H sos/);
+    assert.doesNotMatch(dockerfile,/npm ci|npm install|composer install|FROM node:/);
+  } finally {rmAlpine(dir,{recursive:true,force:true});}
+});

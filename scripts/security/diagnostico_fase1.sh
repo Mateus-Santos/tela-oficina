@@ -155,22 +155,63 @@ case "$ALVO" in
      tail -n 45 "$TMP/build-php.log" >&2
      exit 41
    fi
-   # Dockerfile.app usa groupadd/useradd de Debian. Converter SOMENTE a copia
-   # efemera para Alpine; o Dockerfile real de producao permanece intacto.
+   # O objetivo e comparar runtimes PHP, nao reconstruir Node/Composer.
+   # Usar os assets e vendor da imagem APP BASELINE JA VALIDADA no GHCR.
+   # O checkout atual fornece o codigo; manifests devem coincidir com a baseline.
+   ETAPA=validar_app_baseline
+   BASELINE_APP="$APP_REPO:$BASELINE_SHA"
+   docker pull "$BASELINE_APP" >/dev/null
+   [[ "$(docker image inspect "$BASELINE_APP" --format '{{index .Config.Labels "org.opencontainers.image.revision"}}')" == "$BASELINE_SHA" ]] || {
+     echo 'APP_BASELINE_LABEL_SHA_DIVERGENTE' >&2; exit 43;
+   }
+   BASELINE_PIN="$(docker image inspect "$BASELINE_APP" --format '{{index .RepoDigests 0}}')"
+   [[ "$BASELINE_PIN" =~ ^ghcr\.io/mateus-santos/sosmecanica-app@sha256:[a-f0-9]{64}$ ]] || {
+     echo 'APP_BASELINE_DIGEST_NAO_CONFIRMADO' >&2; exit 44;
+   }
+   for arquivo in composer.json composer.lock package.json package-lock.json; do
+     LOCAL_HASH="$(sha256sum "$arquivo" | awk '{print $1}')"
+     IMAGEM_HASH="$(docker run --rm --network none --entrypoint sha256sum "$BASELINE_APP" "/var/www/html/$arquivo" | awk '{print $1}')"
+     [[ "$LOCAL_HASH" == "$IMAGEM_HASH" ]] || {
+       echo "APP_BASELINE_MANIFEST_DIVERGENTE=$arquivo" >&2; exit 45;
+     }
+   done
+   docker run --rm --network none --entrypoint sh "$BASELINE_APP" -ec \
+     'test -s /var/www/html/vendor/autoload.php && test -s /var/www/html/public/build/manifest.json' || {
+       echo 'APP_BASELINE_ARTEFATOS_AUSENTES' >&2; exit 46;
+     }
+   # Gerar Dockerfile DESCARTAVEL: remover apenas os estagios frontend/composer,
+   # sem alterar o Dockerfile.app versionado nem os Dockerfiles de producao.
    ETAPA=preparar_app_alpine
-   python3 - "$TMP/Dockerfile.alpine-app" <<'PY'
+   python3 - "$TMP/Dockerfile.alpine-app" <<'PY_APP_DOCKERFILE'
 from pathlib import Path
 import sys
 s=Path('docker/production/Dockerfile.app').read_text()
-a='RUN groupadd --gid 1000 sos && useradd --uid 1000 --gid 1000 --create-home --shell /usr/sbin/nologin sos'
-b='RUN addgroup -g 1000 -S sos && adduser -u 1000 -S -G sos -H sos'
-assert s.count(a)==1,'Dockerfile.app alterado: converter usuario requer revisao'
-Path(sys.argv[1]).write_text(s.replace(a,b))
-PY
+start=s.index('FROM node:24-bookworm-slim@sha256:')
+base=s.index('FROM ${PHP_BASE_IMAGE} AS php-base',start)
+composer=s.index('FROM php-base AS composer-deps',base)
+runtime=s.index('FROM php-base AS runtime',composer)
+assert s.count('FROM php-base AS runtime')==1
+assert s.count('COPY --from=composer-deps --chown=1000:1000 /var/www/html/vendor /var/www/html/vendor')==1
+assert s.count('COPY --from=frontend --chown=1000:1000 /build/public/build /var/www/html/public/build')==1
+assert s.count('RUN groupadd --gid 1000 sos && useradd --uid 1000 --gid 1000 --create-home --shell /usr/sbin/nologin sos')==1
+s=(s[:start]
+   + 'ARG BASELINE_APP_IMAGE\nFROM ${BASELINE_APP_IMAGE} AS reference\n'
+   + s[base:composer]
+   + s[runtime:])
+s=s.replace('COPY --from=composer-deps --chown=1000:1000 /var/www/html/vendor /var/www/html/vendor',
+            'COPY --from=reference --chown=1000:1000 /var/www/html/vendor /var/www/html/vendor')
+s=s.replace('COPY --from=frontend --chown=1000:1000 /build/public/build /var/www/html/public/build',
+            'COPY --from=reference --chown=1000:1000 /var/www/html/public/build /var/www/html/public/build')
+s=s.replace('RUN groupadd --gid 1000 sos && useradd --uid 1000 --gid 1000 --create-home --shell /usr/sbin/nologin sos',
+            'RUN addgroup -g 1000 -S sos && adduser -u 1000 -S -G sos -H sos')
+assert 'npm ci' not in s and 'composer install' not in s
+Path(sys.argv[1]).write_text(s)
+PY_APP_DOCKERFILE
    ETAPA=build_app_alpine
    if ! docker build --progress plain \
         --file "$TMP/Dockerfile.alpine-app" \
         --build-arg "PHP_BASE_IMAGE=$BASE_TAG" \
+        --build-arg "BASELINE_APP_IMAGE=$BASELINE_PIN" \
         -t "$APP_TAG" . > "$TMP/build-app.log" 2>&1; then
      echo 'BUILD_APP_ALPINE_FALHOU: ultimas linhas da compilacao no runner' >&2
      tail -n 45 "$TMP/build-app.log" >&2
