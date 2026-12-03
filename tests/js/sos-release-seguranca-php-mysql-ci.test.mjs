@@ -56,3 +56,17 @@ test('CI prepara alias MySQL para restauracao antes da regressao', () => {
   assert.ok(qualidade.includes('docker pull "$MYSQL_CI"'));
   assert.ok(alias > 0 && restore > alias, 'Alias MySQL deve existir antes da restauracao');
 });
+
+test('Nginx preflight resolve app sem rede e sem dependencia da VPS', () => {
+  const workflow = read('.github/workflows/deploy.yml');
+  const nginx = read('docker/production/nginx.conf');
+  assert.match(nginx, /fastcgi_pass app:9000;/);
+  const begin = workflow.indexOf('Validar conversao de imagem no container publicado');
+  const end = workflow.indexOf('Scan Trivy APP WEB MySQL e codigo', begin);
+  assert.ok(begin >= 0 && end > begin, 'Etapas de validacao ausentes');
+  const preflight = workflow.slice(begin, end);
+  assert.ok(preflight.includes('docker run --rm --network none --add-host app:127.0.0.1 --entrypoint nginx "$WEB_REPO:$TAG" -t'),
+    'nginx -t deve resolver app via /etc/hosts sem rede externa');
+  assert.ok(!preflight.includes('--network host'), 'rede do host proibida');
+  assert.ok(!preflight.includes('docker compose up'), 'nao iniciar servicos no preflight');
+});

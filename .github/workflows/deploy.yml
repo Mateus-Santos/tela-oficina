@@ -496,7 +496,7 @@ jobs:
           docker run --rm --entrypoint php "$APP_REPO:$TAG" \
             /var/www/html/scripts/production/verificar_imagens.php
           docker pull "$WEB_REPO:$TAG"
-          docker run --rm --network none --entrypoint nginx "$WEB_REPO:$TAG" -t
+          docker run --rm --network none --add-host app:127.0.0.1 --entrypoint nginx "$WEB_REPO:$TAG" -t
 
       - name: Scan Trivy APP WEB MySQL e codigo (sem Docker socket no scanner)
         if: inputs.modo == 'validar'
