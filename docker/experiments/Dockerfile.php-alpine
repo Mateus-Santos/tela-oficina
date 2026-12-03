@@ -1,0 +1,24 @@
+# EXPERIMENTO DESCARTAVEL. Nao referenciado por compose.prod.yml.
+# O runner resolve o digest oficial antes do build e passa PHP_ALPINE_IMAGE pinado.
+ARG PHP_ALPINE_IMAGE
+FROM ${PHP_ALPINE_IMAGE} AS extensoes
+ARG PHP_BUILD_JOBS=1
+RUN apk add --no-cache --virtual .sos-build-deps \
+    $PHPIZE_DEPS freetype-dev libjpeg-turbo-dev libpng-dev \
+    icu-dev libzip-dev oniguruma-dev libxml2-dev libwebp-dev \
+    imagemagick-dev pkgconf \
+ && docker-php-ext-configure gd --with-freetype --with-jpeg --with-webp \
+ && docker-php-ext-install -j"${PHP_BUILD_JOBS}" \
+    bcmath exif gd intl pcntl pdo_mysql soap zip \
+ && pecl install imagick-3.8.1 \
+ && docker-php-ext-enable imagick
+
+ARG PHP_ALPINE_IMAGE
+FROM ${PHP_ALPINE_IMAGE} AS runtime
+RUN apk upgrade --no-cache \
+ && apk add --no-cache freetype libjpeg-turbo libpng icu-libs \
+    libzip oniguruma libxml2 libwebp imagemagick libgomp
+COPY --from=extensoes /usr/local/lib/php/extensions/ /usr/local/lib/php/extensions/
+COPY --from=extensoes /usr/local/etc/php/conf.d/ /usr/local/etc/php/conf.d/
+RUN php -r 'if (PHP_VERSION_ID < 80513 || PHP_MAJOR_VERSION !== 8 || PHP_MINOR_VERSION !== 5) exit(1); foreach (["bcmath", "exif", "gd", "intl", "pcntl", "pdo_mysql", "soap", "zip", "imagick"] as $e) if (!extension_loaded($e)) {fwrite(STDERR,"Missing: $e\n"); exit(2);} if (!function_exists("imagewebp") || !in_array("WEBP", Imagick::queryFormats("WEBP"), true)) exit(3);' \
+ && php-fpm -tt

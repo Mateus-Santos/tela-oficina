@@ -17,6 +17,7 @@ on:
           - publicar
           - diagnosticar
           - diagnosticar_l02c
+          - diagnosticar_seg
       conta_id:
         description: 'Somente modo diagnosticar: ID tecnico da conta (0 = resumo sem valores individuais)'
         required: false
@@ -273,6 +274,55 @@ jobs:
             -o UserKnownHostsFile="$HOME/.ssh/known_hosts" \
             "$REMOTE_USER@$REMOTE_HOST" \
             "bash -s -- '$CONTA_ID'" < scripts/production/diagnosticar_conta_pagar_readonly.sh
+
+  seguranca_fase1:
+    name: Fase 1 seguranca - ${{ matrix.alvo }}
+    if: github.event_name == 'workflow_dispatch' && inputs.modo == 'diagnosticar_seg'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    permissions:
+      contents: read
+      packages: read
+    strategy:
+      fail-fast: false
+      matrix:
+        alvo:
+          - app-atual
+          - mysql-oficial
+          - codigo
+          - php-alpine-experimental
+    steps:
+      - name: Conferir isolamento e SHA
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          test "$GITHUB_REF" = refs/heads/release/sos-20261202-pr173-p05-colaboradores
+          [[ "$GITHUB_SHA" =~ ^[0-9a-f]{40}$ ]]
+      - name: Checkout somente leitura
+        uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Autenticacao somente para ler GHCR
+        if: matrix.alvo == 'app-atual'
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Executar diagnostico da trilha
+        shell: bash
+        env:
+          BASELINE_SHA: 7cbde7c5b8bd3244972808c663b555b83bbf405e
+        run: bash scripts/security/diagnostico_fase1.sh '${{ matrix.alvo }}'
+      - name: Publicar somente achados sanitizados, mesmo com falha
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: sos-fase1-${{ matrix.alvo }}-${{ github.sha }}
+          path: ${{ runner.temp }}/sos-fase1-${{ matrix.alvo }}/
+          if-no-files-found: error
+          retention-days: 14
+
 
   release:
     permissions:
