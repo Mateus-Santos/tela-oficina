@@ -80,6 +80,12 @@ jobs:
             scripts/production/mysql_restore_check.sh scripts/production/ensaio_schema_release.sh
           php -l scripts/production/verificar_migrations_release.php
           bash tests/deploy/test_deploy.sh
+          # O teste legado exige o alias mysql:8.4 no Docker LOCAL DO RUNNER.
+          # Alias deriva da mesma imagem imutavel usada no service MySQL do CI.
+          MYSQL_CI='mysql:8.4.13.1@sha256:dda33f32f0a2dce4cdbf3ffc3ea4db2a99d8f3fa4f22ad41986995f5b9fa46e5'
+          docker pull "$MYSQL_CI"
+          docker tag "$MYSQL_CI" mysql:8.4
+          docker image inspect mysql:8.4 >/dev/null
           BACKUP_TEST_MYSQL=1 bash tests/deploy/test_backup_gate.sh
           bash -n scripts/production/diagnosticar_conta_pagar_readonly.sh
       - name: Testes de performance, layout e assets

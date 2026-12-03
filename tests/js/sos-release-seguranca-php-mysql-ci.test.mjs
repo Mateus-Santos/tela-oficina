@@ -36,3 +36,19 @@ test('Validacao de imagem e seguranca obrigatoria antes de publicar', () => {
   assert.match(script, /TMPDIR=\/cache\/tmp/);
   assert.match(script, /--input "\/inputs\/\$role\.tar"/);
 });
+
+
+test('CI prepara alias MySQL para restauracao antes da regressao', () => {
+  const ci = read('.github/workflows/deploy.yml');
+  const begin = ci.indexOf('  qualidade:');
+  const end = ci.indexOf('  diagnostico_l02c:', begin);
+  assert.ok(begin >= 0 && end > begin, 'Job qualidade ausente');
+  const qualidade = ci.slice(begin, end);
+  const pin = ci.match(/image: (mysql:8\.4\.13\.1@sha256:[0-9a-f]{64})/);
+  assert.ok(pin, 'Imagem do service deve estar pinada');
+  const alias = qualidade.indexOf('docker tag "$MYSQL_CI" mysql:8.4');
+  const restore = qualidade.indexOf('BACKUP_TEST_MYSQL=1 bash tests/deploy/test_backup_gate.sh');
+  assert.ok(qualidade.includes(`MYSQL_CI='${pin[1]}'`), 'Digest divergente do service');
+  assert.ok(qualidade.includes('docker pull "$MYSQL_CI"'));
+  assert.ok(alias > 0 && restore > alias, 'Alias MySQL deve existir antes da restauracao');
+});
