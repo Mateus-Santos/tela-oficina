@@ -4,7 +4,12 @@ set -Eeuo pipefail
 umask 077
 : "${RUNNER_TEMP:?}" "${GITHUB_SHA:?}" "${GITHUB_OUTPUT:?}"
 [[ "${GITHUB_EVENT_NAME:-}" == workflow_dispatch ]] || { echo 'EVENTO_PROIBIDO'; exit 10; }
-[[ "${GITHUB_REF:-}" == refs/heads/release/sos-20261202-pr173-p05-colaboradores ]] || { echo 'REF_PROIBIDA'; exit 10; }
+# O PR #174 foi integrado: permitir validacao no novo SHA da master.
+# Outras refs continuam proibidas; o workflow chama este script somente em modo validar.
+case "${GITHUB_REF:-}" in
+  refs/heads/master|refs/heads/release/sos-20261202-pr173-p05-colaboradores) ;;
+  *) echo 'REF_PROIBIDA'; exit 10 ;;
+esac
 [[ "$GITHUB_SHA" =~ ^[0-9a-f]{40}$ ]] || { echo 'SHA_INVALIDO'; exit 10; }
 for cmd in docker awk grep; do command -v "$cmd" >/dev/null || { echo "FALTA=$cmd" >&2; exit 11; }; done
 PIN='mysql:8.4.13.1@sha256:dda33f32f0a2dce4cdbf3ffc3ea4db2a99d8f3fa4f22ad41986995f5b9fa46e5'
