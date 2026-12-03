@@ -47,3 +47,14 @@ test('Dockerfiles antes vulneraveis agora nao-root; Sail sem APT recomendados',(
  assert.match(sup,/user=sail/);
  assert.doesNotMatch(sup,/^user=root$/m);
 });
+
+
+test('MySQL CI permite SHA master mergeado sem autorizar outras refs',()=>{
+ const s=read('scripts/security/construir_mysql_ci.sh');
+ assert.match(s,/GITHUB_EVENT_NAME/);
+ assert.match(s,/refs\/heads\/master\|refs\/heads\/release\/sos-20261202-pr173-p05-colaboradores/);
+ assert.match(s,/\*\) echo 'REF_PROIBIDA'; exit 10/);
+ const w=read('.github/workflows/deploy.yml');
+ assert.match(w,/name: Construir e testar MySQL CI isolado, sem gosu nem mysql-shell/);
+ assert.match(w,/if: inputs\.modo == 'validar'/);
+});
