@@ -2,10 +2,12 @@
 
 @section('content')
 
-<div class="container cadastro feux-moderno feux-veiculos-g16">
+<div class="container cadastro feux-moderno feux-veiculos-g16 sos-ds-page sos-ds-p03b">
 
     <x-list-header
-        title="LISTAR VEÍCULOS"
+        title="MODELOS DE VEÍCULOS"
+        eyebrow="Cadastros / Modelos"
+        description="Organize modelos por montadora; placas e responsáveis ficam em Veículos dos Clientes."
         icon="bi-car-front"
         create-route="veiculos.create"
         create-text="Novo Veículo"
@@ -26,6 +28,20 @@
         </div>
     @endif
 
+    <section class="sos-ds-metrics" aria-label="Indicadores do catálogo de veículos">
+        <x-sos-ds.metric label="Modelos encontrados" :value="number_format($veiculos->total(), 0, ',', '.')"
+            icon="bi-car-front" hint="Total considerando os filtros" />
+        <x-sos-ds.metric label="Nesta página" :value="$veiculos->count()"
+            icon="bi-list-ul" hint="Modelos listados agora" tone="info" />
+        <x-sos-ds.metric label="Filtros ativos"
+            :value="(int) request()->filled('veiculo') + (int) request()->filled('montadora')"
+            icon="bi-funnel" hint="Modelo e montadora" />
+    </section>
+    <section class="sos-ds-panel sos-ds-panel--filters" aria-label="Filtrar modelos">
+        <header class="sos-ds-panel__head">
+            <h2 class="sos-ds-panel__title">Encontrar modelo</h2>
+            <p class="sos-ds-panel__description">Pesquise o nome do modelo ou a montadora pelo filtro existente.</p>
+        </header>
     <x-filtros-container
         action="{{ route('veiculos.index') }}"
         id="filtros-veiculos"
@@ -98,6 +114,7 @@
 
         </div>
     </x-filtros-container>
+    </section>
 
     @php
         $possuiFiltros = request()->filled('veiculo') || request()->filled('montadora');
@@ -120,6 +137,11 @@
     @endif
 
     @if ($veiculos->isNotEmpty())
+        <section class="sos-ds-panel sos-ds-panel--results" aria-label="Resultados do catálogo">
+            <header class="sos-ds-panel__head">
+                <h2 class="sos-ds-panel__title">Modelos cadastrados</h2>
+                <p class="sos-ds-panel__description">Edição e exclusão continuam sujeitas às regras do sistema.</p>
+            </header>
 
         {{-- G16: a mesma consulta, as mesmas rotas e a mesma autorizacao Laravel. --}}
         <div class="feux-veiculos-g16__mobile d-lg-none" aria-label="Veículos encontrados">
@@ -226,6 +248,7 @@
             </div>
         @endif
 
+        </section>
     @endif
 
 </div>

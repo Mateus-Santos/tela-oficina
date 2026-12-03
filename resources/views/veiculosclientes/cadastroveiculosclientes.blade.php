@@ -8,13 +8,16 @@
 
 @section('content')
 
-<section class="container cadastro feux-moderno feux-vc-g19">
+<section class="container cadastro feux-moderno feux-vc-g19 sos-ds-page sos-ds-p03b">
 
-    <h1>
-        <i class="bi bi-car-front"></i>
-        CADASTRO DE VEÍCULO
-    </h1>
+    <x-list-header title="VINCULAR VEÍCULO A CLIENTES" icon="bi-car-front"
+        eyebrow="Relacionamento / Frota" description="Selecione os responsáveis, o modelo e os dados físicos antes de confirmar o vínculo." />
+    <div class="sos-ds-flow-guide" role="note">
+        <i class="bi bi-shield-check" aria-hidden="true"></i>
+        <p>Os responsáveis e modelos são selecionados nos controles oficiais. A gravação ocorre somente ao enviar o formulário.</p>
+    </div>
 
+    <section class="sos-ds-panel sos-ds-panel--form" aria-label="Dados do veículo vinculado">
     <form data-feux-form="true"
         action="{{ route('veiculosclientes.store') }}"
         method="POST"
@@ -22,7 +25,7 @@
 
         @csrf
 
-        {-- G19: atalhos do mesmo formulario, sem alterar o POST/PATCH oficial. --}
+        {{-- G19: atalhos do mesmo formulario, sem alterar o POST/PATCH oficial. --}}
         <div class="feux-vc-g19__toolbar" aria-label="Navegação pelo formulário">
             <nav class="feux-vc-g19__nav" aria-label="Seções do veículo">
                 <a href="#feux-vc-g19-responsaveis"><i class="bi bi-people" aria-hidden="true"></i> Responsáveis</a>
@@ -54,6 +57,7 @@
         </div>
 
     </form>
+    </section>
 
 </section>
 

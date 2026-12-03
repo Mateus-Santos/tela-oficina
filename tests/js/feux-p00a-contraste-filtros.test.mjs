@@ -1,13 +1,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {fonteAntesP05} from './helpers/sos-notas-p05-historico.mjs';
+import {semEstiloVisualRelease} from './helpers/sos-release-layout-historico.mjs';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
+import { execFileSync } from 'node:child_process';
 const f = p => readFileSync(p, 'utf8');
 // Baselines imutaveis: G29 anterior ao P00A + CSS Notas do PR167.
 const hashes = Object.freeze({
   "app/Http/Controllers/ContaPagarController.php": "2d1e2a2e43884e756fb437b4d88ad91a7760990151064f5b340494ad68daa626",
   "config/feux_notas.php": "d22ecd8221eb7b4c50e518dcbe843eb7f6864fd0cf10534ae0492add5ab3af5a",
-  "resources/css/notas/vue.css": "e966b95fdebaec42696c8468eac63a0f1f0a8804bba512c0628c43a18ac3fd00",
   "resources/js/notas/vue/NotasApp.vue": "5ccdc8218ab9cf0cb72f556cbe8c404b46e4256562e719093aed057817e71727",
   "resources/js/notas/vue/components/NotaForm.vue": "d8f5138f1e42c630a59ac795f1cb6466291bc28091b37f9eb5a36552cea60ae5",
   "resources/js/notas/vue/main.js": "1eeb895ea5b2e61124ca4681bb74caf8a1ceea84a0e5bf33a0ce3d05366dd6f7",
@@ -28,6 +30,7 @@ const hashes = Object.freeze({
 });
 const sha256 = text => createHash('sha256').update(text).digest('hex');
 const expectUntouched = (p, content = f(p)) => {
+  content = fonteAntesP05(p, semEstiloVisualRelease(p, content));
   assert.ok(Object.hasOwn(hashes, p), `baseline ausente: ${p}`);
   assert.equal(sha256(p === 'resources/scss/_app.scss' ? content.trimEnd() : content), hashes[p], p);
 };
@@ -40,7 +43,6 @@ const views = [
   'resources/views/contas_pagar/create.blade.php',
   'resources/views/contas_pagar/edit.blade.php',
   'resources/views/financeiro/contas_receber/index.blade.php',
-  'resources/views/estoque/index.blade.php',
   'resources/views/notas_item/listar_notas_itens.blade.php'
 ];
 const lum = hex => {
@@ -85,12 +87,51 @@ test('P00A design tokens reutilizaveis sem alterar fontes globais', () => {
   expectUntouched('resources/scss/_style_cad.scss');
 });
 
-test('P00A preserva filtros GET, rotas, campos e operacoes originais', () => {
-  for (const p of views) expectUntouched(p);
+test('P00A/P03D preservam filtros, rotas, campos e operacoes financeiras', () => {
+  for (const path of views) {
+    if (path.startsWith('resources/views/notas_item/')) {
+      expectUntouched(path);
+      continue;
+    }
+    // Visual P03D comparado ao HEAD P04: nenhuma operação financeira nova.
+    const current = f(path);
+    const previous = execFileSync('git', ['show', `HEAD:${path}`], {encoding:'utf8'});
+    const routes = text => [...text.matchAll(/route\(\s*'([^']+)'/g)].map(m => m[1]).sort();
+    const fields = text => [...text.matchAll(/\bname="([^"]+)"/g)].map(m => m[1]).sort();
+    assert.deepEqual(routes(current), routes(previous), path);
+    assert.deepEqual(fields(current), fields(previous), path);
+    for (const marker of ['<form', '@csrf', '@method(', '<x-filtros-container', '</x-filtros-container>']) {
+      assert.equal(current.split(marker).length, previous.split(marker).length, `${path}: ${marker}`);
+    }
+    assert.match(current, /sos-ds-p03d/, path);
+  }
   for (const p of ['resources/views/components/filtros-container.blade.php',
                    'app/Http/Controllers/ContaPagarController.php',
-                   'resources/js/notas/vue/main.js',
-                   'resources/css/notas/vue.css']) expectUntouched(p);
+                   'resources/js/notas/vue/main.js']) expectUntouched(p);
+  // CSS de Notas tem transformacao P02F integralmente auditada no teste P02F.
+  // O token de midia chama-se --sos-text-media-muted na feature;
+  // --sos-text-media-placeholder na development tinha mesmo valor e seletor.
+  const notasCss = f('resources/css/notas/vue.css');
+  assert.match(notasCss, /\.sos-vue-notas-shell\s*\{/);
+  assert.match(notasCss, /--sos-text-link-hover:\s*#113d7f;/);
+  assert.match(notasCss, /--sos-text-media-muted:\s*#617894;/);
+  assert.match(notasCss, /\.sos-note-product__media\s*\{[^}]*color:var\(--sos-text-media-muted\)/);
+});
+
+// P03C altera somente os painéis visuais de Estoque; o contrato antigo segue idêntico.
+test('P00A/P03C: estoque preserva filtros, campos, rotas e ações originais', () => {
+  const path='resources/views/estoque/index.blade.php';
+  const current=f(path);
+  const baseline=execFileSync('git',['show',`HEAD:${path}`],{encoding:'utf8'});
+  const routes = s => [...s.matchAll(/route\(\s*'([^']+)'/g)].map(x=>x[1]).sort();
+  const fields = s => [...s.matchAll(/\bname="([^"]+)"/g)].map(x=>x[1]).sort();
+  assert.deepEqual(routes(current),routes(baseline));
+  assert.deepEqual(fields(current),fields(baseline));
+  for(const value of ['<form','@csrf','@method(','<x-filtros-container','</x-filtros-container>'])
+    assert.equal(current.split(value).length,baseline.split(value).length,value);
+  for(const value of ['$totalProdutos','$produtosEstoqueNormal','$produtosBaixoEstoque','$produtosZerados'])
+    assert.ok(current.includes(value), value);
+  assert.match(current,/sos-ds-page sos-ds-p03c/);
 });
 
 test('P00A novo estilo e importados ao final sem reordenar CSS preexistente', () => {

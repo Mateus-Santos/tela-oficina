@@ -1,9 +1,9 @@
 @extends('layouts.layout')
 
 @section('content')
-<main class="container mt-5 py-5" style="min-height: 70vh;">
+<main class="container mt-5 py-5 sos-ds-portal sos-ds-portal--veiculos" style="min-height: 70vh;">
 
-    <header class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <header class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4 sos-ds-portal__hero">
         <div>
             <span class="small text-secondary text-uppercase fw-semibold">
                 Área do cliente
@@ -27,13 +27,15 @@
         @endif
     </header>
 
+    <x-portal-cliente-nav active="veiculos" />
+
     @if (session('success'))
         <div class="alert alert-success" role="status">
             {{ session('success') }}
         </div>
     @endif
 
-    <div class="card border-0 shadow-sm mb-4">
+    <div class="card border-0 shadow-sm mb-4 sos-ds-portal__filter">
         <div class="card-body">
             <form
                 method="GET"
@@ -82,6 +84,12 @@
 
     @else
 
+        <section class="sos-ds-portal__results" aria-labelledby="sos-portal-veiculos-resultados">
+        <div class="sos-ds-portal__section-heading">
+            <div><span class="sos-ds-portal__section-eyebrow">Resultado da pesquisa</span>
+            <h2 id="sos-portal-veiculos-resultados">Veículos encontrados</h2></div>
+            <p>{{ $veiculosclientes->total() }} registro(s) autorizado(s)</p>
+        </div>
         <div class="row g-3 mb-4">
             @foreach ($veiculosclientes as $item)
                 <div class="col-12 col-md-6 col-xl-4">
@@ -154,6 +162,7 @@
         <nav aria-label="Páginas dos meus veículos">
             {{ $veiculosclientes->links() }}
         </nav>
+    </section>
 
     @endif
 

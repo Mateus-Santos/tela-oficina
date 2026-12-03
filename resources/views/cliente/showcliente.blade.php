@@ -2,17 +2,21 @@
 
 @section('content')
 
-<div class="container cadastro feux-moderno feux-clientes-g18">
+<div class="container cadastro feux-moderno feux-clientes-g18 sos-ds-page sos-ds-p03b">
 
 {{-- Cabeçalho --}}
-<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+<div class="sos-ds-profile-hero d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <div class="sos-ds-profile-hero__intro">
+        <span class="sos-ds-heading__eyebrow">Relacionamento / Clientes</span>
 
     <h1 class="mb-0">
         <i class="bi bi-person"></i>
         FICHA DO CLIENTE
     </h1>
+        <p class="sos-ds-heading__description">Histórico cadastral, dados de contato e veículos associados.</p>
+    </div>
 
-    <div class="d-flex gap-1">
+    <div class="d-flex gap-2 flex-wrap sos-ds-profile-hero__actions">
 
         <a
             href="{{ route('clientes.edit', $cliente->id) }}"
@@ -43,7 +47,7 @@
 </nav>
 
 {{-- Resumo do cliente --}}
-<div id="feux-cliente-resumo" class="card mb-4">
+<div id="feux-cliente-resumo" class="card mb-4 sos-ds-panel">
 
     <div class="card-header">
 
@@ -103,7 +107,7 @@
     $cliente->loadMissing('veiculosClientes.veiculo.montadora');
     $veiculosVinculados = $cliente->veiculosClientes;
 @endphp
-<section class="card mb-4" aria-labelledby="fe05-veiculos-titulo" id="veiculos-vinculados">
+<section class="card mb-4 sos-ds-panel" aria-labelledby="fe05-veiculos-titulo" id="veiculos-vinculados">
     <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
         <h2 id="fe05-veiculos-titulo" class="h5 mb-0">
             <i class="bi bi-car-front me-1" aria-hidden="true"></i>

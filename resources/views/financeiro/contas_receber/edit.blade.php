@@ -2,13 +2,15 @@
 
 @section('content')
 
-<section class="container cadastro feux-moderno" data-feux-cr-g22>
+<section class="container cadastro feux-moderno sos-ds-page sos-ds-p03d sos-ds-p03d--form sos-ds-p03d--recebiveis" data-feux-cr-g22>
 
 
-<h1>
-    <i class="bi bi-cash-stack"></i>
-    EDITAR CONTA A RECEBER
-</h1>
+<x-list-header
+    title="EDITAR CONTA A RECEBER"
+    icon="bi-pencil-square"
+    eyebrow="Financeiro / Edição"
+    description="Revise dados e vencimento mantendo os controles oficiais de recebimento."
+/>
 
 {{-- Erros --}}
 @if ($errors->any())
@@ -29,7 +31,7 @@
 @endif
 
 {{-- G22: links internos sem nova rota nem envio financeiro adicional. --}}
-<nav class="feux-cr-g22__nav" aria-label="Campos da edição da conta a receber">
+<nav class="feux-cr-g22__nav sos-ds-p03d__nav" aria-label="Campos da edição da conta a receber">
     <a href="#cliente_id"><i class="bi bi-person" aria-hidden="true"></i> Cliente e nota</a>
     <a href="#categoria_financeira_id"><i class="bi bi-card-text" aria-hidden="true"></i> Dados financeiros</a>
     <a href="#data_vencimento"><i class="bi bi-calendar3" aria-hidden="true"></i> Vencimento</a>

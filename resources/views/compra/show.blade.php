@@ -82,24 +82,6 @@
     </div>
 @endif
 
-@php
-    $d04ValorLiquido = app(\App\Services\Compra\ValorDevidoCompra::class)
-        ->valorLiquidoCentavos($compra) / 100;
-    $d04Pendentes = $compra->devolucoes()
-        ->where('modalidade', 'documental')
-        ->where('status', 'efetivada')
-        ->where('situacao_financeira', 'pendente')->count();
-@endphp
-@if ($compra->devolucoes()->where('modalidade', 'documental')->exists())
-    <div class="alert alert-info text-start" role="status">
-        NF original: R$ {{ number_format((float) $compra->valor_total, 2, ',', '.') }} ·
-        Valor líquido reconhecido: <strong>R$ {{ number_format($d04ValorLiquido, 2, ',', '.') }}</strong>.
-        @if ($d04Pendentes > 0)
-            <strong class="text-danger">{{ $d04Pendentes }} devolução(ões) com abatimento financeiro PENDENTE.</strong>
-        @endif
-    </div>
-@endif
-
 @if (session('success'))
     <div class="alert alert-success">
         <i class="bi bi-check-circle"></i>
@@ -175,9 +157,6 @@
         @endif
     </div>
 </div>
-
-{{-- D01A: devolucoes com rastreabilidade, sem emissao fiscal ou conciliacao financeira --}}
-@include('compra.devolucoes.resumo')
 
 @if (auth()->user()?->isAdmin())
     <div class="mb-4">
@@ -1274,6 +1253,9 @@
         </div>
     </div>
 </div>
+
+{{-- D01A: devolucoes com rastreabilidade, sem emissao fiscal ou conciliacao financeira --}}
+@include('compra.devolucoes.resumo')
 
 </div>
 

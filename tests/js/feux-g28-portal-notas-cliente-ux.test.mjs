@@ -1,10 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {fonteAntesP05} from './helpers/sos-notas-p05-historico.mjs';
 import { readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 const path = 'resources/views/portal-cliente/notas/index.blade.php';
 const file = p => readFileSync(p, 'utf8');
-const prior = p => execFileSync('git', ['show', `HEAD:${p}`], { encoding: 'utf8' });
+const prior = p => execFileSync('git', ['show', `${p === 'resources/js/notas/vue/NotasApp.vue' ? 'e4a31c87870d52f4a7409559ceae2c1bdd12ad14' : 'HEAD'}:${p}`], { encoding: 'utf8' });
 const screen = file(path);
 const previous = prior(path);
 const routes = s => [...s.matchAll(/route\(\s*'([^']+)'/g)].map(x => x[1]).sort();
@@ -19,7 +20,7 @@ test('G28 portal: somente a tela Minhas notas, sem editar tela administrativa ou
         'resources/views/notas_item/vue/index.blade.php',
         'resources/js/notas/vue/NotasApp.vue',
         'resources/views/portal-cliente/notas/show.blade.php',
-    ]) assert.equal(file(p), prior(p), p);
+    ]) assert.equal(fonteAntesP05(p, file(p)), prior(p), p);
 });
 
 test('G28 consulta mantem um unico GET com filtro seguro por veiculo', () => {

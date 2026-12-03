@@ -1,7 +1,7 @@
 @extends('layouts.layout')
 
 @section('content')
-<main class="container mt-5 py-5" style="min-height: 70vh;">
+<main class="container mt-5 py-5 sos-ds-portal sos-ds-portal--form" style="min-height: 70vh;">
 
     @php
         $editando = $endereco !== null;
@@ -13,6 +13,8 @@
         ];
     @endphp
 
+    <x-portal-cliente-nav active="enderecos" />
+
     <a
         href="{{ route('cliente.enderecos.index') }}"
         class="btn btn-outline-secondary mb-4"
@@ -21,12 +23,14 @@
         Meus endereços
     </a>
 
-    <div class="card border-0 shadow-sm">
+    <div class="card border-0 shadow-sm sos-ds-portal__form-card">
         <div class="card-body p-4">
 
-            <h1 class="h3 fw-bold mb-4">
-                {{ $editando ? 'Editar endereço' : 'Cadastrar endereço' }}
-            </h1>
+            <header class="sos-ds-portal__form-heading">
+                <span class="sos-ds-portal__section-eyebrow">Meus endereços</span>
+                <h1 class="h3 fw-bold mb-2">{{ $editando ? 'Editar endereço' : 'Cadastrar endereço' }}</h1>
+                <p>Informe os dados utilizados no atendimento. Os campos obrigatórios estão indicados com *.</p>
+            </header>
 
             @if ($errors->any())
                 <div class="alert alert-danger" role="alert">

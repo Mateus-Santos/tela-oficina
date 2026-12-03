@@ -1,10 +1,8 @@
 @extends('layouts.layout')
 
 @section('content')
-<section class="container cadastro feux-moderno" data-feux-produtos-g24>
-    <h1>
-        <i class="bi bi-gear"></i> EDITAR PRODUTO
-    </h1>
+<section class="container cadastro feux-moderno sos-ds-page sos-ds-p03c sos-ds-p03c--form" data-feux-produtos-g24>
+    <x-list-header title="EDITAR PRODUTO" eyebrow="Catálogo / Edição" description="Revise dados, preços e aplicações. A atualização mantém os validadores e vínculos existentes." icon="bi-pencil-square" create-route="produtos.index" create-text="Voltar ao catálogo" create-icon="bi-arrow-left" />
 
     {{-- Erros --}}
     @if ($errors->any())
@@ -30,6 +28,8 @@
     </nav>
     <p class="feux-prod-g24__aviso" role="note">Confira códigos, preços, estoque, imagens e aplicações antes de salvar. Os controles Livewire e as validações Laravel permanecem os originais.</p>
 
+    <section class="sos-ds-panel sos-ds-panel--form" aria-label="Editar dados do produto">
+        <header class="sos-ds-panel__head"><h2 class="sos-ds-panel__title">Dados cadastrais</h2><p class="sos-ds-panel__description">A submissão PUT permanece no formulário Laravel original.</p></header>
     <form data-feux-form="true"
         id="form-produto"
         action="{{ route('produtos.update', $produto->id) }}"
@@ -49,6 +49,7 @@
             </button>
         </div>
     </form>
+    </section>
 </section>
 @endsection
 

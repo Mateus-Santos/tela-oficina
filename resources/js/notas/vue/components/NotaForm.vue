@@ -2,6 +2,7 @@
 import { ref, computed, watch, onMounted, onBeforeUnmount } from 'vue';
 import { ehReferenciaCatalogo, podeSelecionarProduto, precoProduto, statusEstoqueProduto, urlInternaSegura } from '../buscaProdutosParidade.mjs';
 import { distribuirDescontoCategoria, resumoCategoria } from '../descontoGeralNota.mjs';
+import { resumoFinanceiroNota, percentualAplicado } from '../resumoFinanceiroNota.mjs';
 import NotaProdutoMidia from './NotaProdutoMidia.vue';
 import { validarFormularioNota } from '../validarFormularioNota.mjs';
 import { interpretarOpcoesNota } from '../interpretarOpcoesNota.mjs';
@@ -24,7 +25,9 @@ const total = computed(() => form.value.itens.reduce((v, i) => v + Math.max(0, N
 const totalBruto = computed(() => form.value.itens.reduce((v, i) => v + Number(i.quantidade || 0) * Number(i.valor_unitario || 0), 0));
 const descontos = computed(() => form.value.itens.reduce((v, i) => v + Number(i.desconto || 0), 0));
 const descontoCategoria = ref('produto'), descontoModo = ref('valor'), descontoValor = ref(0), descontoAviso = ref('');
+const descontoPercentual = ref(0), descontoErro = ref(''), descontoDialog = ref(null);
 const resumoDesconto = computed(() => resumoCategoria(form.value.itens, descontoCategoria.value));
+const demonstrativo = computed(() => resumoFinanceiroNota(form.value.itens));
 const isEdit = computed(() => !!props.nota?.id);
 // Mesma regra do formulário legado: KM atual + distância = próxima troca.
 const diferencaTrocaOleo = computed({
@@ -73,7 +76,7 @@ watch(() => [form.value.cliente_id, form.value.veiculo_cliente_id], () => {
     if (tipoItem.value === 'os') invalidarBuscaItens();
 }, { flush: 'sync' });
 onMounted(async () => { await carregarSetores(); });
-onBeforeUnmount(() => { clearTimeout(clientTimer); clearTimeout(itemTimer); itemAbort?.abort(); ++clientToken; ++itemToken; ++vehicleToken; });
+onBeforeUnmount(() => { clearTimeout(clientTimer); clearTimeout(itemTimer); itemAbort?.abort(); ++clientToken; ++itemToken; ++vehicleToken; if (descontoDialog.value?.open) descontoDialog.value.close(); });
 async function fetchOpts(tipo, params = {}) {
     const url = new URL(`${props.api}/opcoes`, window.location.origin);
     url.searchParams.set('tipo', tipo);
@@ -243,14 +246,49 @@ function remover(index) {
     form.value.itens.splice(index, 1);
     avisoInclusaoItem.value = 'Item removido da Nota.';
 }
+function carregarDescontoAtual() {
+    const atual = resumoDesconto.value;
+    descontoValor.value = Number(atual.descontos.toFixed(2));
+    descontoPercentual.value = percentualAplicado(atual.bruto, atual.descontos);
+    descontoModo.value = 'valor'; // Abrir e reaplicar nao altera centavos por arredondamento percentual.
+    descontoErro.value = '';
+}
+function abrirDescontoGeral() {
+    carregarDescontoAtual();
+    if (descontoDialog.value && !descontoDialog.value.open) descontoDialog.value.showModal();
+}
+function fecharDescontoGeral() {
+    if (descontoDialog.value?.open) descontoDialog.value.close();
+    descontoErro.value = '';
+}
+function clicarFundoDesconto(event) {
+    if (event.target === descontoDialog.value) fecharDescontoGeral();
+}
+function editarDescontoValor() {
+    descontoModo.value = 'valor';
+    const n = Number(descontoValor.value);
+    descontoPercentual.value = Number.isFinite(n) ? percentualAplicado(resumoDesconto.value.bruto, n) : 0;
+}
+function editarDescontoPercentual() {
+    descontoModo.value = 'percentual';
+    const n = Number(descontoPercentual.value), bruto = resumoDesconto.value.bruto;
+    descontoValor.value = Number.isFinite(n) ? Math.round(bruto * n) / 100 : 0;
+}
 function aplicarDescontoGeral() {
-    erro.value = ''; descontoAviso.value = '';
+    erro.value = ''; descontoErro.value = ''; descontoAviso.value = '';
     try {
+        const valor = descontoModo.value === 'percentual' ? descontoPercentual.value : descontoValor.value;
+        const n = Number(valor), limite = descontoModo.value === 'percentual' ? 100 : resumoDesconto.value.bruto;
+        if (valor === '' || !Number.isFinite(n) || n < 0 || n > limite)
+            throw new Error(descontoModo.value === 'percentual'
+                ? 'O percentual deve estar entre 0% e 100%.'
+                : 'O desconto deve estar entre zero e o valor bruto da categoria.');
         form.value.itens = distribuirDescontoCategoria(form.value.itens,
-            descontoCategoria.value, descontoModo.value, descontoValor.value);
+            descontoCategoria.value, descontoModo.value, n);
         markDirty();
-        descontoAviso.value = 'Desconto distribuído entre os itens da categoria. Confira os valores antes de salvar.';
-    } catch (e) { erro.value = e.message; }
+        descontoAviso.value = 'Desconto atualizado na categoria. Salve a Nota para gravar a alteração.';
+        fecharDescontoGeral();
+    } catch (e) { descontoErro.value = e.message; }
 }
 function enviar() {
     erro.value = '';
@@ -410,30 +448,64 @@ function enviar() {
                 <span>Descontos dos itens: <strong>{{ money(descontos) }}</strong></span>
                 <span>Total da Nota: <strong>{{ money(total) }}</strong></span>
             </div>
+            <div class="sos-notas-breakdown" aria-label="Demonstrativo de peças, serviços e descontos">
+                <h4>Composição dos valores</h4>
+                <div class="sos-notas-breakdown__scroll"><table>
+                    <thead><tr><th scope="col">Categoria</th><th scope="col">Bruto</th><th scope="col">Desconto</th><th scope="col">% desc.</th><th scope="col">Líquido</th></tr></thead>
+                    <tbody>
+                        <tr><th scope="row">Peças</th><td>{{ money(demonstrativo.pecas.bruto) }}</td><td>{{ money(demonstrativo.pecas.desconto) }}</td><td>{{ demonstrativo.pecas.percentual.toFixed(2).replace('.', ',') }}%</td><td>{{ money(demonstrativo.pecas.liquido) }}</td></tr>
+                        <tr><th scope="row">Serviços</th><td>{{ money(demonstrativo.servicos.bruto) }}</td><td>{{ money(demonstrativo.servicos.desconto) }}</td><td>{{ demonstrativo.servicos.percentual.toFixed(2).replace('.', ',') }}%</td><td>{{ money(demonstrativo.servicos.liquido) }}</td></tr>
+                        <tr class="sos-notas-breakdown__total"><th scope="row">Total da Nota</th><td>{{ money(demonstrativo.total.bruto) }}</td><td>{{ money(demonstrativo.total.desconto) }}</td><td>{{ demonstrativo.total.percentual.toFixed(2).replace('.', ',') }}%</td><td>{{ money(demonstrativo.total.liquido) }}</td></tr>
+                    </tbody>
+                </table></div>
+            </div>
         </section>
         <section class="sos-form-section sos-discount-parity" aria-label="Gerenciar desconto geral">
             <h3><i class="bi bi-percent" aria-hidden="true"/> Desconto geral</h3>
-            <p class="sos-field__hint">Aplica o desconto proporcionalmente aos itens da categoria, como no formulário legado. Substitui os descontos individuais dessa categoria; os demais itens são preservados.</p>
-            <div class="sos-form-grid">
-                <label class="sos-field">Categoria
-                    <select v-model="descontoCategoria" :disabled="loading"><option value="produto">Peças</option><option value="os">Serviços / O.S.</option></select>
-                </label>
-                <label class="sos-field">Modalidade
-                    <select v-model="descontoModo" :disabled="loading"><option value="valor">Valor em reais (R$)</option><option value="percentual">Percentual (%)</option></select>
-                </label>
-                <label class="sos-field">{{ descontoModo === 'percentual' ? 'Percentual (%)' : 'Valor (R$)' }}
-                    <input v-model.number="descontoValor" type="number" min="0" :max="descontoModo==='percentual'?100:undefined" step="0.01" :disabled="loading" />
-                </label>
-                <div class="sos-discount-parity__summary" role="status">
-                    <span>{{ resumoDesconto.quantidade }} item(ns) · Subtotal {{ money(resumoDesconto.bruto) }}</span>
-                    <strong>Desconto atual: {{ money(resumoDesconto.descontos) }}</strong>
-                </div>
+            <p class="sos-field__hint">Abra a janela para conferir ou alterar o desconto aplicado em peças ou serviços. Os valores salvos aparecem preenchidos, tanto em R$ quanto em %.</p>
+            <div class="sos-discount-parity__summary">
+                <span>Peças: {{ money(demonstrativo.pecas.desconto) }} ({{ demonstrativo.pecas.percentual.toFixed(2).replace('.', ',') }}%)</span>
+                <span>Serviços: {{ money(demonstrativo.servicos.desconto) }} ({{ demonstrativo.servicos.percentual.toFixed(2).replace('.', ',') }}%)</span>
             </div>
-            <button type="button" class="sos-btn sos-btn--secondary" :disabled="loading || !resumoDesconto.quantidade" @click="aplicarDescontoGeral">
-                <i class="bi bi-check2-circle" aria-hidden="true"/> Aplicar desconto na categoria
+            <button type="button" class="sos-btn sos-btn--secondary" :disabled="loading || !form.itens.length" @click="abrirDescontoGeral">
+                <i class="bi bi-percent" aria-hidden="true"/> Abrir popup de desconto geral
             </button>
             <p v-if="descontoAviso" class="sos-field__hint" role="status">{{ descontoAviso }}</p>
         </section>
 
     </form>
+    <dialog ref="descontoDialog" class="sos-discount-dialog" aria-label="Desconto geral da Nota" @cancel.prevent="fecharDescontoGeral" @click="clicarFundoDesconto">
+        <div class="sos-discount-dialog__inner">
+            <header class="sos-discount-dialog__head">
+                <div><span class="sos-label">CENTRAL DE NOTAS</span><h3>Desconto geral</h3></div>
+                <button type="button" class="sos-icon-button" aria-label="Fechar desconto geral" @click="fecharDescontoGeral"><i class="bi bi-x-lg"/></button>
+            </header>
+            <p class="sos-field__hint">O desconto já aplicado é recuperado dos itens desta categoria. Ao alterar R$ ou %, o outro campo apresenta a equivalência. A alteração só é gravada ao salvar a Nota.</p>
+            <div class="sos-form-grid">
+                <label class="sos-field">Aplicar em
+                    <select v-model="descontoCategoria" @change="carregarDescontoAtual" :disabled="loading"><option value="produto">Peças</option><option value="os">Serviços / O.S.</option></select>
+                </label>
+                <div class="sos-discount-parity__summary" role="status">
+                    <span>{{ resumoDesconto.quantidade }} item(ns) · Bruto {{ money(resumoDesconto.bruto) }}</span>
+                    <strong>Desconto aplicado: {{ money(resumoDesconto.descontos) }} ({{ percentualAplicado(resumoDesconto.bruto, resumoDesconto.descontos).toFixed(2).replace('.', ',') }}%)</strong>
+                </div>
+                <label class="sos-field">Desconto (R$)
+                    <input v-model.number="descontoValor" type="number" min="0" :max="resumoDesconto.bruto" step="0.01" @input="editarDescontoValor" :disabled="loading || !resumoDesconto.quantidade" />
+                </label>
+                <label class="sos-field">Desconto (%)
+                    <input v-model.number="descontoPercentual" type="number" min="0" max="100" step="any" @input="editarDescontoPercentual" :disabled="loading || !resumoDesconto.quantidade" />
+                </label>
+            </div>
+            <div class="sos-discount-dialog__preview" aria-live="polite">
+                <span>Bruto: <strong>{{ money(resumoDesconto.bruto) }}</strong></span>
+                <span>Desconto proposto: <strong>{{ money(descontoValor) }}</strong></span>
+                <span>Líquido estimado: <strong>{{ money(resumoDesconto.bruto - descontoValor) }}</strong></span>
+            </div>
+            <p v-if="descontoErro" class="sos-alert sos-alert--error" role="alert">{{ descontoErro }}</p>
+            <div class="sos-modal-actions">
+                <button class="sos-btn sos-btn--quiet" type="button" @click="fecharDescontoGeral">Cancelar</button>
+                <button class="sos-btn sos-btn--primary" type="button" :disabled="loading || !resumoDesconto.quantidade" @click="aplicarDescontoGeral">Aplicar desconto na categoria</button>
+            </div>
+        </div>
+    </dialog>
 </template>

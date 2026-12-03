@@ -35,6 +35,9 @@
             </div>
         @endif
 
+        {{-- P01B: Vue so substitui o formulario apos montar com sucesso; fallback nativo permanece. --}}
+        <div data-feux-perfil-vue hidden></div>
+
         <form
             action="{{ route('perfil.update') }}"
             method="POST"
@@ -231,4 +234,5 @@
 
 @section('scripts')
     @vite(['resources/js/cadUser.js'])
+    @vite('resources/js/perfil/vue/main.js')
 @endsection

@@ -1,0 +1,73 @@
+/* FEUX_FONTES_COLABORADORES_20261202_V1
+ * Formulários legíveis sobre fundos claros; não altera cabeçalhos escuros,
+ * status, nem a identidade visual amarela usada na marca.
+ * Carregado depois do bundle principal para corrigir a cascata histórica.
+ */
+.cadastro.feux-moderno :is(.form-label,.form-check-label,.filtros-container__label),
+.cadastro.feux-moderno .filtros-container label,
+.cadastro.feux-moderno .campos label,
+.cadastro.feux-moderno :is(.sos-socios-s12__form,.sos-socios-s12__native) label,
+.cadastro:not(.feux-moderno) :is(.form-label,.form-check-label,.filtros-container__label),
+.cadastro:not(.feux-moderno) .campos label {
+  color: #243449 !important;
+  font-family: "Open Sans", system-ui, -apple-system, "Segoe UI", sans-serif !important;
+  font-size: .94rem;
+  font-weight: 650 !important;
+  line-height: 1.45;
+  letter-spacing: normal !important;
+  text-shadow: none !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  opacity: 1;
+}
+.cadastro.feux-moderno :is(.form-label,.form-check-label,.filtros-container__label),
+.cadastro.feux-moderno .filtros-container label,
+.cadastro.feux-moderno .campos label,
+.cadastro.feux-moderno :is(.sos-socios-s12__form,.sos-socios-s12__native) label {
+  background-color: transparent !important;
+}
+/* Nas telas legadas o fundo tem imagem: a tarja clara preserva contraste. */
+.cadastro:not(.feux-moderno) :is(.form-label,.form-check-label,.filtros-container__label),
+.cadastro:not(.feux-moderno) .campos label {
+  background-color: #f4f8fd !important;
+  border-radius: .4rem;
+}
+.cadastro.feux-moderno :is(.form-control,.form-select),
+.cadastro:not(.feux-moderno) .campos :is(.form-control,.form-select) {
+  color: #243449;
+  font-family: "Open Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+/* Atalho 'Contas a receber': mesmo estado neutro das outras abas. */
+.cadastro.feux-moderno.sos-socios .sos-socios__quicknav .sos-socios__quicknav-link--primary {
+  color: #1a4c79 !important;
+  background: #f7fbff !important;
+  border-color: #d1dfed !important;
+}
+.cadastro.feux-moderno.sos-socios .sos-socios__quicknav .sos-socios__quicknav-link--primary:hover {
+  color: #173e66 !important;
+  background: #e9f3fe !important;
+  border-color: #a8c8e5 !important;
+}
+.cadastro.feux-moderno.sos-socios .sos-socios__quicknav .sos-socios__quicknav-link--primary:focus-visible,
+.cadastro.feux-colaboradores .feux-colaborador-acoes :is(a,button):focus-visible {
+  outline: 3px solid #1855ad !important;
+  outline-offset: 2px;
+}
+.cadastro.feux-colaboradores td.feux-colaborador-acoes {
+  display: table-cell; white-space: normal; vertical-align: middle;
+}
+.cadastro.feux-colaboradores .feux-colaborador-acoes :is(a,form) {
+  display: inline-flex; align-items: center; margin: .2rem .35rem .2rem 0;
+}
+.cadastro.feux-colaboradores .feux-colaborador-acoes form button { width: 100%; }
+.cadastro.feux-colaboradores .feux-colaborador-acoes .btn {
+  min-height: 2.5rem; white-space: normal; text-align: center;
+}
+.cadastro.feux-colaboradores .feux-colaborador-descricao {
+  color: #3d5369; background: #f0f6fc; border-left: 3px solid #1855ad;
+  padding: .75rem 1rem; margin-bottom: 1rem;
+}
+@media (max-width: 767px) {
+ .cadastro.feux-colaboradores .feux-colaborador-acoes :is(a,form) { width: 100%; justify-content: center; }
+ .cadastro.feux-colaboradores .feux-colaborador-acoes button { width: 100%; }
+}

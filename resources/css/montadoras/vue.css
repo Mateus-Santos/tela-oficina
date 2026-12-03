@@ -1,0 +1,44 @@
+/* VUE-P01A: CSS exclusivo das tres telas Vue Montadoras, sem regras globais. */
+.cadastro .sos-montadoras-vue {
+  --sos-vue-text: var(--sos-ui-text, #243449);
+  --sos-vue-muted: var(--sos-ui-muted, #526170);
+  --sos-vue-border: #cbd6e3;
+  --sos-vue-surface: #fff;
+  color: var(--sos-vue-text);
+  font-family: var(--sos-ui-font-body, "Open Sans", system-ui, sans-serif);
+  min-width: 0;
+}
+.cadastro .sos-montadoras-vue .sos-montadoras {background:#f7f9fc; border:1px solid var(--sos-vue-border); border-radius:16px; padding:clamp(16px,3vw,30px);}
+.cadastro .sos-montadoras-vue .sos-montadoras__header {display:flex;align-items:flex-start;justify-content:space-between;gap:18px;flex-wrap:wrap;margin-bottom:22px;}
+.cadastro .sos-montadoras-vue :is(h1,h2,label) {color:var(--sos-vue-text) !important; background:transparent !important; text-shadow:none !important; box-shadow:none !important;}
+.cadastro .sos-montadoras-vue h1 {font-family:var(--sos-ui-font-heading,"Jost",sans-serif);font-size:clamp(24px,2.6vw,32px);font-weight:700;line-height:1.25;margin:0 0 7px;}
+.cadastro .sos-montadoras-vue h2 {font-size:20px;font-weight:650;line-height:1.35;margin:6px 0 18px;}
+.cadastro .sos-montadoras-vue p {color:var(--sos-vue-muted);line-height:1.5;margin:0 0 12px;}
+.cadastro .sos-montadoras-vue .sos-montadoras__eyebrow {font-size:14px;font-weight:700;color:var(--sos-vue-muted);letter-spacing:.06em;text-transform:uppercase;margin:0 0 4px;}
+.cadastro .sos-montadoras-vue label {font-size:16px;font-weight:600;line-height:1.5;display:block;margin-bottom:7px;}
+.cadastro .sos-montadoras-vue .sos-montadoras__search,.cadastro .sos-montadoras-vue .sos-montadoras__form {background:#fff;border:1px solid var(--sos-vue-border);border-radius:14px;padding:18px;margin-bottom:18px;}
+.cadastro .sos-montadoras-vue .sos-montadoras__search-row {display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.cadastro .sos-montadoras-vue .sos-montadoras__search-row input {flex:1 1 250px;min-width:0;}
+.cadastro .sos-montadoras-vue :is(.form-control,.btn) {font-family:var(--sos-ui-font-body,"Open Sans",sans-serif);font-size:16px;min-height:44px;line-height:1.5;}
+.cadastro .sos-montadoras-vue .form-control {color:#1b293b;border:1px solid #8da2bb;background:#fff;}
+.cadastro .sos-montadoras-vue .form-control::placeholder {color:var(--sos-vue-muted);opacity:1;}
+.cadastro .sos-montadoras-vue :is(a,button,input):focus-visible {outline:3px solid #1855ad;outline-offset:2px;}
+.cadastro .sos-montadoras-vue .sos-montadoras__summary {display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:#fff;border:1px solid var(--sos-vue-border);border-radius:12px;padding:12px 15px;font-weight:600;margin-bottom:16px;}
+.cadastro .sos-montadoras-vue .sos-montadoras__filter-chip {color:#1855ad;font-size:14px;}
+.cadastro .sos-montadoras-vue .sos-montadoras__mobile {display:grid;gap:12px;}
+.cadastro .sos-montadoras-vue .sos-montadoras__card {background:#fff;border:1px solid var(--sos-vue-border);border-radius:12px;padding:16px;overflow-wrap:anywhere;}
+.cadastro .sos-montadoras-vue .sos-montadoras__actions {display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.cadastro .sos-montadoras-vue .sos-montadoras__actions form {margin:0;display:flex;}
+.cadastro .sos-montadoras-vue .sos-montadoras__actions--end {justify-content:flex-end;margin-top:20px;}
+.cadastro .sos-montadoras-vue .sos-montadoras__table {background:#fff;}
+.cadastro .sos-montadoras-vue .sos-montadoras__table th,.cadastro .sos-montadoras-vue .sos-montadoras__table td {color:var(--sos-vue-text);vertical-align:middle;}
+.cadastro .sos-montadoras-vue .sos-montadoras__footer {display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;border-top:1px solid var(--sos-vue-border);padding-top:16px;margin-top:20px;}
+.cadastro .sos-montadoras-vue .sos-montadoras__footer p {font-size:14px;}
+.cadastro .sos-montadoras-vue .sos-montadoras__muted {display:block;font-size:14px;color:var(--sos-vue-muted);line-height:1.5;}
+.cadastro .sos-montadoras-vue .sos-montadoras__field {max-width:680px;}
+.cadastro .sos-montadoras-vue [aria-invalid="true"] {border-color:#a72735;}
+#sos-montadoras-pagination:not([hidden]) {margin-top:16px;}
+@media(max-width:767.98px){
+  .cadastro .sos-montadoras-vue .sos-montadoras__search-row > :is(.btn,.form-control) {flex:1 1 100%;width:100%;}
+  .cadastro .sos-montadoras-vue .sos-montadoras__actions--end > .btn {flex:1 1 150px;}
+}

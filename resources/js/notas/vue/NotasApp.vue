@@ -2,6 +2,7 @@
 import { ref, reactive, computed, nextTick, watch, onMounted, onBeforeUnmount } from 'vue';
 import { reconciliarEtapaNota } from './reconciliarEtapaNota.js';
 import UiModal from '../../components/sos/UiModal.vue';
+import { resumoFinanceiroNota } from './resumoFinanceiroNota.mjs';
 import UiFilterDrawer from '../../components/sos/UiFilterDrawer.vue';
 import NotaCard from './components/NotaCard.vue';
 import NotaForm from './components/NotaForm.vue';
@@ -58,6 +59,7 @@ function removerParcela(index) {
 }
 const filtroCount = computed(() => [filtros.etapa_id, filtros.cliente, filtros.placa, filtros.item_tipo !== 'todos' ? filtros.item_tipo : '', filtros.status === 'Todos' && filtros.incluir_canceladas === '1' ? 'canceladas' : ''].filter(Boolean).length);
 const money = n => Number(n ?? 0).toLocaleString('pt-BR', { style:'currency', currency:'BRL' });
+const discriminacaoNota = computed(() => resumoFinanceiroNota(detalhes.value?.itens || []));
 const numbers = n => Number(n ?? 0).toLocaleString('pt-BR');
 const viewGrupos = computed(() => {
     const result = etapas.value.map(e => ({ id: String(e.id), etapa:e, notas:notas.value.filter(n => String(n.etapa_id) === String(e.id)) }));
@@ -589,10 +591,18 @@ onBeforeUnmount(() => { ++boardGeneration; ++detailGeneration; ++batchGeneration
                     <NotaItemDetalhe v-for="i in detalhes.itens" :key="i.id" :item="i" :money="money" :numbers="numbers" />
                 </div>
                 <p v-if="!detalhes.itens.length" class="sos-empty">Nenhum item.</p>
-                <div v-if="Number(detalhes.desconto)>0" class="sos-detail__discounts" aria-label="Subtotal e descontos da Nota">
-                    <span>Subtotal: {{ money(detalhes.subtotal) }}</span>
-                    <strong>Descontos: −{{ money(detalhes.desconto) }}</strong>
-                </div>
+                <section class="sos-notas-breakdown" aria-label="Composição de valores e descontos da Nota">
+                    <h3>Resumo de peças, serviços e descontos</h3>
+                    <div class="sos-notas-breakdown__scroll"><table>
+                        <thead><tr><th scope="col">Categoria</th><th scope="col">Bruto</th><th scope="col">Desconto</th><th scope="col">% desc.</th><th scope="col">Líquido</th></tr></thead>
+                        <tbody>
+                            <tr><th scope="row">Peças</th><td>{{ money(discriminacaoNota.pecas.bruto) }}</td><td>{{ money(discriminacaoNota.pecas.desconto) }}</td><td>{{ discriminacaoNota.pecas.percentual.toFixed(2).replace('.', ',') }}%</td><td>{{ money(discriminacaoNota.pecas.liquido) }}</td></tr>
+                            <tr><th scope="row">Serviços</th><td>{{ money(discriminacaoNota.servicos.bruto) }}</td><td>{{ money(discriminacaoNota.servicos.desconto) }}</td><td>{{ discriminacaoNota.servicos.percentual.toFixed(2).replace('.', ',') }}%</td><td>{{ money(discriminacaoNota.servicos.liquido) }}</td></tr>
+                            <tr class="sos-notas-breakdown__total"><th scope="row">Total da Nota</th><td>{{ money(discriminacaoNota.total.bruto) }}</td><td>{{ money(discriminacaoNota.total.desconto) }}</td><td>{{ discriminacaoNota.total.percentual.toFixed(2).replace('.', ',') }}%</td><td>{{ money(discriminacaoNota.total.liquido) }}</td></tr>
+                        </tbody>
+                    </table></div>
+                    <p class="sos-notas-breakdown__source">Total de desconto aplicado sobre o bruto da Nota: <strong>{{ discriminacaoNota.total.percentual.toFixed(2).replace('.', ',') }}%</strong> ({{ money(discriminacaoNota.total.desconto) }}). Total oficial salvo: {{ money(detalhes.total) }}.</p>
+                </section>
                 <div class="sos-detail__total"><span>Total da Nota</span><strong>{{ money(detalhes.total) }}</strong></div>
                 <section v-if="detalhes.observacoes" class="sos-detail__observations">
                     <h3>Observações</h3><p>{{ detalhes.observacoes }}</p>

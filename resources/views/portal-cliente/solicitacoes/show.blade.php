@@ -1,9 +1,11 @@
 @extends('layouts.layout')
 
 @section('content')
-<main class="container mt-5 py-5" style="min-height: 70vh;">
+<main class="container mt-5 py-5 sos-ds-portal sos-ds-portal--detail" style="min-height: 70vh;">
+    <x-portal-cliente-nav active="solicitacoes" />
+
     <a href="{{ route('cliente.solicitacoes.index') }}" class="btn btn-outline-secondary mb-4">Voltar às solicitações</a>
-    <article class="card border-0 shadow-sm">
+    <article class="card border-0 shadow-sm sos-ds-portal__detail-card">
         <div class="card-body p-4">
             <h1 class="h3">Solicitação {{ $solicitacao->protocolo }}</h1>
             <p class="text-secondary small">Recebida em {{ $solicitacao->created_at?->format('d/m/Y H:i') ?? '-' }}</p>

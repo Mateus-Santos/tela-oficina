@@ -1,0 +1,121 @@
+/* FEUX P03C — catálogo, estoque físico e histórico.
+   Aplicação estritamente opt-in: não altera compras, contas, notas, nem o portal.
+   O DS P03A é a base; aqui estão somente os padrões operacionais destas telas. */
+.cadastro.feux-moderno.sos-ds-page.sos-ds-p03c {
+    --sos-ds-catalog-quiet: #eaf3fd;
+    --sos-ds-catalog-alert: #fff4df;
+    --sos-ds-catalog-ok: #e7f6ef;
+
+    min-width: 0;
+    .sos-ds-heading__eyebrow { color: #c6dcf4; }
+    .sos-ds-metrics { margin: 0 0 1.1rem; }
+    .sos-ds-metric--info { background: var(--sos-ds-surface-alt); }
+    .sos-ds-panel--filters { padding-bottom: clamp(.85rem,2vw,1.3rem); }
+    .sos-ds-panel--results { min-width: 0; }
+    .sos-ds-panel__head { max-width: 70ch; }
+    .sos-ds-panel--results > :is(.alert,.feux-est-g26__contagem,.feux-mov-g25__resumo) {
+        margin-top: .75rem;
+    }
+    :is(.feux-prod-g24__nav,.feux-est-g26__nav,.feux-mov-g25__nav) {
+        display: flex; flex-wrap: wrap; align-items: center; gap: .5rem;
+        padding: .65rem; margin: 0 0 1rem;
+        border: 1px solid var(--sos-ds-border);
+        border-radius: var(--sos-ds-radius-md);
+        background: #fff; box-shadow: var(--sos-ds-shadow);
+        a {
+            display: inline-flex; align-items: center; gap: .4rem;
+            background: transparent; border: 1px solid transparent;
+            padding: .55rem .8rem; min-height: 2.75rem;
+            color: var(--sos-ds-accent); border-radius: var(--sos-ds-radius-sm);
+            font-weight: 750; text-decoration: none;
+            &:hover { background: var(--sos-ds-catalog-quiet); color: var(--sos-ds-accent-hover); }
+        }
+    }
+    :is(.feux-prod-g24__aviso,.feux-est-g26__aviso,.feux-mov-g25__aviso) {
+        margin: 0 0 1.05rem; border: 1px solid #b9d1ec;
+        border-inline-start: 4px solid var(--sos-ds-accent);
+        border-radius: var(--sos-ds-radius-sm); padding: .8rem 1rem;
+        background: var(--sos-ds-catalog-quiet); color: #234668; line-height: 1.55;
+    }
+    :is(.produto-container,.feux-est-g26__form-card,.card) { min-width: 0; }
+    :is(.btn,.form-control,.form-select,.filtros-container__input,.filtros-container__select,a,button):focus-visible {
+        outline: 3px solid var(--sos-ds-focus); outline-offset: 3px;
+    }
+    .sos-ds-panel--form :is(input:not([type="checkbox"]):not([type="radio"]),select,textarea) {
+        max-width: 100%;
+    }
+    .sos-ds-panel--form :is(.form-control,.form-select) {
+        border-radius: var(--sos-ds-radius-sm); border-color: var(--sos-ds-border-strong);
+    }
+    .sos-ds-panel--form :is(.form-label,label) { line-height: 1.5; }
+    .sos-ds-panel--form :is(.btn,button[type="submit"]) { min-height: 2.75rem; }
+    .sos-ds-panel--form .feux-est-g26__form-card {
+        border: 0; box-shadow: none; background: transparent;
+        .card-body { padding: 0; }
+    }
+    .sos-ds-panel--results .pagination { flex-wrap: wrap; justify-content: center; }
+    .sos-ds-panel--results .table-responsive { max-width: 100%; }
+    .sos-ds-panel--results .table thead th { color: var(--sos-ds-ink); }
+    :is(.feux-prod-g24__anchor,.feux-est-g26__ancora,.feux-mov-g25__ancora) { scroll-margin-top: 8rem; }
+}
+.cadastro.feux-moderno.sos-ds-page.sos-ds-p03c--products {
+    .sos-ds-panel--results > .produto-container {
+        border: 1px solid var(--sos-ds-border);
+        border-radius: var(--sos-ds-radius-md);
+        box-shadow: 0 3px 12px rgba(23,43,69,.045);
+        background: #fff; overflow: hidden;
+        transition: border-color .15s ease, box-shadow .15s ease;
+        &:hover { border-color: #8eb2dc; box-shadow: var(--sos-ds-shadow); }
+    }
+    .produto-cabecalho { background: var(--sos-ds-surface-alt); }
+    .produto-acoes :is(a,button) { min-height: 2.75rem; }
+    .produto-metricas { min-width: 0; }
+    .sos-ds-panel--results .alert { margin-top: .75rem; }
+}
+.cadastro.feux-moderno.sos-ds-page.sos-ds-p03c--stock {
+    .sos-ds-p03c-kpis { margin-bottom: 1rem; }
+    .sos-ds-p03c-kpis .row { margin-bottom: 0 !important; }
+    .sos-ds-p03c-kpis .card {
+        border: 1px solid var(--sos-ds-border);
+        border-radius: var(--sos-ds-radius-md);
+        background: var(--sos-ds-surface); box-shadow: var(--sos-ds-shadow);
+    }
+    .sos-ds-p03c-kpis .card-body { padding: 1.15rem; }
+    .sos-ds-p03c-kpis :is(.fs-4,.fw-bold) { color: var(--sos-ds-ink); }
+    .feux-est-g26__contagem { background: var(--sos-ds-surface-alt); border-color: var(--sos-ds-border); }
+    .feux-est-g26__tabela { border-radius: var(--sos-ds-radius-md); }
+    .feux-est-g26__table :is(td,th) { vertical-align: middle; }
+}
+.cadastro.feux-moderno.sos-ds-page.sos-ds-p03c--movements {
+    .feux-mov-g25__resumo { background: var(--sos-ds-surface-alt); border-color: var(--sos-ds-border); }
+    .feux-mov-g25__tabela { border-radius: var(--sos-ds-radius-md); }
+    .feux-mov-g25__table :is(td,th) { vertical-align: middle; }
+}
+.cadastro.feux-moderno.sos-ds-page.sos-ds-p03c--detail {
+    .sos-ds-product-hero__frame {
+        margin: 0 0 1.15rem; padding: clamp(1rem,2.4vw,1.65rem);
+        border: 1px solid #304f71; border-radius: var(--sos-ds-radius-lg);
+        background: linear-gradient(125deg,#172a43,#234f78); color: #fff;
+        box-shadow: var(--sos-ds-shadow);
+        > div { margin-bottom: 0 !important; }
+        h1 { color: #fff; background: none; box-shadow: none; padding: 0; border: 0;
+            font-size: clamp(1.4rem,2.6vw,2rem); line-height: 1.25; }
+        .text-body-secondary { color: #d8e7f9 !important; }
+        .btn-secondary { background: #fff; color: #173857; border-color: #fff; }
+    }
+    > .card { border: 1px solid var(--sos-ds-border); border-radius: var(--sos-ds-radius-lg); box-shadow: var(--sos-ds-shadow); }
+}
+@media(max-width:767.98px) {
+    .cadastro.feux-moderno.sos-ds-page.sos-ds-p03c {
+        :is(.feux-prod-g24__nav,.feux-est-g26__nav,.feux-mov-g25__nav) a { flex: 1 1 auto; justify-content: center; }
+        .sos-ds-panel--filters .filtros-container { padding: .75rem; }
+        .sos-ds-panel--results .table { min-width: 0; }
+        .sos-ds-panel--results .produto-acoes { gap: .55rem; }
+    }
+    .cadastro.feux-moderno.sos-ds-page.sos-ds-p03c--detail .sos-ds-product-hero__frame > div {
+        align-items: flex-start !important;
+    }
+}
+@media(prefers-reduced-motion:reduce) {
+    .cadastro.feux-moderno.sos-ds-page.sos-ds-p03c * { transition-duration: .01ms !important; scroll-behavior: auto; }
+}

@@ -2,21 +2,17 @@
 
 @section('content')
 
-<section class="container cadastro feux-moderno" data-feux-produtos-g24>
+<section class="container cadastro feux-moderno sos-ds-page sos-ds-p03c sos-ds-p03c--form" data-feux-produtos-g24>
 
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <h1 class="mb-0">
-            <i class="bi bi-box-seam"></i>
-            CADASTRO DE PRODUTO
-        </h1>
-
-        <a
-            href="{{ route('produtos.index') }}"
-            class="btn btn-secondary"
-        >
-            <i class="bi bi-arrow-left"></i>
-            Voltar
-        </a>
+    <div class="sos-ds-product-hero__frame">
+        <span class="sos-ds-heading__eyebrow">Catálogo / Cadastro</span>
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div>
+                <h1 class="mb-1"><i class="bi bi-box-seam" aria-hidden="true"></i> NOVO PRODUTO</h1>
+                <p class="sos-ds-heading__description mb-0">Cadastre a peça, confira os vínculos e revise os dados antes de salvar.</p>
+            </div>
+            <a href="{{ route('produtos.index') }}" class="btn btn-secondary"><i class="bi bi-arrow-left" aria-hidden="true"></i> Voltar ao catálogo</a>
+        </div>
     </div>
 
     {{-- Erros --}}
@@ -49,6 +45,8 @@
     </nav>
     <p class="feux-prod-g24__aviso" role="note">Confira códigos, preços, estoque, imagens e aplicações antes de salvar. Os controles Livewire e as validações Laravel permanecem os originais.</p>
 
+    <section class="sos-ds-panel sos-ds-panel--form" aria-label="Dados do novo produto">
+        <header class="sos-ds-panel__head"><h2 class="sos-ds-panel__title">Dados e aplicações</h2><p class="sos-ds-panel__description">O formulário Livewire original continua responsável pelos campos.</p></header>
     <form data-feux-form="true"
         id="form-produto"
         action="{{ route('produtos.store') }}"
@@ -77,6 +75,7 @@
             </button>
         </div>
     </form>
+    </section>
 
 </section>
 

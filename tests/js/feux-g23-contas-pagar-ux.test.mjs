@@ -11,7 +11,7 @@ const routeNames=s=>[...new Set([...s.matchAll(/route\(\s*'([^']+)'/g)].map(x=>x
 const fields=s=>[...s.matchAll(/\bname="([^"]+)"/g)].map(x=>x[1]).sort();
 
 test('G23 escopo restrito a quatro telas e import SCSS unico',()=>{
- for(const p of views){assert.match(read(p),/class="container cadastro feux-moderno" data-feux-cp-g23/);}
+ for(const p of views){assert.match(read(p),/class="container cadastro feux-moderno sos-ds-page sos-ds-p03d [^"]+" data-feux-cp-g23/);}
  const app=read('resources/scss/_app.scss');
  assert.equal(count(app,"@use './_feux_contas_pagar_g23.scss';"),1);
 });

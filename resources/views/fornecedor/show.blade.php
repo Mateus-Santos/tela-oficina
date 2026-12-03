@@ -2,10 +2,12 @@
 
 @section('content')
 
-<div class="container cadastro feux-moderno feux-forn-g20">
+<div class="container cadastro feux-moderno feux-forn-g20 sos-ds-page">
 
     <x-list-header
         title="VISUALIZAR FORNECEDOR"
+        eyebrow="Cadastros / Fornecedores"
+        description="Consulte dados de contato, produtos e compras vinculadas."
         icon="bi-building"
     />
 
@@ -29,7 +31,7 @@
         <a href="{{ route('fornecedores.edit', $fornecedor) }}"><i class="bi bi-pencil-square" aria-hidden="true"></i> Editar</a>
     </nav>
 
-    <div id="feux-forn-g20-ficha" class="card shadow-sm mb-4">
+    <div id="feux-forn-g20-ficha" class="card shadow-sm mb-4 sos-ds-panel">
         <div class="card-body">
 
             <h2 class="h5 mb-4">
@@ -98,45 +100,18 @@
         </div>
     </div>
 
-    <div id="feux-forn-g20-vinculos" class="row g-3 mb-4">
-
-        <div class="col-12 col-md-6">
-            <div class="card shadow-sm h-100">
-                <div class="card-body text-center">
-
-                    <i class="bi bi-box-seam fs-2"></i>
-
-                    <h3 class="h6 mt-2">
-                        Produtos vinculados
-                    </h3>
-
-                    <span class="badge bg-primary fs-6">
-                        {{ $fornecedor->produtos_count }}
-                    </span>
-
-                </div>
-            </div>
+    <section id="feux-forn-g20-vinculos" class="sos-ds-panel" aria-label="Vínculos comerciais">
+        <header class="sos-ds-panel__head">
+            <h2 class="sos-ds-panel__title">Relacionamento comercial</h2>
+            <p class="sos-ds-panel__description">Indicadores provenientes dos vínculos consultados no Laravel.</p>
+        </header>
+        <div class="sos-ds-metrics sos-ds-metrics--two">
+            <x-sos-ds.metric label="Produtos vinculados" :value="$fornecedor->produtos_count"
+                icon="bi-box-seam" hint="Produtos deste fornecedor" tone="info" />
+            <x-sos-ds.metric label="Compras vinculadas" :value="$fornecedor->compras_count"
+                icon="bi-cart-check" hint="Compras relacionadas" tone="success" />
         </div>
-
-        <div class="col-12 col-md-6">
-            <div class="card shadow-sm h-100">
-                <div class="card-body text-center">
-
-                    <i class="bi bi-cart-check fs-2"></i>
-
-                    <h3 class="h6 mt-2">
-                        Compras vinculadas
-                    </h3>
-
-                    <span class="badge bg-success fs-6">
-                        {{ $fornecedor->compras_count }}
-                    </span>
-
-                </div>
-            </div>
-        </div>
-
-    </div>
+    </section>
 
     <div class="d-flex justify-content-end gap-2">
 

@@ -2,8 +2,13 @@
 
 @section('content')
 
-<section class="container cadastro py-4 feux-moderno feux-clientes-g18">
-    <h1 class="mb-4">CADASTRO DE CLIENTE</h1>
+<section class="container cadastro py-4 feux-moderno feux-clientes-g18 sos-ds-page sos-ds-p03b">
+    <x-list-header title="CADASTRAR CLIENTE" icon="bi-person-plus"
+        eyebrow="Relacionamento / Clientes" description="Dados pessoais, vínculo com pessoa existente e fidelidade em uma jornada clara." />
+    <div class="sos-ds-flow-guide" role="note">
+        <i class="bi bi-info-circle" aria-hidden="true"></i>
+        <p>Selecione uma pessoa existente ou informe os dados de uma nova pessoa. Revise a confirmação antes de salvar.</p>
+    </div>
 
     {{-- Exibição de erros de validação --}}
     @if ($errors->any())
