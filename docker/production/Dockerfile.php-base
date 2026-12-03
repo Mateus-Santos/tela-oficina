@@ -1,18 +1,32 @@
-# Base PHP separada: recompilar extensoes apenas quando este arquivo mudar.
-# Imagem publicada no GHCR com tag baseada no sha256 deste arquivo.
-FROM php:8.5.13-fpm-bookworm@sha256:b339335d5afbf13a15433bfb93fc3030942c7f922b512fe4dd2341854c825daa
+# Construir extensoes em estagio separado; nao carregar headers, gcc, kernel dev em producao.
+# Base upstream e digest travados: php:8.5.13-fpm-trixie@sha256:d553ecd923f2c205b416b0823015d9dc1553ac6f45cc9eda534eccb5fa7fd1d9
+FROM php:8.5.13-fpm-trixie@sha256:d553ecd923f2c205b416b0823015d9dc1553ac6f45cc9eda534eccb5fa7fd1d9 AS extensoes
 ARG PHP_BUILD_JOBS=1
-# Garante CLI e FPM corrigidos na propria imagem de producao.
-RUN php -r 'if (PHP_VERSION_ID < 80513 || PHP_MAJOR_VERSION != 8 || PHP_MINOR_VERSION != 5) {fwrite(STDERR, "PHP 8.5.13+ obrigatorio\n"); exit(1);}' \
-    && php-fpm -tt
-# Imagick 3.8.1 contem correcao de compilacao para PHP 8.5.
 RUN apt-get update && apt-get install -y --no-install-recommends \
-        libfreetype6-dev libjpeg62-turbo-dev libpng-dev libicu-dev \
+        libfreetype-dev libjpeg62-turbo-dev libpng-dev libicu-dev \
         libzip-dev libonig-dev libxml2-dev libwebp-dev libmagickwand-dev \
     && docker-php-ext-configure gd --with-freetype --with-jpeg --with-webp \
     && docker-php-ext-install -j"${PHP_BUILD_JOBS}" \
         bcmath exif gd intl pcntl pdo_mysql soap zip \
     && pecl install imagick-3.8.1 \
     && docker-php-ext-enable imagick \
-    && php -r 'if (!extension_loaded("imagick") || !extension_loaded("gd") || !function_exists("imagewebp") || !in_array("WEBP", Imagick::queryFormats("WEBP"), true)) {fwrite(STDERR, "FALHA: extensoes de imagem incompletas\n"); exit(1);}' \
     && rm -rf /var/lib/apt/lists/*
+
+# Runtime sem compiladores nem bibliotecas -dev instalados pelo build.
+FROM php:8.5.13-fpm-trixie@sha256:d553ecd923f2c205b416b0823015d9dc1553ac6f45cc9eda534eccb5fa7fd1d9 AS runtime
+RUN apt-get update \
+    && DEBIAN_FRONTEND=noninteractive apt-get upgrade -y \
+    && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+        libfreetype6 libjpeg62-turbo libpng16-16t64 libicu76 \
+        libzip5 libonig5 libxml2 libwebp7 libmagickwand-7.q16-10 \
+    && apt-get clean \
+    && rm -rf /var/lib/apt/lists/*
+COPY --from=extensoes /usr/local/lib/php/extensions/ /usr/local/lib/php/extensions/
+COPY --from=extensoes /usr/local/etc/php/conf.d/ /usr/local/etc/php/conf.d/
+# Se faltar uma biblioteca dinamica, extensao, codec ou configuracao PHP-FPM, reprovar o build.
+RUN php -r 'if (PHP_VERSION_ID < 80513 || PHP_MAJOR_VERSION !== 8 || PHP_MINOR_VERSION !== 5) { exit(1); } \
+  foreach (["bcmath","exif","gd","intl","pcntl","pdo_mysql","soap","zip","imagick"] as $ext) { \
+    if (!extension_loaded($ext)) { fwrite(STDERR,"extensao ausente: $ext\n"); exit(2); } } \
+  if (!function_exists("imagewebp") || !in_array("WEBP", Imagick::queryFormats("WEBP"), true)) { exit(3); }' \
+    && php-fpm -tt 2>&1 | grep -F 'test is successful' \
+    && test "$(find /usr/local/lib/php/extensions -type f -name '*.so' | wc -l)" -gt 0

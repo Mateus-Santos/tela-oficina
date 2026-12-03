@@ -97,6 +97,11 @@ for role in ('app', 'web', 'mysql'):
     for group in raw.get('Results') or []:
         for issue in group.get('Vulnerabilities') or []:
             findings.append({
+                'target': group.get('Target'),
+                'class': group.get('Class'),
+                'type': group.get('Type'),
+                'status': issue.get('Status'),
+                'fix_available': bool(issue.get('FixedVersion')),
                 'cve': issue.get('VulnerabilityID'),
                 'package': issue.get('PkgName'),
                 'installed': issue.get('InstalledVersion'),
@@ -108,7 +113,8 @@ for role in ('app', 'web', 'mysql'):
     high = counts['HIGH'] + counts['CRITICAL']
     if high:
         blocking.append(f'{role}: {high} alertas HIGH/CRITICAL')
-    all_reports[role] = {'counts': counts, 'findings': findings, 'total': len(findings)}
+    all_reports[role] = {'counts': counts, 'findings': findings, 'total': len(findings),
+                         'high_critical_fixable': sum(x['fix_available'] for x in findings if x['severity'] in ('CRITICAL','HIGH'))}
 
 raw = json.loads((source / 'source.json').read_text())
 misconfigs = []; secrets = 0
@@ -116,7 +122,7 @@ for group in raw.get('Results') or []:
     secrets += len(group.get('Secrets') or [])
     for item in group.get('Misconfigurations') or []:
         if item.get('Status') != 'PASS':
-            misconfigs.append({'id': item.get('ID'), 'severity': item.get('Severity'),
+            misconfigs.append({'target': group.get('Target'), 'id': item.get('ID'), 'severity': item.get('Severity'),
                                'status': item.get('Status')})
 
 bad_cfg = sum(x['severity'] in ('HIGH', 'CRITICAL') for x in misconfigs)

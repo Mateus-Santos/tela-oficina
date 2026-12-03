@@ -6,7 +6,10 @@ const read = (f) => readFileSync(new URL(`../../${f}`, import.meta.url), 'utf8')
 
 test('Base PHP de producao 8.5.13+ com digest e CLI+FPM verificados', () => {
   const base = read('docker/production/Dockerfile.php-base');
-  assert.match(base, /^FROM php:8\.5\.13-fpm-bookworm@sha256:[0-9a-f]{64}$/m);
+  assert.match(base, /^FROM php:8\.5\.13-fpm-trixie@sha256:[0-9a-f]{64} AS extensoes$/m);
+  assert.match(base, /^FROM php:8\.5\.13-fpm-trixie@sha256:[0-9a-f]{64} AS runtime$/m);
+  assert.match(base, /COPY --from=extensoes/);
+  assert.ok(!base.split('AS runtime')[1].includes('libmagickwand-dev'), 'Runtime deve excluir -dev');
   assert.match(base, /PHP_VERSION_ID < 80513/);
   assert.match(base, /php-fpm -tt/);
 });
@@ -14,7 +17,8 @@ test('Base PHP de producao 8.5.13+ com digest e CLI+FPM verificados', () => {
 test('Builds Node Composer e Nginx com digest imutavel', () => {
   assert.match(read('docker/production/Dockerfile.app'), /^FROM node:24-bookworm-slim@sha256:[0-9a-f]{64} AS frontend$/m);
   assert.match(read('docker/production/Dockerfile.app'), /COPY --from=composer:2@sha256:[0-9a-f]{64}/);
-  assert.match(read('docker/production/Dockerfile.web'), /^FROM nginx:1\.28-alpine@sha256:[0-9a-f]{64}$/m);
+  assert.match(read('docker/production/Dockerfile.web'), /^FROM nginx:1\.30\.8-alpine3\.24@sha256:[0-9a-f]{64}$/m);
+  assert.match(read('docker/production/Dockerfile.web'), /RUN apk upgrade --no-cache/);
 });
 
 test('CI ensaia MySQL 8.4.13.1 pinado sem tocar na VPS', () => {
