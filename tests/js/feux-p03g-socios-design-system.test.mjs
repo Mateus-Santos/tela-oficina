@@ -97,7 +97,14 @@ test('P03G apenas importa o estilo opt-in e não altera arquivos protegidos do b
     'resources/js/notas/vue/NotasApp.vue',
     'resources/views/notas_item/vue/index.blade.php',
     'resources/views/layouts/layout.blade.php',
-  ]) assert.equal(fonteAntesP05(p, read(p)),prior(p),p);
+  ]) {
+    const atual = read(p);
+    if (p === 'resources/js/financeiro/socios-parcelas.js') {
+      // Bridge S01/S02: a entrada consolidada preserva os contratos anteriores do P03G.
+      assert.match(atual, /^import '\.\/socios-renegociacao\.js';\n/);
+      assert.equal(fonteAntesP05(p, atual.replace(/^import '\.\/socios-renegociacao\.js';\n/, '')), prior(p), p);
+    } else assert.equal(fonteAntesP05(p, atual), prior(p), p);
+  }
   for (const nome of ['contas.valor.update','receber.valor.update','contas.reprogramar','receber.reprogramar']) assert.ok(read('routes/web.php').includes('socios-financeiro.'+nome),nome);
 });
 
