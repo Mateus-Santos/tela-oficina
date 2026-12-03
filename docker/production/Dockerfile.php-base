@@ -1,7 +1,10 @@
 # Base PHP separada: recompilar extensoes apenas quando este arquivo mudar.
 # Imagem publicada no GHCR com tag baseada no sha256 deste arquivo.
-FROM php:8.5-fpm-bookworm
+FROM php:8.5.13-fpm-bookworm@sha256:b339335d5afbf13a15433bfb93fc3030942c7f922b512fe4dd2341854c825daa
 ARG PHP_BUILD_JOBS=1
+# Garante CLI e FPM corrigidos na propria imagem de producao.
+RUN php -r 'if (PHP_VERSION_ID < 80513 || PHP_MAJOR_VERSION != 8 || PHP_MINOR_VERSION != 5) {fwrite(STDERR, "PHP 8.5.13+ obrigatorio\n"); exit(1);}' \
+    && php-fpm -tt
 # Imagick 3.8.1 contem correcao de compilacao para PHP 8.5.
 RUN apt-get update && apt-get install -y --no-install-recommends \
         libfreetype6-dev libjpeg62-turbo-dev libpng-dev libicu-dev \

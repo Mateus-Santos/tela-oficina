@@ -1,7 +1,7 @@
 # Laravel production: PHP base precompilado, frontend e Composer em estagios.
 # A build exige PHP_BASE_IMAGE (definido pelo workflow ou build_images.sh).
 ARG PHP_BASE_IMAGE
-FROM node:24-bookworm-slim AS frontend
+FROM node:24-bookworm-slim@sha256:f3690d9da7fcdea20facb2f14f08cbd0f6e442164d8b4bae44f11e850597b48f AS frontend
 WORKDIR /build
 COPY package.json package-lock.json ./
 RUN npm ci
@@ -10,7 +10,7 @@ RUN npm run build
 
 FROM ${PHP_BASE_IMAGE} AS php-base
 FROM php-base AS composer-deps
-COPY --from=composer:2 /usr/bin/composer /usr/local/bin/composer
+COPY --from=composer:2@sha256:5b2137f112f939a92788ceb5e55f54859d9dbf467a44037cf7760bdda949f365 /usr/bin/composer /usr/local/bin/composer
 WORKDIR /var/www/html
 COPY composer.json composer.lock ./
 RUN COMPOSER_ALLOW_SUPERUSER=1 composer install \
