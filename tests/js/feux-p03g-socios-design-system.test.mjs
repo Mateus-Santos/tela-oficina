@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {fonteAntesP05} from './helpers/sos-notas-p05-historico.mjs';
+import {semEstiloVisualRelease} from './helpers/sos-release-layout-historico.mjs';
 import {readFileSync} from 'node:fs';
 import {execFileSync} from 'node:child_process';
 
@@ -103,7 +104,7 @@ test('P03G apenas importa o estilo opt-in e não altera arquivos protegidos do b
       // Bridge S01/S02: a entrada consolidada preserva os contratos anteriores do P03G.
       assert.match(atual, /^import '\.\/socios-renegociacao\.js';\n/);
       assert.equal(fonteAntesP05(p, atual.replace(/^import '\.\/socios-renegociacao\.js';\n/, '')), prior(p), p);
-    } else assert.equal(fonteAntesP05(p, atual), prior(p), p);
+    } else assert.equal(fonteAntesP05(p, semEstiloVisualRelease(p, atual)), prior(p), p);
   }
   for (const nome of ['contas.valor.update','receber.valor.update','contas.reprogramar','receber.reprogramar']) assert.ok(read('routes/web.php').includes('socios-financeiro.'+nome),nome);
 });
