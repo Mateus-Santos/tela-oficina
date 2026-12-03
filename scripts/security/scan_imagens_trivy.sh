@@ -54,7 +54,13 @@ for role in app web mysql; do
     mysql) IMAGE="$SEC_MYSQL_IMAGE" ;;
   esac
   echo "===== CVE image: $role ====="
-  docker pull "$IMAGE" >/dev/null
+  if [[ "$role" == mysql && "${SEC_MYSQL_LOCAL:-0}" == 1 ]]; then
+    [[ "${GITHUB_SHA:-}" =~ ^[0-9a-f]{40}$ ]] || { echo 'SHA_CI_INVALIDO'; exit 26; }
+    [[ "$IMAGE" == "sos-mysql-ci-hardened:${GITHUB_SHA:0:12}" ]] || { echo 'IMAGEM_MYSQL_LOCAL_NAO_AUTORIZADA'; exit 26; }
+    docker image inspect "$IMAGE" >/dev/null || { echo 'MYSQL_LOCAL_AUSENTE'; exit 27; }
+  else
+    docker pull "$IMAGE" >/dev/null
+  fi
   if [[ "$role" == mysql ]]; then
     # Testa o pacote instalado no artefato oficial, sem iniciar mysqld.
     docker run --rm --network none --entrypoint sh "$IMAGE" -c \

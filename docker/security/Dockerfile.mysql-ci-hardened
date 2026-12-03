@@ -1,0 +1,17 @@
+# SOMENTE CI ISOLADO. Nao e imagem de producao nem e usada na VPS.
+# Mesma versao do motor MySQL da imagem oficial validada previamente.
+FROM mysql:8.4.13.1@sha256:dda33f32f0a2dce4cdbf3ffc3ea4db2a99d8f3fa4f22ad41986995f5b9fa46e5
+USER root
+# mysql-shell nao e necessario ao mysqld/mysql client usados nos testes.
+# gosu so e invocado pelo entrypoint oficial quando o processo inicia como root.
+RUN set -eux; \
+    microdnf remove -y mysql-shell; \
+    microdnf clean all; \
+    rm -f /usr/local/bin/gosu; \
+    rpm -q mysql-community-server-minimal; \
+    ! rpm -q mysql-shell; \
+    test ! -e /usr/local/bin/gosu; \
+    install -d -o mysql -g mysql -m 0775 /var/run/mysqld /var/lib/mysql; \
+    mysqld --version; mysql --version
+# Entrada oficial executa diretamente como mysql, sem gosu e sem privilégio root.
+USER mysql

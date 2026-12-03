@@ -22,3 +22,4 @@ COPY --from=extensoes /usr/local/lib/php/extensions/ /usr/local/lib/php/extensio
 COPY --from=extensoes /usr/local/etc/php/conf.d/ /usr/local/etc/php/conf.d/
 RUN php -r 'if (PHP_VERSION_ID < 80513 || PHP_MAJOR_VERSION !== 8 || PHP_MINOR_VERSION !== 5) exit(1); foreach (["bcmath", "exif", "gd", "intl", "pcntl", "pdo_mysql", "soap", "zip", "imagick"] as $e) if (!extension_loaded($e)) {fwrite(STDERR,"Missing: $e\n"); exit(2);} if (!function_exists("imagewebp") || !in_array("WEBP", Imagick::queryFormats("WEBP"), true)) exit(3);' \
  && php-fpm -tt
+USER 1000:1000

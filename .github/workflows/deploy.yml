@@ -548,13 +548,20 @@ jobs:
           docker pull "$WEB_REPO:$TAG"
           docker run --rm --network none --add-host app:127.0.0.1 --entrypoint nginx "$WEB_REPO:$TAG" -t
 
+      - name: Construir e testar MySQL CI isolado, sem gosu nem mysql-shell
+        if: inputs.modo == 'validar'
+        id: mysql_ci
+        shell: bash
+        run: bash scripts/security/construir_mysql_ci.sh
+
       - name: Scan Trivy APP WEB MySQL e codigo (sem Docker socket no scanner)
         if: inputs.modo == 'validar'
         shell: bash
         env:
           SEC_APP_IMAGE: ${{ env.APP_REPO }}:${{ env.TAG }}
           SEC_WEB_IMAGE: ${{ env.WEB_REPO }}:${{ env.TAG }}
-          SEC_MYSQL_IMAGE: mysql:8.4.13.1@sha256:dda33f32f0a2dce4cdbf3ffc3ea4db2a99d8f3fa4f22ad41986995f5b9fa46e5
+          SEC_MYSQL_IMAGE: ${{ steps.mysql_ci.outputs.image }}
+          SEC_MYSQL_LOCAL: '1'
         run: bash scripts/security/scan_imagens_trivy.sh
 
       - name: Anexar resumo sanitizado dos scans de seguranca
