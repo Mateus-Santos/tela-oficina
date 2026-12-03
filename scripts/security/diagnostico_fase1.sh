@@ -193,7 +193,9 @@ runtime=s.index('FROM php-base AS runtime',composer)
 assert s.count('FROM php-base AS runtime')==1
 assert s.count('COPY --from=composer-deps --chown=1000:1000 /var/www/html/vendor /var/www/html/vendor')==1
 assert s.count('COPY --from=frontend --chown=1000:1000 /build/public/build /var/www/html/public/build')==1
-assert s.count('RUN groupadd --gid 1000 sos && useradd --uid 1000 --gid 1000 --create-home --shell /usr/sbin/nologin sos')==1
+assert sum(s.count(x) for x in [
+    'RUN groupadd --gid 1000 sos && useradd --uid 1000 --gid 1000 --create-home --shell /usr/sbin/nologin sos',
+    'RUN test "$(id -u sos)" = "1000" && test "$(id -g sos)" = "1000"'])==1
 s=(s[:start]
    + 'ARG BASELINE_APP_IMAGE\nFROM ${BASELINE_APP_IMAGE} AS reference\n'
    + s[base:composer]
@@ -203,6 +205,8 @@ s=s.replace('COPY --from=composer-deps --chown=1000:1000 /var/www/html/vendor /v
 s=s.replace('COPY --from=frontend --chown=1000:1000 /build/public/build /var/www/html/public/build',
             'COPY --from=reference --chown=1000:1000 /var/www/html/public/build /var/www/html/public/build')
 s=s.replace('RUN groupadd --gid 1000 sos && useradd --uid 1000 --gid 1000 --create-home --shell /usr/sbin/nologin sos',
+            'RUN addgroup -g 1000 -S sos && adduser -u 1000 -S -G sos -H sos')
+s=s.replace('RUN test "$(id -u sos)" = "1000" && test "$(id -g sos)" = "1000"',
             'RUN addgroup -g 1000 -S sos && adduser -u 1000 -S -G sos -H sos')
 assert 'npm ci' not in s and 'composer install' not in s
 Path(sys.argv[1]).write_text(s)

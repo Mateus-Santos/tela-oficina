@@ -6,10 +6,12 @@ const read = (f) => readFileSync(new URL(`../../${f}`, import.meta.url), 'utf8')
 
 test('Base PHP de producao 8.5.13+ com digest e CLI+FPM verificados', () => {
   const base = read('docker/production/Dockerfile.php-base');
-  assert.match(base, /^FROM php:8\.5\.13-fpm-trixie@sha256:[0-9a-f]{64} AS extensoes$/m);
-  assert.match(base, /^FROM php:8\.5\.13-fpm-trixie@sha256:[0-9a-f]{64} AS runtime$/m);
+  assert.match(base, /^FROM php:8\.5\.13-fpm-alpine3\.24@sha256:[0-9a-f]{64} AS extensoes$/m);
+  assert.match(base, /^FROM php:8\.5\.13-fpm-alpine3\.24@sha256:[0-9a-f]{64} AS runtime$/m);
   assert.match(base, /COPY --from=extensoes/);
-  assert.ok(!base.split('AS runtime')[1].includes('libmagickwand-dev'), 'Runtime deve excluir -dev');
+  assert.ok(!base.split('AS runtime')[1].includes('imagemagick-dev'), 'Runtime deve excluir -dev');
+  assert.match(base, /USER 1000:1000/);
+  assert.match(base, /RUN apk upgrade --no-cache/);
   assert.match(base, /PHP_VERSION_ID < 80513/);
   assert.match(base, /php-fpm -tt/);
 });

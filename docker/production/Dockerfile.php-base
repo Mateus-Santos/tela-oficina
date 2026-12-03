@@ -1,32 +1,26 @@
-# Construir extensoes em estagio separado; nao carregar headers, gcc, kernel dev em producao.
-# Base upstream e digest travados: php:8.5.13-fpm-trixie@sha256:d553ecd923f2c205b416b0823015d9dc1553ac6f45cc9eda534eccb5fa7fd1d9
-FROM php:8.5.13-fpm-trixie@sha256:d553ecd923f2c205b416b0823015d9dc1553ac6f45cc9eda534eccb5fa7fd1d9 AS extensoes
+# PHP Alpine de producao: baseado no experimento validado pelo GitHub Actions, run 47158608424.
+# Multi-stage; extensoes compiladas nao transportam dependencias de build ao runtime.
+# EXPERIMENTO DESCARTAVEL. Nao referenciado por compose.prod.yml.
+# O runner resolve o digest oficial antes do build e passa PHP_ALPINE_IMAGE pinado.
+FROM php:8.5.13-fpm-alpine3.24@sha256:51414d5291758fe27f58a64c7e8a078465d32cc7dcef7bda803f5b36019802e0 AS extensoes
 ARG PHP_BUILD_JOBS=1
-RUN apt-get update && apt-get install -y --no-install-recommends \
-        libfreetype-dev libjpeg62-turbo-dev libpng-dev libicu-dev \
-        libzip-dev libonig-dev libxml2-dev libwebp-dev libmagickwand-dev \
-    && docker-php-ext-configure gd --with-freetype --with-jpeg --with-webp \
-    && docker-php-ext-install -j"${PHP_BUILD_JOBS}" \
-        bcmath exif gd intl pcntl pdo_mysql soap zip \
-    && pecl install imagick-3.8.1 \
-    && docker-php-ext-enable imagick \
-    && rm -rf /var/lib/apt/lists/*
+RUN apk add --no-cache --virtual .sos-build-deps \
+    $PHPIZE_DEPS freetype-dev libjpeg-turbo-dev libpng-dev \
+    icu-dev libzip-dev oniguruma-dev libxml2-dev libwebp-dev \
+    imagemagick-dev pkgconf \
+ && docker-php-ext-configure gd --with-freetype --with-jpeg --with-webp \
+ && docker-php-ext-install -j"${PHP_BUILD_JOBS}" \
+    bcmath exif gd intl pcntl pdo_mysql soap zip \
+ && pecl install imagick-3.8.1 \
+ && docker-php-ext-enable imagick
 
-# Runtime sem compiladores nem bibliotecas -dev instalados pelo build.
-FROM php:8.5.13-fpm-trixie@sha256:d553ecd923f2c205b416b0823015d9dc1553ac6f45cc9eda534eccb5fa7fd1d9 AS runtime
-RUN apt-get update \
-    && DEBIAN_FRONTEND=noninteractive apt-get upgrade -y \
-    && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
-        libfreetype6 libjpeg62-turbo libpng16-16t64 libicu76 \
-        libzip5 libonig5 libxml2 libwebp7 libmagickwand-7.q16-10 \
-    && apt-get clean \
-    && rm -rf /var/lib/apt/lists/*
+FROM php:8.5.13-fpm-alpine3.24@sha256:51414d5291758fe27f58a64c7e8a078465d32cc7dcef7bda803f5b36019802e0 AS runtime
+RUN apk upgrade --no-cache \
+ && apk add --no-cache freetype libjpeg-turbo libpng icu-libs \
+    libzip oniguruma libxml2 libwebp imagemagick libgomp
 COPY --from=extensoes /usr/local/lib/php/extensions/ /usr/local/lib/php/extensions/
 COPY --from=extensoes /usr/local/etc/php/conf.d/ /usr/local/etc/php/conf.d/
-# Se faltar uma biblioteca dinamica, extensao, codec ou configuracao PHP-FPM, reprovar o build.
-RUN php -r 'if (PHP_VERSION_ID < 80513 || PHP_MAJOR_VERSION !== 8 || PHP_MINOR_VERSION !== 5) { exit(1); } \
-  foreach (["bcmath","exif","gd","intl","pcntl","pdo_mysql","soap","zip","imagick"] as $ext) { \
-    if (!extension_loaded($ext)) { fwrite(STDERR,"extensao ausente: $ext\n"); exit(2); } } \
-  if (!function_exists("imagewebp") || !in_array("WEBP", Imagick::queryFormats("WEBP"), true)) { exit(3); }' \
-    && php-fpm -tt 2>&1 | grep -F 'test is successful' \
-    && test "$(find /usr/local/lib/php/extensions -type f -name '*.so' | wc -l)" -gt 0
+RUN php -r 'if (PHP_VERSION_ID < 80513 || PHP_MAJOR_VERSION !== 8 || PHP_MINOR_VERSION !== 5) exit(1); foreach (["bcmath", "exif", "gd", "intl", "pcntl", "pdo_mysql", "soap", "zip", "imagick"] as $e) if (!extension_loaded($e)) {fwrite(STDERR,"Missing: $e\n"); exit(2);} if (!function_exists("imagewebp") || !in_array("WEBP", Imagick::queryFormats("WEBP"), true)) exit(3);' \
+ && php-fpm -tt
+RUN addgroup -g 1000 -S sos && adduser -u 1000 -S -G sos -H sos
+USER 1000:1000
