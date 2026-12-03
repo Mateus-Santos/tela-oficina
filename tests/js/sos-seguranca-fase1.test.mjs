@@ -43,3 +43,82 @@ test('triagem publica so relatorio sanitizado e mantem Trivy protegido', () => {
   assert.match(script,/achados_high_critical\.csv/);
   assert.doesNotMatch(script,/docker push |ssh |scp |gh workflow run.*publicar|migrate:fresh/);
 });
+
+// Regressao executable usando Docker SIMULADO, sem daemon real na JAI.
+import {mkdtempSync, mkdirSync, writeFileSync, chmodSync, readFileSync as readTestFileSync, rmSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {spawnSync} from 'node:child_process';
+
+test('apos construir Alpine, escaneia imagem LOCAL sem docker pull; exporta tar e gera JSON', () => {
+  const script=read('scripts/security/diagnostico_fase1.sh');
+  const scan=script.match(/scan_imagem\(\) \{[\s\S]*?\n\}/)?.[0];
+  assert.ok(scan,'Funcao de scan ausente');
+  assert.match(script, /scan_imagem "\$APP_TAG" local/);
+  assert.match(script, /summary\['misconfig_high_critical'\]/);
+  const dir=mkdtempSync(join(tmpdir(),'sos-fase1-local-'));
+  try {
+    const bin=join(dir,'bin'); mkdirSync(bin);
+    const docker=join(bin,'docker');
+    writeFileSync(docker, String.raw`#!/usr/bin/env bash
+set -Eeuo pipefail
+printf '%s\n' "$*" >> "$TEST_DOCKER_LOG"
+if [[ "$1" == image && "$2" == inspect ]]; then
+  if [[ "$FAKE_LOCAL_MISSING" == 1 ]]; then exit 59; fi
+  if [[ "$*" == *--format* ]]; then printf '1024\n'; else printf '{"Id":"sha256:test"}\n'; fi
+elif [[ "$1" == pull ]]; then
+  if [[ "$2" == sos-fase1-alpine-app:* ]]; then echo 'ERRO_PULL_DE_IMAGEM_LOCAL' >&2; exit 94; fi
+elif [[ "$1" == save ]]; then
+  [[ "$2" == -o ]] || exit 95
+  printf 'tar-simulado\n' > "$3"
+fi
+`);
+    chmodSync(docker,0o755);
+    const runner=String.raw`set -Eeuo pipefail
+TMP="$TEST_TMP"
+TRIVY='aquasec/trivy:unit'
+ETAPA=inicializacao
+mkdir -p "$TMP/inputs" "$TMP/private"
+trivy() { test -s "$TMP/inputs/image.tar"; if [[ "$TEST_TRIVY_INVALID" == 1 ]]; then printf '{' > "$TMP/private/scan.json"; else printf '{"Results":[]}' > "$TMP/private/scan.json"; fi; }
+` + scan + '\nscan_imagem "sos-fase1-alpine-app:unit" local\ntest -s "$TMP/private/scan.json"\n';
+    const env={...process.env,PATH:bin+':'+process.env.PATH,
+      TEST_TMP:dir,TEST_DOCKER_LOG:join(dir,'calls.log'),FAKE_LOCAL_MISSING:'0',TEST_TRIVY_INVALID:'0'};
+    const ok=spawnSync('bash',['-c',runner],{env,encoding:'utf8'});
+    assert.equal(ok.status,0,`scan local: ${ok.stdout} ${ok.stderr}`);
+    const calls=readTestFileSync(join(dir,'calls.log'),'utf8');
+    assert.match(calls,/image inspect sos-fase1-alpine-app:unit/);
+    assert.match(calls,/save -o .*image\.tar sos-fase1-alpine-app:unit/);
+    assert.match(calls,/pull aquasec\/trivy:unit/);
+    assert.doesNotMatch(calls,/pull sos-fase1-alpine-app:/);
+    rmSync(join(dir,'calls.log'));
+    const missing=spawnSync('bash',['-c',runner],
+      {env:{...env,FAKE_LOCAL_MISSING:'1'},encoding:'utf8'});
+    assert.equal(missing.status,25,`imagem ausente deveria falhar com 25: ${missing.stderr}`);
+    const missingCalls=readTestFileSync(join(dir,'calls.log'),'utf8');
+    assert.doesNotMatch(missingCalls,/pull sos-fase1-alpine-app:/);
+    assert.doesNotMatch(missingCalls,/save -o/);
+    rmSync(join(dir,'calls.log'));
+    const invalid=spawnSync('bash',['-c',runner],
+      {env:{...env,TEST_TRIVY_INVALID:'1'},encoding:'utf8'});
+    assert.notEqual(invalid.status,0,'Trivy JSON invalido deve reprovar a trilha');
+    rmSync(join(dir,'calls.log'));
+    const registry=runner.replace('scan_imagem "sos-fase1-alpine-app:unit" local',
+      'scan_imagem "mysql:unit" registry');
+    assert.notEqual(registry,runner,'O comando para teste do registry deve existir');
+    const reg=spawnSync('bash',['-c',registry],{env,encoding:'utf8'});
+    assert.equal(reg.status,0,`scan de registry: ${reg.stdout} ${reg.stderr}`);
+    assert.match(readTestFileSync(join(dir,'calls.log'),'utf8'),/pull mysql:unit/);
+  } finally {rmSync(dir,{recursive:true,force:true});}
+});
+
+test('relatorio separa CVEs de misconfiguracoes e continua emitindo evidencias', () => {
+  const s=read('scripts/security/diagnostico_fase1.sh');
+  assert.match(s,/summary\['misconfig_high_critical'\]/);
+  assert.match(s,/summary\['possiveis_segredos_contagem'\]/);
+  assert.match(s,/out\/'resumo\.json'/);
+  assert.match(s,/achados_high_critical\.csv/);
+  assert.match(s,/trap finalizar EXIT/);
+  assert.match(s,/docker save -o "\$TMP\/inputs\/image\.tar" "\$imagem"/);
+  assert.match(s,/trivy image --input \/inputs\/image\.tar/);
+  assert.equal((s.match(/python3 -m json\.tool/g) || []).length,2);
+});

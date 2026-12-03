@@ -56,6 +56,7 @@ summary['high_critical']=counts.get('HIGH',0)+counts.get('CRITICAL',0)
 summary['high_critical_com_correcao_indicada']=sum(bool(x['correcao']) for x in findings if x['severidade'] in ('HIGH','CRITICAL'))
 summary['possiveis_segredos_contagem']=secrets
 summary['misconfiguracoes']=misconfigs
+summary['misconfig_high_critical']=sum(x['severidade'] in ('HIGH','CRITICAL') for x in misconfigs)
 summary['alto_critico_nao_e_sinonimo_de_exploravel']=True
 with (out/'achados_high_critical.csv').open('w',newline='') as f:
  cols=['alvo','componente','classe','tipo','cve','pacote','instalada','correcao','severidade','status']; w=csv.DictWriter(f,fieldnames=cols);w.writeheader()
@@ -83,9 +84,25 @@ trivy() {
 }
 
 scan_imagem() {
-  local imagem="$1" bytes livres precisa
-  ETAPA=baixar_imagem
-  docker pull "$imagem" >/dev/null
+  local imagem="$1" origem="${2:-registry}" bytes livres precisa
+  # Imagem experimental ja existe neste runner e NAO esta publicada em registry.
+  case "$origem" in
+    registry)
+      ETAPA=baixar_imagem
+      docker pull "$imagem" >/dev/null
+      ;;
+    local)
+      ETAPA=inspecionar_imagem_local
+      docker image inspect "$imagem" >/dev/null || {
+        echo "IMAGEM_LOCAL_AUSENTE=$imagem (nao tentar pull remoto)" >&2
+        return 25
+      }
+      ;;
+    *)
+      echo "ORIGEM_IMAGEM_INVALIDA=$origem" >&2
+      return 26
+      ;;
+  esac
   bytes="$(docker image inspect "$imagem" --format '{{.Size}}')"
   livres="$(df -Pk "$TMP" | awk 'NR==2{print $4}')"
   [[ "$bytes" =~ ^[0-9]+$ && "$livres" =~ ^[0-9]+$ ]] || { echo 'DISCO_INDETERMINADO' >&2; return 20; }
@@ -97,6 +114,7 @@ scan_imagem() {
   docker pull "$TRIVY" >/dev/null
   trivy image --input /inputs/image.tar --scanners vuln --format json --output /out/scan.json --timeout 20m
   test -s "$TMP/private/scan.json"
+  python3 -m json.tool "$TMP/private/scan.json" >/dev/null
   rm -f "$TMP/inputs/image.tar"
 }
 
@@ -118,6 +136,7 @@ case "$ALVO" in
    trivy fs --skip-dirs /src/.git --scanners secret,misconfig \
      --format json --output /out/scan.json --timeout 20m /src
    test -s "$TMP/private/scan.json"
+   python3 -m json.tool "$TMP/private/scan.json" >/dev/null
    ;;
  php-alpine-experimental)
    ETAPA=resolver_alpine
@@ -163,7 +182,7 @@ PY
    docker run --rm --network none --entrypoint php-fpm "$APP_TAG" -tt >/dev/null
    docker run --rm --network none --entrypoint php "$APP_TAG" \
      /var/www/html/scripts/production/verificar_imagens.php
-   scan_imagem "$APP_TAG"
+   scan_imagem "$APP_TAG" local
    ;;
 esac
 ETAPA=diagnostico_concluido
