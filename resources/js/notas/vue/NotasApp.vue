@@ -1,4 +1,5 @@
 <script setup>
+// SOS_POPUP_JS_V3 — monta formulário após abrir o modal.
 import { ref, reactive, computed, nextTick, watch, onMounted, onBeforeUnmount } from 'vue';
 import { reconciliarEtapaNota } from './reconciliarEtapaNota.js';
 import UiModal from '../../components/sos/UiModal.vue';
@@ -29,6 +30,27 @@ const filtros = reactive({status:initial.get('status') || 'Aberto', etapa_id: in
 const view = ref(initial.get('visualizacao') === 'lista' ? 'lista' : 'quadro');
 const notas = ref([]), etapas = ref([]), metricas = ref(null), pagination = ref(null);
 const filtroOpen = ref(false), modalOpen = ref(false), modalMode = ref('show'), detalhes = ref(null);
+// Evitar montar o formulário grande no mesmo frame da abertura do dialog.
+const modalFormReady = ref(true);
+let modalFormFrame1 = 0, modalFormFrame2 = 0, modalFormGeneration = 0;
+function cancelModalForm() {
+    ++modalFormGeneration;
+    cancelAnimationFrame(modalFormFrame1);
+    cancelAnimationFrame(modalFormFrame2);
+}
+function prepareModalForm() {
+    cancelModalForm();
+    modalFormReady.value = false;
+    const generation = modalFormGeneration;
+    modalFormFrame1 = requestAnimationFrame(() => {
+        modalFormFrame2 = requestAnimationFrame(() => {
+            if (generation === modalFormGeneration && modalOpen.value &&
+                (modalMode.value === 'create' || modalMode.value === 'edit')) {
+                modalFormReady.value = true;
+            }
+        });
+    });
+}
 const pending = ref(''), loading = ref(false), loadingMore = ref(false), notePending = ref(null);
 const aviso = ref(''), error = ref(''), moveFeedback = ref(''), finalizeOpen = ref(false), categorias = ref([]);
 // L03N: drag targets sempre acompanham a maior coluna; lote e finalizacao isolados.
@@ -129,6 +151,125 @@ watch([view, loading, notas, etapas], () => { void nextTick(updateBoardMetrics);
 const csrf = () => document.querySelector('meta[name="csrf-token"]')?.content || '';
 let boardAbort, qTimer;
 let boardGeneration = 0, detailGeneration = 0;
+// SOS_SHOW_V4B: separar o shell da Nota dos itens/finanças para reduzir long tasks.
+const showPhase = ref(0), showItemLimit = ref(0), etapaDestinoShow = ref(''), showStageFeedback = ref('');
+let showFrameA = 0, showFrameB = 0, showTimer = 0, showToken = 0;
+// SOS_SHOW_V5_PERF: use ?sos_show_perf=1; nenhuma telemetria e enviada.
+const showPerfEnabled = new URLSearchParams(window.location.search).get('sos_show_perf') === '1';
+const showPerfText = ref('');
+let perfGeneration = -1, perfStarted = 0, perfApiDone = 0, perfLongMs = 0, perfLongCount = 0, perfObserver = null;
+function showPerfStop() {
+    if (perfObserver) { perfObserver.disconnect(); perfObserver = null; }
+}
+function showPerfBegin(generation) {
+    if (!showPerfEnabled) return;
+    showPerfStop();
+    perfGeneration = generation;
+    perfStarted = performance.now();
+    perfApiDone = 0;
+    perfLongMs = 0;
+    perfLongCount = 0;
+    showPerfText.value = 'Medição de abertura em andamento…';
+    if (typeof PerformanceObserver !== 'undefined' && PerformanceObserver.supportedEntryTypes?.includes('longtask')) {
+        try {
+            perfObserver = new PerformanceObserver(list => {
+                for (const entry of list.getEntries()) {
+                    if (entry.startTime >= perfStarted) { perfLongMs += entry.duration; ++perfLongCount; }
+                }
+            });
+            perfObserver.observe({type:'longtask'});
+        } catch { showPerfStop(); }
+    }
+}
+function showPerfApi(generation) {
+    if (showPerfEnabled && perfGeneration === generation) perfApiDone = performance.now();
+}
+function showPerfReady(generation) {
+    if (!showPerfEnabled || perfGeneration !== generation) return;
+    // Dois quadros para incluir a pintura; sem medir layout por getBoundingClientRect.
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+        if (generation !== perfGeneration || generation !== detailGeneration || !modalOpen.value) return;
+        const now = performance.now();
+        for (const entry of perfObserver?.takeRecords() || []) {
+            if (entry.startTime >= perfStarted) { perfLongMs += entry.duration; ++perfLongCount; }
+        }
+        showPerfStop();
+        const apiMs = perfApiDone ? Math.round(perfApiDone - perfStarted) : null;
+        const totalMs = Math.round(now - perfStarted);
+        const afterApiMs = perfApiDone ? Math.round(now - perfApiDone) : null;
+        const longMs = Math.round(perfLongMs);
+        showPerfText.value = `API: ${apiMs ?? '—'}ms · Após API: ${afterApiMs ?? '—'}ms · Total: ${totalMs}ms · Tarefas longas: ${perfLongCount} (${longMs}ms)`;
+        console.info('[SOS_SHOW_PERF] Abertura da Central de Notas', {apiMs, afterApiMs, totalMs, longTasks: perfLongCount, longTaskMs: longMs});
+    }));
+}
+function cancelShowRender() {
+    ++showToken;
+    cancelAnimationFrame(showFrameA);
+    cancelAnimationFrame(showFrameB);
+    clearTimeout(showTimer);
+    showPhase.value = 0;
+    showItemLimit.value = 0;
+}
+function scheduleShowRender(generation) {
+    cancelShowRender();
+    const token = showToken;
+    const valid = () => token === showToken && generation === detailGeneration &&
+        modalOpen.value && modalMode.value === 'show' && !!detalhes.value;
+    const renderChunk = () => {
+        if (!valid()) return;
+        showPhase.value = 1;
+        const total = detalhes.value.itens?.length || 0;
+        showItemLimit.value = Math.min(total, showItemLimit.value + 8);
+        if (showItemLimit.value < total) {
+            showFrameA = requestAnimationFrame(() => {
+                if (valid()) showTimer = setTimeout(renderChunk, 12);
+            });
+        } else {
+            showTimer = setTimeout(() => { if (valid()) { showPhase.value = 2; showPerfReady(generation); } }, 48);
+        }
+    };
+    // Primeiros quadros reservados ao popup e às informações essenciais.
+    showFrameA = requestAnimationFrame(() => {
+        if (!valid()) return;
+        showFrameB = requestAnimationFrame(() => {
+            if (valid()) showTimer = setTimeout(renderChunk, 18);
+        });
+    });
+}
+async function atualizarDetalhesShow() {
+    if (!detalhes.value || pending.value || modalMode.value !== 'show') return;
+    const id = detalhes.value.id, generation = detailGeneration;
+    pending.value = 'Atualizando dados da Nota…';
+    try {
+        const result = await get(`${props.api}/${id}`);
+        if (generation !== detailGeneration || !modalOpen.value || modalMode.value !== 'show') return;
+        detalhes.value = result.data;
+        etapaDestinoShow.value = String(result.data.etapa_id || '');
+        scheduleShowRender(generation);
+        showStageFeedback.value = 'Informações atualizadas.';
+        void loadBoard(true, {silent:true});
+    } catch (e) { showStageFeedback.value = e.message; }
+    finally { if (generation === detailGeneration) pending.value = ''; }
+}
+async function salvarEtapaNoShow() {
+    if (!detalhes.value || detalhes.value.status !== 'Aberto' || pending.value || modalMode.value !== 'show') return;
+    const destino = etapas.value.find(e => String(e.id) === etapaDestinoShow.value && e.tipo !== 'final');
+    if (!destino || String(detalhes.value.etapa_id) === etapaDestinoShow.value) return;
+    const id = detalhes.value.id, generation = detailGeneration;
+    pending.value = 'Movendo etapa…';
+    showStageFeedback.value = '';
+    try {
+        await mutate(`${props.api}/${id}/etapa`, 'PATCH', {etapa_id: Number(destino.id)});
+        const result = await get(`${props.api}/${id}`);
+        if (generation !== detailGeneration || !modalOpen.value || modalMode.value !== 'show') return;
+        detalhes.value = result.data;
+        etapaDestinoShow.value = String(result.data.etapa_id || '');
+        showStageFeedback.value = `Etapa atualizada para ${result.data.etapa}. Histórico registrado.`;
+        scheduleShowRender(generation);
+        void loadBoard(true, {silent:true});
+    } catch (e) { showStageFeedback.value = e.message; }
+    finally { if (generation === detailGeneration) pending.value = ''; }
+}
 function updateUrl() {
     const p = new URLSearchParams();
     Object.entries(filtros).forEach(([k,v]) => { if (v !== '' && v !== null && !(k==='status'&&v==='Aberto') && !(k==='item_tipo'&&v==='todos') && !(k==='incluir_canceladas'&&v==='0')) p.set(k,String(v)); });
@@ -204,6 +345,9 @@ function toggleCancelled(event) {
 }
 async function openNote(id) {
     const generation = ++detailGeneration;
+    cancelShowRender();
+    showStageFeedback.value = '';
+    showPerfBegin(generation);
     modalMode.value = 'show';
     modalOpen.value = true;
     detalhes.value = null;
@@ -212,6 +356,9 @@ async function openNote(id) {
         const result = await get(`${props.api}/${id}`);
         if (generation === detailGeneration && modalOpen.value && modalMode.value === 'show') {
             detalhes.value = result.data;
+            etapaDestinoShow.value = String(result.data.etapa_id || '');
+            showPerfApi(generation);
+            scheduleShowRender(generation);
         }
     } catch (e) {
         if (generation === detailGeneration) {
@@ -223,18 +370,22 @@ async function openNote(id) {
     }
 }
 function createNote() {
+    cancelShowRender();
     ++detailGeneration;
     detalhes.value = null;
     formDirty.value = false;
     formError.value = '';
     modalMode.value='create'; modalOpen.value=true; finalizeOpen.value=false;
+    prepareModalForm();
 }
 function editNote() {
     if (!detalhes.value?.pode_editar) return;
+    cancelShowRender();
     ++detailGeneration;
     formDirty.value = false;
     formError.value = '';
     modalMode.value='edit'; finalizeOpen.value=false;
+    prepareModalForm();
 }
 function closeNote() {
     // Permitir fechar a consulta em andamento, mas nunca uma gravacao em curso.
@@ -242,6 +393,9 @@ function closeNote() {
     if ((modalMode.value === 'create' || modalMode.value === 'edit')
         && formDirty.value && !window.confirm('Descartar as alterações não salvas desta Nota?')) return;
     formDirty.value = false;
+    cancelModalForm();
+    cancelShowRender();
+    showPerfStop();
     ++detailGeneration;
     modalOpen.value=false; detalhes.value=null; finalizeOpen.value=false;
     pending.value=''; formError.value='';
@@ -445,7 +599,7 @@ function handlePopstate() {
     void loadBoard(true);
 }
 onMounted(() => { window.addEventListener('popstate',handlePopstate); window.addEventListener('resize',updateBoardMetrics); void loadBoard(true); });
-onBeforeUnmount(() => { ++boardGeneration; ++detailGeneration; ++batchGeneration; boardAbort?.abort(); clearTimeout(qTimer); window.removeEventListener('popstate',handlePopstate); window.removeEventListener('resize',updateBoardMetrics); });
+onBeforeUnmount(() => { showPerfStop(); cancelShowRender(); cancelModalForm(); ++boardGeneration; ++detailGeneration; ++batchGeneration; boardAbort?.abort(); clearTimeout(qTimer); window.removeEventListener('popstate',handlePopstate); window.removeEventListener('resize',updateBoardMetrics); });
 </script>
 <template>
     <div class="sos-vue-app" :aria-busy="loading" @dragend.capture="dropTarget=''">
@@ -513,7 +667,7 @@ onBeforeUnmount(() => { ++boardGeneration; ++detailGeneration; ++batchGeneration
                     <div v-for="grupo in viewGrupos" :key="grupo.id" :data-stage-id="grupo.id" class="sos-lane" :class="[`sos-stage--${grupo.etapa.cor}`, {'sos-lane--drop-target':dropTarget === grupo.id, 'sos-lane--final':grupo.etapa.tipo === 'final'}]" @dragover="dragOverLane($event,grupo.id)" @dragleave="leaveLane($event,grupo.id)" @drop.prevent="dropNote($event,grupo.id)">
                         <header class="sos-lane__head"><div class="sos-lane__name"><span class="sos-stage-dot"/><h2>{{ grupo.etapa.nome }}</h2></div><span class="sos-count">{{ grupo.notas.length }}</span></header>
                         <p v-if="grupo.etapa.tipo === 'final'" class="sos-lane__finish-hint"><i class="bi bi-shield-check" /> Soltar aqui inicia a finalização real, com confirmação e validação financeira.</p>
-                        <div class="sos-lane__cards"><NotaCard v-for="nota in visibleInLane(grupo)" :key="nota.id" :nota="nota" :etapas="etapas" :loading="notePending===nota.id" @abrir="openNote" @mover="moveNote"/><p v-if="!grupo.notas.length" class="sos-lane__empty">Nenhuma nota carregada nesta etapa</p></div>
+                        <div class="sos-lane__cards"><NotaCard v-for="nota in visibleInLane(grupo)" :key="nota.id" :nota="nota" kanban :etapas="etapas" :loading="notePending===nota.id" @abrir="openNote" @mover="moveNote"/><p v-if="!grupo.notas.length" class="sos-lane__empty">Nenhuma nota carregada nesta etapa</p></div>
                         <button v-if="hiddenInLane(grupo)" type="button" class="sos-lane__more" @click="showMoreInLane(grupo)">Ver mais {{ Math.min(hiddenInLane(grupo), MORE_CARDS_PER_LANE) }} nesta etapa <span>({{ hiddenInLane(grupo) }} restantes)</span></button>
                     </div>
                 </section>
@@ -535,14 +689,20 @@ onBeforeUnmount(() => { ++boardGeneration; ++detailGeneration; ++batchGeneration
                 <div class="sos-modal-actions"><button type="button" class="sos-btn sos-btn--quiet" :disabled="batchBusy" @click="closeBatch">Voltar</button><button type="button" class="sos-btn sos-btn--primary" :disabled="batchBusy || !batchPreview || batchPreview.excede_limite || !batchPreview.contagem" @click="executeBatch">{{ batchBusy ? 'Movendo…' : 'Confirmar movimentação em lote' }}</button></div>
             </div>
         </UiModal>
-        <UiModal :open="modalOpen" :title="modalMode==='create'?'Nova Nota': modalMode==='edit'?`Editar Nota #${detalhes?.id}`:`Nota #${detalhes?.id ?? '…'}`" wide @close="closeNote">
+        <UiModal :open="modalOpen" :title="modalMode==='create'?'Nova Nota': modalMode==='edit'?`Editar Nota #${detalhes?.id}`:`Nota #${detalhes?.id ?? '…'}`" :subtitle="modalMode === 'show' && detalhes?.criada_em ? 'Data de criação: ' + detalhes.criada_em : ''" wide @close="closeNote">
             <div v-if="pending && !detalhes && modalMode==='show'" class="sos-skeleton" role="status"><span class="spinner-border"/> {{ pending }}</div>
-            <NotaForm v-else-if="modalMode==='create' || modalMode==='edit'" :key="modalMode+'-'+(detalhes?.id||'nova')" :api="api" :nota="modalMode==='edit'?detalhes:null" :loading="!!pending" :server-error="formError" :busca-itens-url="props.buscaItensUrl" :cadastros="{cliente:props.createCliente,veiculo:props.createVeiculo,produto:props.createProduto}" @sujo="formDirty=$event" @cancelar="closeNote" @salvar="saveNote"/>
+            <div v-else-if="(modalMode==='create' || modalMode==='edit') && !modalFormReady" class="sos-skeleton" role="status" aria-live="polite"><span class="spinner-border spinner-border-sm"/> Preparando formulário…</div>
+            <NotaForm v-else-if="(modalMode==='create' || modalMode==='edit') && modalFormReady" :key="modalMode+'-'+(detalhes?.id||'nova')" :api="api" :nota="modalMode==='edit'?detalhes:null" :loading="!!pending" :server-error="formError" :busca-itens-url="props.buscaItensUrl" :cadastros="{cliente:props.createCliente,veiculo:props.createVeiculo,produto:props.createProduto}" @sujo="formDirty=$event" @cancelar="closeNote" @salvar="saveNote"/>
             <div v-else-if="detalhes" class="sos-detail">
+                <p v-if="showPerfEnabled" class="sos-show-feedback" role="status">{{ showPerfText }}</p>
                 <nav v-if="!finalizeOpen" class="sos-note-actions" aria-label="Ações da Nota">
+                    <div class="sos-show-meta"><span>Etapa: <strong>{{ detalhes.etapa || 'Sem etapa' }}</strong></span></div>
                     <div class="sos-note-actions__quick">
                         <button v-if="detalhes.pode_editar" class="sos-btn sos-btn--secondary" type="button" :disabled="!!pending" @click="editNote"><i class="bi bi-pencil"/> Editar</button>
                         <button v-if="detalhes.pode_finalizar" class="sos-btn sos-btn--primary" type="button" :disabled="!!pending" @click="openFinalizar"><i class="bi bi-check2-circle"/> Finalizar</button>
+                        <button type="button" class="sos-btn sos-btn--quiet" :disabled="!!pending" @click="atualizarDetalhesShow"><i class="bi bi-arrow-clockwise"/> Atualizar dados</button>
+                        <a v-if="detalhes.urls.gerar_conta" :href="detalhes.urls.gerar_conta" class="sos-btn sos-btn--primary"><i class="bi bi-cash-coin"/> Gerar conta a receber</a>
+                        <a v-else-if="detalhes.urls.conta" :href="detalhes.urls.conta" class="sos-btn sos-btn--secondary"><i class="bi bi-wallet2"/> Ver conta a receber</a>
                         <a :href="detalhes.urls.pdf" target="_blank" rel="noopener noreferrer" class="sos-btn sos-btn--quiet"><i class="bi bi-file-earmark-pdf"/> Ver PDF</a>
                         <a :href="detalhes.urls.pdf_download" class="sos-btn sos-btn--quiet"><i class="bi bi-download"/> Baixar PDF</a>
                         <details class="sos-note-actions__more">
@@ -581,15 +741,37 @@ onBeforeUnmount(() => { ++boardGeneration; ++detailGeneration; ++batchGeneration
                 <p v-else-if="['Finalizado','Concluido'].includes(detalhes.status)" class="sos-alert sos-alert--error" role="alert">Nota finalizada com etapa operacional divergente. Execute a auditoria de finalizadas.</p>
                 <div class="sos-detail__main"><div><span class="sos-label">CLIENTE / CONTATO</span><h3>{{ detalhes.cliente }}</h3><div class="sos-contact"><span>{{ detalhes.telefone || 'Telefone não informado' }}</span><a v-if="detalhes.whatsapp" :href="detalhes.whatsapp" target="_blank" rel="noopener noreferrer"><i class="bi bi-whatsapp"/> WhatsApp</a></div></div>
                 <div><span class="sos-label">STATUS / ETAPA</span><p><strong>{{ detalhes.status }}</strong> · {{ detalhes.etapa || 'Sem etapa' }}</p></div></div>
+                <div v-if="detalhes.status === 'Aberto' && !finalizeOpen" class="sos-show-stage">
+                    <label for="sos-show-etapa">Alterar etapa operacional</label>
+                    <div class="sos-show-stage__actions">
+                        <select id="sos-show-etapa" v-model="etapaDestinoShow" :disabled="!!pending">
+                            <option v-for="e in etapas.filter(e => e.tipo !== 'final')" :key="e.id" :value="String(e.id)">{{ e.nome }}</option>
+                        </select>
+                        <button type="button" class="sos-btn sos-btn--secondary" :disabled="!!pending || !etapaDestinoShow || etapaDestinoShow === String(detalhes.etapa_id) || !etapas.some(e => String(e.id) === etapaDestinoShow && e.tipo !== 'final')" @click="salvarEtapaNoShow">Salvar etapa</button>
+                    </div>
+                    <small>Para avançar à última etapa, use <strong>Finalizar</strong>. O histórico é registrado automaticamente.</small>
+                </div>
+                <p v-if="showStageFeedback" class="sos-show-feedback" role="status">{{ showStageFeedback }}</p>
                 <div class="sos-detail__advanced-link">
                     <p>Precisa de anexos, ajustes de estoque, lançamentos ou outras funções avançadas?</p>
                     <a :href="detalhes.urls.show_legado" class="sos-btn sos-btn--secondary" target="_blank" rel="noopener noreferrer"><i class="bi bi-box-arrow-up-right"/> Abrir atendimento completo</a>
                 </div>
-                <div class="sos-detail__grid"><div><small>Veículo</small><strong>{{ detalhes.veiculo || 'Não informado' }}</strong></div><div><small>Placa</small><strong>{{ detalhes.placa || '—' }}</strong></div><div><small>KM atual</small><strong>{{ detalhes.km ?? '—' }}</strong></div><div><small>Próxima troca</small><strong>{{ detalhes.km_proxima_troca_oleo ?? '—' }}</strong></div></div>
+                <section class="sos-show-vehicle" aria-label="Veículo e quilometragem">
+                    <h3><i class="bi bi-car-front" aria-hidden="true"/> Veículo e quilometragem</h3>
+                    <dl class="sos-show-vehicle__grid">
+                        <div><dt>Montadora</dt><dd>{{ detalhes.montadora || '—' }}</dd></div>
+                        <div><dt>Modelo</dt><dd>{{ detalhes.veiculo || 'Não informado' }}</dd></div>
+                        <div><dt>Placa</dt><dd>{{ detalhes.placa || '—' }}</dd></div>
+                        <div><dt>KM atual</dt><dd>{{ detalhes.km ?? '—' }}</dd></div>
+                        <div><dt>Próxima troca</dt><dd>{{ detalhes.km_proxima_troca_oleo ?? '—' }}</dd></div>
+                    </dl>
+                </section>
+                <template v-if="showPhase >= 1">
                 <h3>Itens da Nota <span class="sos-note-products-count">({{ detalhes.itens.length }})</span></h3>
                 <div class="sos-detail__items sos-detail__items--catalog">
-                    <NotaItemDetalhe v-for="i in detalhes.itens" :key="i.id" :item="i" :money="money" :numbers="numbers" />
+                    <NotaItemDetalhe v-for="i in detalhes.itens.slice(0, showItemLimit)" :key="i.id" :item="i" :money="money" :numbers="numbers" />
                 </div>
+                <p v-if="showItemLimit < detalhes.itens.length" class="sos-show-progress" role="status">Exibindo {{ showItemLimit }} de {{ detalhes.itens.length }} itens…</p>
                 <p v-if="!detalhes.itens.length" class="sos-empty">Nenhum item.</p>
                 <section class="sos-notas-breakdown" aria-label="Composição de valores e descontos da Nota">
                     <h3>Resumo de peças, serviços e descontos</h3>
@@ -607,6 +789,8 @@ onBeforeUnmount(() => { ++boardGeneration; ++detailGeneration; ++batchGeneration
                 <section v-if="detalhes.observacoes" class="sos-detail__observations">
                     <h3>Observações</h3><p>{{ detalhes.observacoes }}</p>
                 </section>
+                </template>
+                <template v-if="showPhase >= 2">
                 <section v-if="detalhes.conta_receber" class="sos-detail__finance" aria-label="Resumo financeiro da Nota">
                     <h3><i class="bi bi-wallet2"/> Conta a receber #{{ detalhes.conta_receber.id }}</h3>
                     <div class="sos-detail__finance-grid">
@@ -630,6 +814,7 @@ onBeforeUnmount(() => { ++boardGeneration; ++detailGeneration; ++batchGeneration
                     :nota-id="detalhes.id" :action-template="props.attachmentsTemplate"
                     :csrf-token="csrf()" :permitido="detalhes.status === 'Aberto' && detalhes.pode_editar"
                     :show-url="detalhes.urls.show_legado" :disabled="!!pending" />
+                </template>
 
                 <div v-if="pending" class="sos-pending" role="status"><span class="spinner-border spinner-border-sm"/> {{ pending }}</div>
 

@@ -551,3 +551,64 @@
     .sos-vue-notas-shell .sos-notas-breakdown {padding:10px;}
 }
 @media (prefers-reduced-motion:reduce){.sos-vue-notas-shell .sos-discount-dialog {scroll-behavior:auto;}}
+
+/* SOS_POPUP_FLUIDEZ_PREVIA_V2_BEGIN */
+/* Previa nao destrutiva: apenas os modais Vue de Notas e o painel de filtros. */
+.sos-vue-notas-shell .sos-drawer {
+  background: #f7faff;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  animation: sos-popup-v2-drawer-in 160ms cubic-bezier(.2,.75,.3,1) both;
+}
+.sos-vue-notas-shell .sos-drawer-overlay {
+  animation: sos-popup-v2-overlay-in 160ms ease-out both;
+}
+.sos-vue-notas-shell .sos-modal[open] {
+  animation: sos-popup-v2-modal-in 160ms cubic-bezier(.2,.75,.3,1) both;
+}
+.sos-vue-notas-shell .sos-modal::backdrop {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+@keyframes sos-popup-v2-overlay-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+@keyframes sos-popup-v2-drawer-in {
+  from { opacity: .55; transform: translate3d(-12px,0,0); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes sos-popup-v2-modal-in {
+  from { opacity: .65; transform: translate3d(0,7px,0); }
+  to   { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sos-vue-notas-shell .sos-drawer,
+  .sos-vue-notas-shell .sos-drawer-overlay,
+  .sos-vue-notas-shell .sos-modal[open] { animation: none !important; }
+}
+/* SOS_POPUP_FLUIDEZ_PREVIA_V2_END */
+
+/* SOS_SHOW_V4B_BEGIN — Central de Notas: Show, estoque, veículo, etapa, desempenho */
+.sos-vue-notas-shell .sos-show-meta {display:flex;flex-wrap:wrap;gap:.4rem 1.5rem;margin:0 0 .8rem;align-items:center;color:#34506a;font-size:.82rem;}
+.sos-vue-notas-shell .sos-show-meta strong {color:#183550;}
+.sos-vue-notas-shell .sos-show-vehicle {margin:1.1rem 0 1.4rem;padding:1.1rem;border:1px solid #cbd9e9;border-radius:15px;background:#f8fbff;}
+.sos-vue-notas-shell .sos-show-vehicle h3 {display:flex;gap:.55rem;align-items:center;margin:0 0 .9rem;color:#203c5b;font-size:1.07rem;}
+.sos-vue-notas-shell .sos-show-vehicle__grid {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.65rem;margin:0;}
+.sos-vue-notas-shell .sos-show-vehicle__grid>div {min-width:0;padding:.75rem;background:white;border:1px solid #dae4f2;border-radius:10px;}
+.sos-vue-notas-shell .sos-show-vehicle__grid dt {color:#546b83;font-size:.76rem;margin-bottom:.32rem;}
+.sos-vue-notas-shell .sos-show-vehicle__grid dd {margin:0;font-size:.93rem;font-weight:750;color:#192f4a;overflow-wrap:anywhere;}
+.sos-vue-notas-shell .sos-show-stage {margin:.8rem 0 1rem;padding:1rem;border:1px solid #cbd9e9;border-radius:12px;background:white;}
+.sos-vue-notas-shell .sos-show-stage>label {display:block;font-weight:750;font-size:.88rem;margin-bottom:.55rem;color:#213d5b;}
+.sos-vue-notas-shell .sos-show-stage__actions {display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;}
+.sos-vue-notas-shell .sos-show-stage__actions select {flex:1;min-width:12rem;max-width:27rem;min-height:43px;border:1px solid #9fb7d2;border-radius:10px;background:#fff;color:#213b59;padding:.5rem .7rem;}
+.sos-vue-notas-shell .sos-show-stage small {display:block;margin-top:.55rem;color:#4f6580;}
+.sos-vue-notas-shell .sos-show-feedback {margin:.75rem 0;padding:.8rem 1rem;background:#edf7ff;border-left:3px solid #2763a1;border-radius:8px;font-size:.88rem;color:#183f6b;}
+.sos-vue-notas-shell .sos-show-stock-alert {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.6rem;margin-top:.55rem;padding:.65rem .8rem;border-radius:9px;background:#fff4e6;border:1px solid #e6b983;color:#6a390b;font-size:.82rem;font-weight:700;}
+.sos-vue-notas-shell .sos-show-stock-alert__link {min-height:39px;display:inline-flex;gap:.4rem;align-items:center;padding:.55rem .7rem;border-radius:8px;background:#fff;color:#164c81;font-size:.84rem;border:1px solid #b4cbe6;text-decoration:none;}
+.sos-vue-notas-shell .sos-show-stock-alert__link:hover {background:#eaf3ff;}
+.sos-vue-notas-shell .sos-show-progress {color:#365670;font-size:.82rem;padding:10px;}
+@media (max-width:850px) {.sos-vue-notas-shell .sos-show-vehicle__grid{grid-template-columns:repeat(3,minmax(0,1fr));}}
+@media (max-width:550px) {.sos-vue-notas-shell .sos-show-vehicle__grid{grid-template-columns:repeat(2,minmax(0,1fr));}.sos-vue-notas-shell .sos-show-stage__actions select{max-width:none;width:100%;}.sos-vue-notas-shell .sos-show-stage__actions button{width:100%;}}
+@media (prefers-reduced-motion:reduce) {.sos-vue-notas-shell .sos-show-stock-alert__link{transition:none;}}
+/* SOS_SHOW_V4B_END */

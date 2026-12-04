@@ -146,6 +146,7 @@ final class NotasVueController extends Controller
             'telefone' => $telefone, 'whatsapp' => WhatsappContato::url($telefone),
             'veiculo_cliente_id' => $nota->veiculo_cliente_id,
             'veiculo' => $veiculo?->veiculo?->nome ?? $veiculo?->veiculo?->modelo,
+            'montadora' => $veiculo?->veiculo?->montadora?->nome, // SOS_SHOW_V4B
             'placa' => $veiculo?->placa,
             'criada_em' => $nota->created_at?->format('d/m/Y H:i'),
             'pecas' => $pecas->count(), 'servicos' => $servicos->count(),
@@ -192,6 +193,9 @@ final class NotasVueController extends Controller
                 ? $i->itemable?->codigo_barras : null,
             'marca' => $i->itemable_type === Produto::class
                 ? $i->itemable?->marcaRelacionada?->nome : null,
+            // Link criado no servidor, com autorização das rotas de estoque existentes.
+            'ajuste_estoque_url' => $i->itemable_type === Produto::class && $i->itemable
+                ? route('estoque.ajuste', ['produto' => $i->itemable->id, 'nota_id' => $nota->id]) : null,
             'imagem_url' => $i->itemable_type === Produto::class && $i->itemable?->imagens?->first()?->caminho
                 ? asset('storage/'.$i->itemable->imagens->first()->caminho) : null,
         ])->values();
@@ -217,6 +221,10 @@ final class NotasVueController extends Controller
             'pdf_download' => route('notas.pdf.download', $nota),
             'pdf_interno' => route('notas.pdf.interno.download', $nota),
             'conta' => $conta ? route('contas-receber.show', $conta) : null,
+            // SOS_SHOW_V5_CONTA: acesso ao fluxo oficial, sem finalizar a Nota.
+            // A criação real e a proteção contra duplicatas ocorrem no Laravel.
+            'gerar_conta' => ! $conta && $nota->status !== 'Cancelado' && (float) $nota->total > 0
+                ? route('contas-receber.create', ['nota_id' => $nota->id]) : null,
             'show_legado' => route('notas.show', $nota),
         ];
         return response()->json(['data' => $data]);

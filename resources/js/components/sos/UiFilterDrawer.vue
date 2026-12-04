@@ -1,4 +1,5 @@
 <script setup>
+// SOS_POPUP_JS_V3 — abertura com foco após o primeiro quadro.
 import { ref, watch, nextTick, onBeforeUnmount } from 'vue';
 const props = defineProps({
     open: Boolean,
@@ -9,6 +10,8 @@ const props = defineProps({
 const emit = defineEmits(['fechar', 'aplicar', 'limpar']);
 const aside = ref(null);
 let trigger = null;
+let focusFrame = 0;
+let focusGeneration = 0;
 const selector = 'button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 function keydown(event) {
     if (event.key === 'Escape') { event.preventDefault(); emit('fechar'); return; }
@@ -23,17 +26,28 @@ function keydown(event) {
     }
 }
 watch(() => props.open, async open => {
+    const generation = ++focusGeneration;
+    cancelAnimationFrame(focusFrame);
     if (open) {
         trigger = document.activeElement;
         await nextTick();
-        aside.value?.querySelector(selector)?.focus();
+        if (generation !== focusGeneration) return;
+        // Foco depois da primeira pintura, sem layout síncrono durante a abertura.
+        focusFrame = requestAnimationFrame(() => {
+            if (props.open) aside.value?.querySelector(selector)?.focus({ preventScroll: true });
+        });
     } else if (trigger?.isConnected) {
         await nextTick();
+        if (generation !== focusGeneration) return;
         trigger.focus();
         trigger = null;
     }
-}, { immediate: true });
-onBeforeUnmount(() => { if (trigger?.isConnected) trigger.focus(); });
+}, { immediate: true, flush: 'post' });
+onBeforeUnmount(() => {
+    ++focusGeneration;
+    cancelAnimationFrame(focusFrame);
+    if (trigger?.isConnected) trigger.focus();
+});
 </script>
 <template>
     <div v-if="open" class="sos-drawer-overlay" @click.self="emit('fechar')">
