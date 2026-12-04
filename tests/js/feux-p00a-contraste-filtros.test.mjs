@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {fonteAntesP05} from './helpers/sos-notas-p05-historico.mjs';
+import {semEstiloVisualRelease} from './helpers/sos-release-layout-historico.mjs';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
@@ -29,7 +30,7 @@ const hashes = Object.freeze({
 });
 const sha256 = text => createHash('sha256').update(text).digest('hex');
 const expectUntouched = (p, content = f(p)) => {
-  content = fonteAntesP05(p, content);
+  content = fonteAntesP05(p, semEstiloVisualRelease(p, content));
   assert.ok(Object.hasOwn(hashes, p), `baseline ausente: ${p}`);
   assert.equal(sha256(p === 'resources/scss/_app.scss' ? content.trimEnd() : content), hashes[p], p);
 };

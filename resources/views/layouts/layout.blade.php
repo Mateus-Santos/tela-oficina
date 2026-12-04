@@ -40,6 +40,9 @@
     {{-- CSS exclusivo da pagina, apos os estilos compartilhados --}}
     @stack('p04-css-pagina')
 
+    {{-- FEUX_FONTES_COLABORADORES_20261202_V1 --}}
+    <link rel="stylesheet" href="{{ asset('css/feux-formularios-colaboradores-20261202.css') }}?v=1">
+
     <title>Oficina SOS Mecânica {{ env('APP_VERSION') }}</title>
 
     <!-- Inputmask -->

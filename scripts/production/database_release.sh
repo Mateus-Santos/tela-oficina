@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Invocado pelo release da VPS: backup antes da troca de imagem, migrate depois.
+# Invocado pelo release da VPS: backup e migrations aditivas pre-cut antes do corte.
 set -Eeuo pipefail
 umask 077
 
@@ -76,7 +76,7 @@ elif [[ "$MODO" == precut ]]; then
   test -f "$PROJETO/.env"
   docker image inspect "sosmecanica-app:$TAG" >/dev/null
   CMD=(docker compose --project-directory "$PROJETO" -f "$COMPOSE" run --rm
-       --no-deps --no-build --pull never --entrypoint php app)
+       --no-deps --pull never --entrypoint php app)
   # Falha fechada se existir migration pendente fora da allowlist.
   SOS_IMAGE_TAG="$TAG" "${CMD[@]}" /var/www/html/scripts/production/verificar_migrations_release.php antes
   SOS_IMAGE_TAG="$TAG" "${CMD[@]}" artisan migrate --force --no-interaction

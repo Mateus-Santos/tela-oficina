@@ -1,26 +1,16 @@
 #!/usr/bin/env bash
-
-if [ "$SUPERVISOR_PHP_USER" != "root" ] && [ "$SUPERVISOR_PHP_USER" != "sail" ]; then
-    echo "You should set SUPERVISOR_PHP_USER to either 'sail' or 'root'."
+# Sail local: sem root, sem usermod e sem gosu no startup.
+set -Eeuo pipefail
+if [[ "${SUPERVISOR_PHP_USER:-sail}" != sail ]]; then
+    echo 'SAIL: usuario do servidor deve ser sail (nao root)' >&2
     exit 1
 fi
-
-if [ ! -z "$WWWUSER" ]; then
-    usermod -u $WWWUSER sail
+if [[ -n "${WWWUSER:-}" && "${WWWUSER}" != "$(id -u)" ]]; then
+    echo 'SAIL: WWWUSER diverge do UID construido. Reconstrua a imagem local.' >&2
+    exit 2
 fi
-
-if [ ! -d /.composer ]; then
-    mkdir /.composer
+mkdir -p "${COMPOSER_HOME:-/home/sail/.composer}"
+if (( $# > 0 )); then
+    exec "$@"
 fi
-
-chmod -R ugo+rw /.composer
-
-if [ $# -gt 0 ]; then
-    if [ "$SUPERVISOR_PHP_USER" = "root" ]; then
-        exec "$@"
-    else
-        exec gosu $WWWUSER "$@"
-    fi
-else
-    exec /usr/bin/supervisord -c /etc/supervisor/conf.d/supervisord.conf
-fi
+exec /usr/bin/supervisord -c /etc/supervisor/conf.d/supervisord.conf

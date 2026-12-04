@@ -51,7 +51,11 @@ class PerformanceWorkersTest(unittest.TestCase):
         workflow = (ROOT/'.github/workflows/deploy.yml').read_text(encoding='utf-8')
         self.assertIn('docker/production/www.conf', workflow)
         self.assertIn('unittest discover', workflow)
-        self.assertIn('php:8.5-fpm-alpine', workflow)
+        # Exigir a imagem de seguranca pinada por SHA, nao a tag antiga mutavel.
+        self.assertRegex(
+            workflow,
+            r'php:8\.5\.13-fpm-alpine@sha256:[0-9a-f]{64}\s+php-fpm -tt',
+        )
         self.assertIn('php-fpm -tt', workflow)
 
 

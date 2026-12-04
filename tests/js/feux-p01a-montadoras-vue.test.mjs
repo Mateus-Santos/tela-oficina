@@ -1,4 +1,5 @@
 import {semRotasSociosS01S02} from './helpers/sos-socios-s01s02-rotas-historicas.mjs';
+import {semEstiloVisualRelease} from './helpers/sos-release-layout-historico.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync as read } from 'node:fs';
@@ -102,9 +103,20 @@ test('P01A tipografia e contraste nao propagam regras para outros modulos',()=>{
 });
 
 test('P01A tela e paginas existentes nao alteram autorizacao Laravel',()=>{
-  for(const path of ['resources/views/montadora/_form.blade.php',
-    'resources/views/layouts/layout.blade.php','config/feux_notas.php'])
-    assert.equal(f(path),old(path));
+  for (const path of ['resources/views/montadora/_form.blade.php',
+    'resources/views/layouts/layout.blade.php', 'config/feux_notas.php']) {
+    const atual = f(path);
+    const anterior = old(path);
+    if (path === 'resources/views/layouts/layout.blade.php' && atual !== anterior) {
+      const insercaoCSS = "\n    {{-- FEUX_FONTES_COLABORADORES_20261202_V1 --}}\n    <link rel=\"stylesheet\" href=\"{{ asset('css/feux-formularios-colaboradores-20261202.css') }}?v=1\">\n";
+      assert.equal(atual.split(insercaoCSS).length, 2,
+        'O bloco CSS aprovado deve existir exatamente uma vez no layout');
+      assert.equal(atual.replace(insercaoCSS, ''), anterior,
+        'O layout deve permanecer identico ao HEAD apos retirar somente o CSS aprovado');
+    } else {
+      assert.equal(atual, anterior, `${path}: arquivo protegido alterado`);
+    }
+  }
   assert.doesNotMatch(index+form,/v-html|localStorage|sessionStorage/);
 });
 

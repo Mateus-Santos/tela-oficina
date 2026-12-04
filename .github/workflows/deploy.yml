@@ -17,6 +17,7 @@ on:
           - publicar
           - diagnosticar
           - diagnosticar_l02c
+          - diagnosticar_seg
       conta_id:
         description: 'Somente modo diagnosticar: ID tecnico da conta (0 = resumo sem valores individuais)'
         required: false
@@ -39,7 +40,7 @@ jobs:
     timeout-minutes: 35
     services:
       mysql:
-        image: mysql:8.4
+        image: mysql:8.4.13.1@sha256:dda33f32f0a2dce4cdbf3ffc3ea4db2a99d8f3fa4f22ad41986995f5b9fa46e5
         env:
           MYSQL_DATABASE: testing
           MYSQL_USER: ci_testes
@@ -80,6 +81,12 @@ jobs:
             scripts/production/mysql_restore_check.sh scripts/production/ensaio_schema_release.sh
           php -l scripts/production/verificar_migrations_release.php
           bash tests/deploy/test_deploy.sh
+          # O teste legado exige o alias mysql:8.4 no Docker LOCAL DO RUNNER.
+          # Alias deriva da mesma imagem imutavel usada no service MySQL do CI.
+          MYSQL_CI='mysql:8.4.13.1@sha256:dda33f32f0a2dce4cdbf3ffc3ea4db2a99d8f3fa4f22ad41986995f5b9fa46e5'
+          docker pull "$MYSQL_CI"
+          docker tag "$MYSQL_CI" mysql:8.4
+          docker image inspect mysql:8.4 >/dev/null
           BACKUP_TEST_MYSQL=1 bash tests/deploy/test_backup_gate.sh
           bash -n scripts/production/diagnosticar_conta_pagar_readonly.sh
       - name: Testes de performance, layout e assets
@@ -96,7 +103,7 @@ jobs:
             docker/production/www.conf > "$TEMP/www.conf"
           docker run --rm \
             -v "$TEMP/www.conf:/usr/local/etc/php-fpm.d/www.conf:ro" \
-            php:8.5-fpm-alpine php-fpm -tt
+            php:8.5.13-fpm-alpine@sha256:51414d5291758fe27f58a64c7e8a078465d32cc7dcef7bda803f5b36019802e0 php-fpm -tt
       - name: Preparar Node.js
         uses: actions/setup-node@v7
         with:
@@ -268,10 +275,60 @@ jobs:
             "$REMOTE_USER@$REMOTE_HOST" \
             "bash -s -- '$CONTA_ID'" < scripts/production/diagnosticar_conta_pagar_readonly.sh
 
+  seguranca_fase1:
+    name: Fase 1 seguranca - ${{ matrix.alvo }}
+    if: github.event_name == 'workflow_dispatch' && inputs.modo == 'diagnosticar_seg'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    permissions:
+      contents: read
+      packages: read
+    strategy:
+      fail-fast: false
+      matrix:
+        alvo:
+          - app-atual
+          - mysql-oficial
+          - codigo
+          - php-alpine-experimental
+    steps:
+      - name: Conferir isolamento e SHA
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          test "$GITHUB_REF" = refs/heads/release/sos-20261202-pr173-p05-colaboradores
+          [[ "$GITHUB_SHA" =~ ^[0-9a-f]{40}$ ]]
+      - name: Checkout somente leitura
+        uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Autenticacao somente para ler GHCR
+        if: matrix.alvo == 'app-atual' || matrix.alvo == 'php-alpine-experimental'
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Executar diagnostico da trilha
+        shell: bash
+        env:
+          BASELINE_SHA: 7cbde7c5b8bd3244972808c663b555b83bbf405e
+        run: bash scripts/security/diagnostico_fase1.sh '${{ matrix.alvo }}'
+      - name: Publicar somente achados sanitizados, mesmo com falha
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: sos-fase1-${{ matrix.alvo }}-${{ github.sha }}
+          path: ${{ runner.temp }}/sos-fase1-${{ matrix.alvo }}/
+          if-no-files-found: error
+          retention-days: 14
+
+
   release:
     permissions:
       contents: read
       packages: write
+      actions: read
     concurrency:
       group: sosmecanica-docker-production
       cancel-in-progress: false
@@ -312,6 +369,23 @@ jobs:
           fi
           echo "Modo: $MODO | Commit: $TAG"
 
+      - name: Exigir validacao e scan Trivy do mesmo SHA antes de publicar
+        if: inputs.modo == 'publicar'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -Eeuo pipefail
+          IDS="$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/deploy.yml/runs?event=workflow_dispatch&per_page=100" \
+            --jq "[.workflow_runs[] | select(.head_sha == \"$TAG\" and .conclusion == \"success\" and .id != $GITHUB_RUN_ID)] | .[].id")"
+          APROVADO=0
+          while IFS= read -r RID; do
+            [[ "$RID" =~ ^[0-9]+$ ]] || continue
+            ARTIFATO="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RID/artifacts?per_page=100" \
+              --jq "[.artifacts[] | select(.name == \"sos-security-images-$TAG\" and .expired == false)] | length")"
+            if [[ "$ARTIFATO" =~ ^[0-9]+$ ]] && ((ARTIFATO > 0)); then APROVADO=1; break; fi
+          done <<< "$IDS"
+          ((APROVADO)) || { echo 'BLOQUEADO: sem scan Trivy VALIDAR verde para SHA final'; exit 61; }
       - name: Checkout do commit
         uses: actions/checkout@v5
         with:
@@ -353,7 +427,8 @@ jobs:
           bash tests/deploy/test_deploy.sh
           # O runner do workflow_dispatch nao possui service MySQL pre-carregado.
           # Baixar somente no runner de CI; a VPS continua com pull automatico bloqueado.
-          docker pull mysql:8.4
+          docker pull mysql:8.4.13.1@sha256:dda33f32f0a2dce4cdbf3ffc3ea4db2a99d8f3fa4f22ad41986995f5b9fa46e5
+          docker tag mysql:8.4.13.1@sha256:dda33f32f0a2dce4cdbf3ffc3ea4db2a99d8f3fa4f22ad41986995f5b9fa46e5 mysql:8.4
           docker image inspect mysql:8.4 >/dev/null
           BACKUP_TEST_MYSQL=1 bash tests/deploy/test_backup_gate.sh
 
@@ -466,8 +541,37 @@ jobs:
         run: |
           set -euo pipefail
           docker pull "$APP_REPO:$TAG"
+          docker run --rm --network none --entrypoint php "$APP_REPO:$TAG" -r 'if (PHP_VERSION_ID < 80513 || PHP_MAJOR_VERSION != 8 || PHP_MINOR_VERSION != 5) {exit(1);} echo PHP_VERSION, PHP_EOL;'
+          docker run --rm --network none --entrypoint php-fpm "$APP_REPO:$TAG" -tt
           docker run --rm --entrypoint php "$APP_REPO:$TAG" \
             /var/www/html/scripts/production/verificar_imagens.php
+          docker pull "$WEB_REPO:$TAG"
+          docker run --rm --network none --add-host app:127.0.0.1 --entrypoint nginx "$WEB_REPO:$TAG" -t
+
+      - name: Construir e testar MySQL CI isolado, sem gosu nem mysql-shell
+        if: inputs.modo == 'validar'
+        id: mysql_ci
+        shell: bash
+        run: bash scripts/security/construir_mysql_ci.sh
+
+      - name: Scan Trivy APP WEB MySQL e codigo (sem Docker socket no scanner)
+        if: inputs.modo == 'validar'
+        shell: bash
+        env:
+          SEC_APP_IMAGE: ${{ env.APP_REPO }}:${{ env.TAG }}
+          SEC_WEB_IMAGE: ${{ env.WEB_REPO }}:${{ env.TAG }}
+          SEC_MYSQL_IMAGE: ${{ steps.mysql_ci.outputs.image }}
+          SEC_MYSQL_LOCAL: '1'
+        run: bash scripts/security/scan_imagens_trivy.sh
+
+      - name: Anexar resumo sanitizado dos scans de seguranca
+        if: inputs.modo == 'validar' && always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: sos-security-images-${{ github.sha }}
+          path: ${{ runner.temp }}/sos-security-report/
+          if-no-files-found: error
+          retention-days: 14
 
       # Publicar NAO executa npm ci, composer install, docker build ou docker save.
       - name: Configurar chave SSH

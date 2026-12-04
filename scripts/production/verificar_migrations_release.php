@@ -28,10 +28,16 @@ $files = $migrator->getMigrationFiles([database_path('migrations')]);
 $applied = DB::table('migrations')->pluck('migration')->all();
 $pending = array_values(array_diff(array_keys($files), $applied));
 sort($pending);
-$expected = ['2026_11_28_180000_add_seguranca_to_anexos'];
+// SOS_RELEASE_S01S02_ALLOWLIST_20261202: permite somente migrations auditadas.
+$allowed = [
+    '2026_11_28_180000_add_seguranca_to_anexos',
+    '2026_12_02_140000_create_contas_socios_renegociacoes_table',
+    '2026_12_02_150000_socios_s02_reprogramacao_segura',
+];
 if ($modo === 'antes') {
-    if ($pending !== [] && $pending !== $expected) {
-        fwrite(STDERR, 'BLOQUEADO: migrations pendentes fora da allowlist: '.implode(', ', $pending)."\n");
+    $unexpected = array_values(array_diff($pending, $allowed));
+    if ($unexpected !== []) {
+        fwrite(STDERR, 'BLOQUEADO: migrations pendentes fora da allowlist: '.implode(', ', $unexpected)."\n");
         exit(73);
     }
 } elseif ($pending !== []) {
@@ -45,6 +51,13 @@ if ($modo === 'depois') {
         || !Schema::hasTable('anexos_exclusoes_pendentes')) {
         fwrite(STDERR, "BLOQUEADO: schema de seguranca de anexos incompleto.\n");
         exit(75);
+    }
+    if (!Schema::hasTable('contas_socios_renegociacoes')
+        || !Schema::hasTable('parcelas_socios_reprogramacoes')
+        || !Schema::hasColumn('parcelas_contas_pagar_socios', 'arquivada_em')
+        || !Schema::hasColumn('parcelas_contas_receber_socios', 'arquivada_em')) {
+        fwrite(STDERR, "BLOQUEADO: schema financeiro S01/S02 incompleto.\n");
+        exit(76);
     }
 }
 echo 'GATE_MIGRATIONS_'.strtoupper($modo).'_OK; PENDENTES='.count($pending).PHP_EOL;

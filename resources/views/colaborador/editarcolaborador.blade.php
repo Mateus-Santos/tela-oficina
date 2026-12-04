@@ -110,5 +110,13 @@
                 </div>
             </div>
         </form>
+
+        {{-- FEUX_COLABORADOR_CONTA_ACESSO_V1 --}}
+        <nav class="d-flex flex-wrap gap-2 mt-3" aria-label="Ações da conta do colaborador">
+            <a class="btn btn-outline-primary" href="{{ route('users.edit', $colaborador->user) }}">
+                <i class="bi bi-person-gear" aria-hidden="true"></i> Editar conta de acesso
+            </a>
+            <a class="btn btn-outline-secondary" href="{{ route('colaboradores.index') }}">Voltar aos colaboradores</a>
+        </nav>
     </section>
 @endsection

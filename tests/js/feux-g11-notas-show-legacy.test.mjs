@@ -27,7 +27,8 @@ test('G11: acoes do show estao no topo sem perder operacoes oficiais',()=>{
   assert.equal((show.match(/class="sos-note-actions"/g)||[]).length,1);
   for(const act of ['editNote','openFinalizar','cancelNote','deleteNote','urlDuplicar','pdf_download','pdf_interno','show_legado'])
     assert.ok(show.includes(act),act);
-  assert.match(show,/<NotaItemDetalhe v-for="i in detalhes.itens"/);
+  assert.match(show,/<NotaItemDetalhe v-for="i in detalhes\.itens\.slice\(0,\s*showItemLimit\)"/);
+  assert.match(show,/showItemLimit\.value\s*=\s*Math\.min\(total,\s*showItemLimit\.value\s*\+\s*8\)/);
   assert.ok(show.indexOf('class="sos-finalize"') < show.indexOf('<h3>Itens da Nota'));
 });
 test('G11: modal usa um unico scroll e toolbar sticky sem tocar outros modulos',()=>{
