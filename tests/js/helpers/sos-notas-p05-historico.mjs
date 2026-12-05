@@ -12,7 +12,42 @@ const hashesP05 = Object.freeze({
 });
 export function fonteAntesP05(path, atual) {
     if (Object.hasOwn(hashesP05, path)) {
-        const hash = createHash('sha256').update(atual).digest('hex');
+        // Hotfix: retirar somente as seis edicoes aprovadas de feedback da finalizacao.
+        // A comparacao SHA256 original do P05 permanece obrigatoria.
+        let fonte = atual;
+        if (path === 'resources/js/notas/vue/NotasApp.vue') {
+            const edits = [
+  [
+    "                    <p v-else>Será utilizada a Conta a Receber já vinculada.</p>\n                    <div class=\"sos-modal-actions\">",
+    "                    <p v-else>Será utilizada a Conta a Receber já vinculada.</p>\n                    <div v-if=\"finalizeError\" class=\"sos-alert sos-alert--error\" role=\"alert\">\n                        <i class=\"bi bi-exclamation-triangle\" aria-hidden=\"true\" /> <strong>Não foi possível continuar a finalização.</strong> {{ finalizeError }}\n                    </div>\n                    <div class=\"sos-modal-actions\">"
+  ],
+  [
+    "    } catch(e) { notify(e.message,true); }\n    finally { pending.value=''; }\n}\nfunction handlePopstate() {",
+    "    } catch(e) { notify(e.message,true); if (finalizeOpen.value) finalizeError.value = e.message; }\n    finally { pending.value=''; }\n}\nfunction handlePopstate() {"
+  ],
+  [
+    "async function finishNote() {\n    if (!detalhes.value || pending.value) return;\n    const body",
+    "async function finishNote() {\n    if (!detalhes.value || pending.value) return;\n    finalizeError.value = '';\n    const body"
+  ],
+  [
+    "    } catch(e) { notify(e.message,true); }\n    finally { pending.value=''; }\n}\nasync function finishNote() {",
+    "    } catch(e) { notify(e.message,true); finalizeError.value = e.message; }\n    finally { pending.value=''; }\n}\nasync function finishNote() {"
+  ],
+  [
+    "async function openFinalizar() {\n    if (!detalhes.value?.pode_finalizar) return;\n    finalizeOpen.value=true;",
+    "async function openFinalizar() {\n    if (!detalhes.value?.pode_finalizar) return;\n    finalizeError.value = '';\n    finalizeOpen.value=true;"
+  ],
+  [
+    "const categoria = ref(''), parcelas = ref([]), formError = ref('');\n",
+    "const categoria = ref(''), parcelas = ref([]), formError = ref('');\nconst finalizeError = ref('');\n"
+  ]
+];
+            for (const [antes, depois] of edits) {
+                assert.equal(fonte.split(depois).length - 1, 1, `P05 mudou fora do patch aprovado: ${path}`);
+                fonte = fonte.replace(depois, () => antes);
+            }
+        }
+        const hash = createHash('sha256').update(fonte).digest('hex');
         assert.equal(hash, hashesP05[path], `P05 mudou fora do patch aprovado: ${path}`);
         return execFileSync('git', ['show', `${anterior}:${path}`], {encoding:'utf8'});
     }
