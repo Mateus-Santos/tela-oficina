@@ -1,5 +1,6 @@
 <script setup>
 import { ref, computed, onMounted, onUnmounted } from 'vue';
+import { useBarraContextual } from './useBarraContextual.js';
 
 const props = defineProps({
   isEdit: {type: Boolean, required: true},
@@ -12,6 +13,7 @@ const snapshot = ref({
 const touched = ref(false);
 const active = ref('dados');
 const busy = ref(false);
+const { barraVisivel, barraTopo } = useBarraContextual('[data-feux-compra-form-workspace] .sos-cf__hero');
 let form, itemObserver, totalObserver, raf = 0;
 const stages = computed(() => [
   {id:'dados', label:'Dados fiscais', icon:'bi-receipt', note:'Fornecedor, número e datas', done:!!(snapshot.value.fornecedorId && snapshot.value.numero && snapshot.value.entrada)},
@@ -123,10 +125,17 @@ onUnmounted(() => {
       <div class="sos-cf__topline"><a :href="back" class="sos-cf__back"><i class="bi bi-arrow-left" aria-hidden="true"></i> Compras</a><span class="sos-cf__pill">{{ isEdit ? 'Modo de edição' : 'Novo lançamento' }}</span></div>
       <div class="sos-cf__hero-content">
         <div><p class="sos-cf__eyebrow">SOS MECÂNICA · CENTRAL DE COMPRAS</p><h1>{{ isEdit ? 'Editar compra' : 'Cadastrar compra' }}</h1><p class="sos-cf__description">Preencha os dados fiscais, organize os produtos e revise o resumo antes de salvar.</p></div>
-        <div class="sos-cf__actions"><a :href="back" class="sos-cf__button sos-cf__button--outline">Cancelar</a><button class="sos-cf__button sos-cf__button--accent" type="button" @click="submitNative"><i class="bi bi-check2-circle" aria-hidden="true"></i>{{ isEdit ? 'Salvar alterações' : 'Salvar compra' }}</button></div>
+        <div class="sos-cf__actions"><button v-if="!isEdit" class="sos-cf__button sos-cf__button--outline" type="button" @click="goTo('anexos')"><i class="bi bi-paperclip" aria-hidden="true"></i> Documentos</button><a :href="back" class="sos-cf__button sos-cf__button--outline">Cancelar</a><button class="sos-cf__button sos-cf__button--accent" type="button" @click="submitNative"><i class="bi bi-check2-circle" aria-hidden="true"></i>{{ isEdit ? 'Salvar alterações' : 'Salvar compra' }}</button></div>
       </div>
       <div class="sos-cf__progress-wrap"><div><span>Preenchimento dos campos essenciais</span><strong>{{ progress }}%</strong></div><div class="sos-cf__progress" role="progressbar" :aria-valuenow="progress" aria-valuemin="0" aria-valuemax="100" aria-label="Etapas essenciais preenchidas"><span :style="{width:progress+'%'}"></span></div></div>
     </header>
+    <nav v-show="barraVisivel" class="sos-cf__sticky" :style="{top: barraTopo + 'px'}" aria-label="Ações rápidas do formulário de compra">
+      <strong class="sos-cf__sticky-title">{{ isEdit ? 'Editar compra' : 'Nova compra' }}</strong>
+      <div class="sos-cf__sticky-actions">
+        <button v-if="!isEdit" type="button" class="sos-cf__button sos-cf__button--plain" @click="goTo('anexos')"><i class="bi bi-paperclip" aria-hidden="true"></i> Documentos</button>
+        <button type="button" class="sos-cf__button sos-cf__button--accent" @click="submitNative"><i class="bi bi-check2-circle" aria-hidden="true"></i> {{ isEdit ? 'Salvar alterações' : 'Salvar compra' }}</button>
+      </div>
+    </nav>
 
     <div class="sos-cf__overview" aria-label="Resumo em tempo real do formulário">
       <article class="sos-cf__metric"><span>Fornecedor</span><strong>{{ snapshot.fornecedor || 'A selecionar' }}</strong><small>{{ snapshot.numero ? 'NF '+snapshot.numero : 'Número da NF pendente' }}</small></article>

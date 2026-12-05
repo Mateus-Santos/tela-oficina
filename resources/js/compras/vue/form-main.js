@@ -53,6 +53,9 @@ export default function inicializarWorkspaceFormularioCompra() {
     if (!mount.querySelector('[data-feux-compra-form-workspace]')) throw new Error('Vue sem workspace');
     root.classList.add('sos-cf-active');
     mount.hidden = false;
+    // O aviso de 30 minutos continua manual e fora do DOM gerenciado pelo Vue.
+    const rascunho = root.querySelector(':scope > .feux07-rascunho');
+    if (rascunho) mount.after(rascunho);
   } catch (error) {
     try { app?.unmount(); } catch { /* fallback integral */ }
     root.classList.remove('sos-cf-active');

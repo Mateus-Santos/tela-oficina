@@ -1,5 +1,6 @@
 <script setup>
 import { ref, computed, onMounted, onUnmounted } from 'vue';
+import { useBarraContextual } from './useBarraContextual.js';
 
 const props = defineProps({
   numeroCompra: {type:String,required:true}, status: {type:String,required:true},
@@ -14,6 +15,7 @@ const props = defineProps({
 const focusMode = ref(false);
 const activeSection = ref('resumo');
 const navOpen = ref(false);
+const { barraVisivel, barraTopo } = useBarraContextual('[data-feux-compras-detail-hub] .sos-cd__hero');
 const moreActions = ref(null);
 let observer;
 const labels = {
@@ -114,6 +116,18 @@ onUnmounted(() => {
         <div v-for="(s,i) in ['Cadastro','Conferência','Aprovação']" :key="s" :class="['sos-cd__step', { 'is-done': phase > i, 'is-current': phase === i, 'is-disabled': phase < 0 }]"><span class="sos-cd__step-num">{{ phase > i ? '✓' : i+1 }}</span><span>{{ s }}</span></div>
       </div>
     </header>
+    <nav v-show="barraVisivel" class="sos-cd__sticky" :style="{top: barraTopo + 'px'}" aria-label="Ações rápidas da compra">
+      <strong class="sos-cd__sticky-title">{{ numeroCompra }} · NF {{ nf }}</strong>
+      <div class="sos-cd__sticky-actions">
+        <button v-if="statusCode==='pendente' && nativeActions.start" type="submit" :form="nativeActions.start" class="sos-cd__button sos-cd__button--accent">Iniciar conferência</button>
+        <a v-else-if="statusCode==='pendente' && edit" :href="edit" class="sos-cd__button sos-cd__button--accent">Editar</a>
+        <button v-else-if="statusCode==='conferindo' && canApprove" type="button" class="sos-cd__button sos-cd__button--accent" data-bs-toggle="modal" data-bs-target="#modalAprovarCompra">Aprovar</button>
+        <button v-else-if="statusCode==='conferindo'" type="button" class="sos-cd__button sos-cd__button--accent" @click="openSection('itens')">Conferir itens</button>
+        <button v-else-if="statusCode==='aprovada'" type="button" class="sos-cd__button sos-cd__button--accent" @click="openSection(route.integracoes?'integracoes':'operacoes')">Estoque e financeiro</button>
+        <button type="button" class="sos-cd__button sos-cd__button--outline" @click="openSection('anexos')">Documentos</button>
+        <button type="button" class="sos-cd__button sos-cd__button--outline" @click="openSection('operacoes')">Operações</button>
+      </div>
+    </nav>
 
     <details class="sos-cd__extra">
       <summary>Mais informações da compra <i class="bi bi-chevron-down" aria-hidden="true"></i></summary>

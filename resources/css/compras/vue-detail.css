@@ -106,3 +106,14 @@
  .cadastro.feux-compras-g14.sos-cd-active.sos-cd-mobile-ready #feux-compra-g14-itens + .card tbody tr.sos-cd__item-row-open :is(input,textarea){width:100%;}
 }
 @media(max-width:380px){.sos-cd__hero-actions{flex-direction:column;}.sos-cd__more-items{right:auto;left:0;width:min(19rem,80vw);}.sos-cd__step{font-size:.73rem;}}
+
+/* S04A — cockpit compacto + barra abaixo de #header, sem alterar os formulários Blade. */
+.cadastro.feux-compras-g14.sos-cd-active .sos-cd__hero{padding:clamp(.85rem,1.5vw,1.25rem);}
+.cadastro.feux-compras-g14.sos-cd-active .sos-cd__hero-content{margin:.7rem 0 .8rem;}
+.cadastro.feux-compras-g14.sos-cd-active .sos-cd__steps{gap:.45rem;}
+.cadastro.feux-compras-g14.sos-cd-active .sos-cd__sticky{position:fixed;left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));z-index:1028;display:flex;align-items:center;justify-content:space-between;gap:.6rem;flex-wrap:wrap;padding:.5rem .8rem;background:#fff;color:#1a3552;border:1px solid #b8cde3;border-top:3px solid #e5b72c;border-radius:0 0 12px 12px;box-shadow:0 7px 23px #18385b2b;}
+.cadastro.feux-compras-g14.sos-cd-active .sos-cd__sticky-title{font-size:.9rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:30%;}
+.cadastro.feux-compras-g14.sos-cd-active .sos-cd__sticky-actions{display:flex;align-items:center;gap:.45rem;flex-wrap:wrap;}
+.cadastro.feux-compras-g14.sos-cd-active .sos-cd__sticky .sos-cd__button{min-height:44px;padding:.45rem .7rem;}
+.cadastro.feux-compras-g14.sos-cd-active :is(.feux-compras-g14__anchor,.feux-compras-v2__ancora,#devolucoes-compra-titulo){scroll-margin-top:175px;}
+@media(max-width:620px){.cadastro.feux-compras-g14.sos-cd-active .sos-cd__sticky-title{display:none;}.cadastro.feux-compras-g14.sos-cd-active .sos-cd__sticky-actions{flex:1;justify-content:space-between;}.cadastro.feux-compras-g14.sos-cd-active .sos-cd__sticky .sos-cd__button{flex:1;font-size:.82rem;}}

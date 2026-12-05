@@ -39,3 +39,22 @@
 @media(max-width:1120px){.sos-cf__overview{grid-template-columns:repeat(2,minmax(0,1fr));}.sos-cf__nav{grid-template-columns:repeat(2,minmax(0,1fr));}}
 @media(max-width:620px){.cadastro.feux-compra.feux-compras-g14.sos-cf-active{padding:.75rem;border-radius:12px;}.sos-cf__hero{border-radius:13px;padding:1.1rem;}.sos-cf__hero-content,.sos-cf__actions{align-items:stretch;}.sos-cf__actions{width:100%;}.sos-cf__actions>.sos-cf__button{flex:1 1 100%;}.sos-cf__overview,.sos-cf__nav{grid-template-columns:1fr;}.sos-cf__step{min-height:58px;}.sos-cf__step-text small{display:none;}.sos-cf__workspace-head>.sos-cf__button{width:100%;}.sos-cf__metric{padding:.9rem;}.cadastro.feux-compra.feux-compras-g14.sos-cf-active #compra-form > .row.g-3,.cadastro.feux-compra.feux-compras-g14.sos-cf-active #compra-form > .mt-4:has(#itens-container){padding:.8rem;}}
 @media(prefers-reduced-motion:reduce){.sos-cf__progress>span{transition:none;}}
+
+/* S04A — compacto, progresso e acesso ao rascunho sem retirar funcionalidades. */
+.cadastro.feux-compra.feux-compras-g14.sos-cf-active .sos-cf__hero{padding:clamp(.85rem,1.6vw,1.25rem);}
+.cadastro.feux-compra.feux-compras-g14.sos-cf-active .sos-cf__topline{margin-bottom:.65rem;}
+.cadastro.feux-compra.feux-compras-g14.sos-cf-active .sos-cf__description{margin:.35rem 0 0;font-size:.9rem;}
+.cadastro.feux-compra.feux-compras-g14.sos-cf-active .sos-cf__progress-wrap{margin-top:.8rem;}
+.cadastro.feux-compra.feux-compras-g14.sos-cf-active .sos-cf__overview{margin:.65rem 0;gap:.55rem;}
+.cadastro.feux-compra.feux-compras-g14.sos-cf-active .sos-cf__metric{padding:.65rem .85rem;gap:.25rem;}
+.cadastro.feux-compra.feux-compras-g14.sos-cf-active .sos-cf__workspace-head{margin:.65rem 0 .5rem;}
+.cadastro.feux-compra.feux-compras-g14.sos-cf-active .sos-cf__step{padding:.55rem;min-height:58px;}
+.cadastro.feux-compra.feux-compras-g14.sos-cf-active .sos-cf__hint{padding:.6rem .75rem;}
+.cadastro.feux-compra.feux-compras-g14.sos-cf-active > .feux07-rascunho{background:#f5f8fc;border-color:#b5c7db!important;margin:.7rem 0!important;padding:.55rem .85rem;color:#25415c;}
+.cadastro.feux-compra.feux-compras-g14.sos-cf-active > .feux07-rascunho p{margin-bottom:.3rem!important;}
+.cadastro.feux-compra.feux-compras-g14.sos-cf-active .sos-cf__sticky{position:fixed;left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));z-index:1028;display:flex;align-items:center;justify-content:space-between;gap:.6rem;flex-wrap:wrap;padding:.5rem .8rem;background:#fff;color:#1a3552;border:1px solid #b8cde3;border-top:3px solid #e5b72c;border-radius:0 0 12px 12px;box-shadow:0 7px 23px #18385b2b;}
+.cadastro.feux-compra.feux-compras-g14.sos-cf-active .sos-cf__sticky-title{font-size:.9rem;}
+.cadastro.feux-compra.feux-compras-g14.sos-cf-active .sos-cf__sticky-actions{display:flex;gap:.55rem;flex-wrap:wrap;}
+.cadastro.feux-compra.feux-compras-g14.sos-cf-active .sos-cf__sticky .sos-cf__button{min-height:44px;}
+.cadastro.feux-compra.feux-compras-g14.sos-cf-active #compra-form .feux-compras-g14__anchor{scroll-margin-top:175px;}
+@media(max-width:620px){.cadastro.feux-compra.feux-compras-g14.sos-cf-active .sos-cf__sticky-title{display:none;}.cadastro.feux-compra.feux-compras-g14.sos-cf-active .sos-cf__sticky-actions{flex:1;justify-content:space-between;}.cadastro.feux-compra.feux-compras-g14.sos-cf-active .sos-cf__sticky-actions>.sos-cf__button{flex:1;padding:.48rem .65rem;font-size:.86rem;}}
