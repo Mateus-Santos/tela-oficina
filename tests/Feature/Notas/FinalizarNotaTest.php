@@ -2024,7 +2024,162 @@ class FinalizarNotaTest extends TestCase
         );
     }
 
-    public function test_ordem_servico_cancelada_bloqueia_finalizacao_da_nota_e_faz_rollback(): void
+    public function test_hotfix_cancelar_os_retira_cobranca_e_preserva_item_e_desconto_historico(): void
+    {
+        $cliente = $this->criarCliente();
+        $veiculo = $this->criarVeiculoCliente($cliente);
+        $setor = $this->criarSetorServico();
+        $os = $this->criarOrdemServicoWorkflow($cliente, $veiculo, $setor, 300);
+        $nota = Nota::findOrFail($os->nota_id);
+        $item = $nota->itens()->where('itemable_type', OrdemServico::class)->firstOrFail();
+        $item->update(['desconto' => 50, 'valor_total' => 250]);
+        $produto = $this->criarProduto();
+        $this->criarItemProduto($nota, $produto, 1, 100);
+        $nota->update(['subtotal' => 400, 'desconto' => 50, 'total' => 350]);
+        app(\App\Actions\OrdemServico\CancelarOrdemServico::class)->execute($os);
+        $nota->refresh();
+        $this->assertSame('100.00', $nota->total);
+        $this->assertSame('100.00', $nota->subtotal);
+        $this->assertSame('0.00', $nota->desconto);
+        $this->assertSame(2, $nota->itens()->count());
+        $this->assertSame(1, $nota->itensCobraveis()->count());
+        $this->assertSame(1, $nota->itensCancelados()->count());
+        $this->assertEquals(250, $item->fresh()->valor_total);
+        $this->assertEquals(50, $item->fresh()->desconto);
+        $this->assertSame('cancelada', $os->fresh()->status);
+        $this->assertSame('Finalizado', $this->finalizarNota($nota)->status);
+        $this->assertSame('cancelada', $os->fresh()->status);
+        $this->assertDatabaseHas('contas_receber', ['nota_id' => $nota->id, 'valor_original' => 100]);
+        $this->assertDatabaseHas('movimentacao_estoques', ['produto_id' => $produto->id, 'tipo' => 'saida', 'quantidade' => 1]);
+    }
+
+    public function test_hotfix_legado_cancelada_nao_bloqueia_finalizacao_com_produto_valido(): void
+    {
+        $cliente = $this->criarCliente();
+        $veiculo = $this->criarVeiculoCliente($cliente);
+        $setor = $this->criarSetorServico();
+        $os = $this->criarOrdemServicoWorkflow($cliente, $veiculo, $setor, 300);
+        $nota = Nota::findOrFail($os->nota_id);
+        $produto = $this->criarProduto();
+        $this->criarItemProduto($nota, $produto, 1, 100);
+        $nota->update(['subtotal' => 400, 'desconto' => 0, 'total' => 400]);
+        // Reproduz precisamente o bug da versao anterior (sem acionar o novo cancelamento).
+        $os->update(['status' => 'cancelada', 'data_fechamento' => now()]);
+        $this->assertEquals(100, $nota->totaisParaCobranca()['total']);
+        $this->assertSame('400.00', $nota->fresh()->total); // leitura nunca escreve
+        $finalizada = $this->finalizarNota($nota, ['parcelas' => [['valor' => 100]]]);
+        $this->assertSame('Finalizado', $finalizada->status);
+        $this->assertSame('100.00', $finalizada->total);
+        $this->assertSame('cancelada', $os->fresh()->status);
+        $this->assertSame(2, $nota->itens()->count());
+        $this->assertDatabaseHas('contas_receber', ['nota_id' => $nota->id, 'valor_original' => 100]);
+    }
+
+    public function test_hotfix_editar_e_criar_os_substituta_sem_reabrir_ou_excluir_cancelada(): void
+    {
+        $cliente = $this->criarCliente();
+        $veiculo = $this->criarVeiculoCliente($cliente);
+        $setor = $this->criarSetorServico();
+        $os = $this->criarOrdemServicoWorkflow($cliente, $veiculo, $setor, 300);
+        $nota = Nota::findOrFail($os->nota_id);
+        app(\App\Actions\OrdemServico\CancelarOrdemServico::class)->execute($os);
+        $this->assertSame('0.00', $nota->fresh()->total);
+        $nota = app(\App\Actions\Notas\AtualizarNota::class)->execute($nota, [
+            'cliente_id' => $cliente->id, 'veiculo_cliente_id' => $veiculo,
+            'itens' => [[
+                'itemable_type' => OrdemServico::class, 'itemable_id' => -1,
+                'os_nova_setor_servico_id' => $setor->id,
+                'descricao' => 'Servico substituto', 'quantidade' => 1,
+                'valor_unitario' => 125, 'desconto' => 5,
+            ]],
+        ]);
+        $this->assertSame('120.00', $nota->total);
+        $this->assertSame(2, $nota->itens()->count());
+        $this->assertSame('cancelada', $os->fresh()->status);
+        $novo = $nota->itensCobraveis()->firstOrFail()->itemable;
+        $this->assertNotSame($os->id, $novo->id);
+        $this->assertSame('aberta', $novo->status);
+        $this->assertSame('Finalizado', $this->finalizarNota($nota)->status);
+        $this->assertSame('finalizada', $novo->fresh()->status);
+        $this->assertSame('cancelada', $os->fresh()->status);
+    }
+
+    public function test_hotfix_pdf_cliente_e_interno_excluem_os_cancelada_e_total_antigo(): void
+    {
+        $cliente = $this->criarCliente();
+        $veiculo = $this->criarVeiculoCliente($cliente);
+        $setor = $this->criarSetorServico();
+        $os = $this->criarOrdemServicoWorkflow($cliente, $veiculo, $setor, 300);
+        $nota = Nota::findOrFail($os->nota_id);
+        $nota->itens()->where('itemable_type', OrdemServico::class)->firstOrFail()->update(['descricao' => 'OS-CANCELADA-SENTINELA']);
+        $produto = $this->criarProduto();
+        $this->criarItemProduto($nota, $produto, 1, 100);
+        $nota->update(['subtotal' => 400, 'desconto' => 0, 'total' => 400]);
+        $os->update(['status' => 'cancelada', 'data_fechamento' => now()]);
+        $nota->load(['cliente.pessoa', 'veiculosCliente.veiculo.montadora', 'itens.itemable']);
+        foreach (['pdf.nota', 'pdf.nota_interna'] as $view) {
+            $html = view($view, ['nota' => $nota])->render();
+            $this->assertStringNotContainsString('OS-CANCELADA-SENTINELA', $html, $view);
+            $this->assertStringContainsString('100,00', $html, $view);
+            $this->assertStringNotContainsString('400,00', $html, $view);
+            $this->assertStringNotContainsString('300,00', $html, $view);
+            $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView($view, ['nota' => $nota])->output();
+            $this->assertStringStartsWith('%PDF-', $pdf, $view);
+        }
+        $this->assertSame('400.00', $nota->fresh()->total);
+    }
+
+    public function test_hotfix_sincroniza_conta_existente_sem_cobrar_os_cancelada(): void
+    {
+        $cliente = $this->criarCliente();
+        $veiculo = $this->criarVeiculoCliente($cliente);
+        $setor = $this->criarSetorServico();
+        $os = $this->criarOrdemServicoWorkflow($cliente, $veiculo, $setor, 300);
+        $nota = Nota::findOrFail($os->nota_id);
+        $this->criarItemProduto($nota, $this->criarProduto(), 1, 100);
+        $nota->update(['subtotal' => 400, 'desconto' => 0, 'total' => 400]);
+        $categoria = $this->criarCategoriaVendasEServicos();
+        $conta = app(\App\Actions\Financeiro\CriarContaReceber::class)->execute([
+            'nota_id' => $nota->id, 'cliente_id' => $cliente->id,
+            'categoria_financeira_id' => $categoria->id, 'descricao' => 'Conta teste cancelamento OS',
+            'valor_original' => 400, 'data_emissao' => now()->toDateString(),
+            'parcelas' => [['numero' => 1, 'valor' => 400, 'data_vencimento' => now()->addDays(30)->toDateString()]],
+        ]);
+        app(\App\Actions\OrdemServico\CancelarOrdemServico::class)->execute($os);
+        $this->assertEquals(100, $conta->fresh()->valor_original);
+        $this->assertEquals(100, $conta->parcelas()->sum('valor'));
+        $this->assertSame('100.00', $nota->fresh()->total);
+        $this->assertSame('Finalizado', $this->criarFinalizador()->execute($nota, [])->status);
+    }
+
+    public function test_hotfix_cancelamento_com_conta_que_ficaria_zerada_faz_rollback(): void
+    {
+        $cliente = $this->criarCliente();
+        $veiculo = $this->criarVeiculoCliente($cliente);
+        $setor = $this->criarSetorServico();
+        $os = $this->criarOrdemServicoWorkflow($cliente, $veiculo, $setor, 300);
+        $nota = Nota::findOrFail($os->nota_id);
+        $conta = app(\App\Actions\Financeiro\CriarContaReceber::class)->execute([
+            'nota_id' => $nota->id, 'cliente_id' => $cliente->id,
+            'categoria_financeira_id' => $this->criarCategoriaVendasEServicos()->id,
+            'descricao' => 'Conta teste rollback OS', 'valor_original' => 300,
+            'data_emissao' => now()->toDateString(),
+            'parcelas' => [['numero' => 1, 'valor' => 300, 'data_vencimento' => now()->addDays(30)->toDateString()]],
+        ]);
+        try {
+            app(\App\Actions\OrdemServico\CancelarOrdemServico::class)->execute($os);
+            $this->fail('Cancelamento indevido de O.S. com conta que ficaria zerada.');
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            $this->assertStringContainsString('total positivo', implode(' ', $e->errors()['nota']));
+        }
+        $this->assertSame('aberta', $os->fresh()->status);
+        $this->assertSame('300.00', $nota->fresh()->total);
+        $this->assertEquals(300, $conta->fresh()->valor_original);
+        $this->assertEquals(300, $conta->parcelas()->sum('valor'));
+        $this->assertSame(1, $nota->itens()->count());
+    }
+
+    public function test_nota_somente_com_os_cancelada_nao_finaliza_e_faz_rollback(): void
     {
         $cliente = $this->criarCliente();
 
@@ -2076,7 +2231,7 @@ class FinalizarNotaTest extends TestCase
         );
 
         $this->expectExceptionMessage(
-            "A O.S. #{$ordemServico->id} está cancelada e não pode ser finalizada junto com a Nota."
+            'Não é possível finalizar uma nota sem itens.'
         );
 
         try {

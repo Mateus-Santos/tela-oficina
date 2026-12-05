@@ -15,6 +15,7 @@ use App\Models\CategoriaFinanceira;
 use App\Models\Cliente;
 use App\Models\Etapa;
 use App\Models\Nota;
+use App\Models\NotasItem;
 use App\Models\OrdemServico;
 use App\Models\Produto;
 use App\Models\SetorServico;
@@ -76,21 +77,28 @@ final class NotasVueController extends Controller
         }
         $tipo = $f['item_tipo'];
         if (in_array($tipo, ['pecas', 'mistas'], true)) {
-            $base->whereHas('itens', fn (Builder $q) => $q->where('itemable_type', Produto::class));
+            $base->whereHas('itensCobraveis', fn (Builder $q) => $q->where('itemable_type', Produto::class));
         }
         if (in_array($tipo, ['servicos', 'mistas'], true)) {
-            $base->whereHas('itens', fn (Builder $q) => $q->where('itemable_type', OrdemServico::class));
+            $base->whereHas('itensCobraveis', fn (Builder $q) => $q->where('itemable_type', OrdemServico::class));
         }
         if ($tipo === 'sem_itens') {
-            $base->whereDoesntHave('itens');
+            $base->whereDoesntHave('itensCobraveis');
         }
         $total = (clone $base)->count();
         $clientes = (clone $base)->whereNotNull('cliente_id')->distinct()->count('cliente_id');
         $valor = (float) (clone $base)->sum('total');
-        $tipos = DB::table('notas_itens as i')
-            ->joinSub((clone $base)->select('notas.id'), 'filtradas', 'filtradas.id', '=', 'i.nota_id')
-            ->selectRaw('COALESCE(SUM(CASE WHEN i.itemable_type = ? THEN i.valor_total ELSE 0 END), 0) as pecas', [Produto::class])
-            ->selectRaw('COALESCE(SUM(CASE WHEN i.itemable_type = ? THEN i.valor_total ELSE 0 END), 0) as servicos', [OrdemServico::class])
+        // Legado: substituir SOMENTE o total de Notas com historico cancelado.
+        (clone $base)->whereHas('itensCancelados')->with('itens.itemable')
+            ->chunkById(100, function ($notasAfetadas) use (&$valor) {
+                foreach ($notasAfetadas as $afetada) {
+                    $valor += $afetada->totaisParaCobranca()['total'] - (float) $afetada->total;
+                }
+            }, 'notas.id', 'id');
+        $tipos = NotasItem::query()->cobraveis()
+            ->joinSub((clone $base)->select('notas.id'), 'filtradas', 'filtradas.id', '=', 'notas_itens.nota_id')
+            ->selectRaw('COALESCE(SUM(CASE WHEN notas_itens.itemable_type = ? THEN notas_itens.valor_total ELSE 0 END), 0) as pecas', [Produto::class])
+            ->selectRaw('COALESCE(SUM(CASE WHEN notas_itens.itemable_type = ? THEN notas_itens.valor_total ELSE 0 END), 0) as servicos', [OrdemServico::class])
             ->first();
         $semEstoque = (clone $base)->where('status', 'Aberto')
             ->whereHas('itens', function (Builder $q) {
@@ -133,7 +141,7 @@ final class NotasVueController extends Controller
         $pessoa = $nota->cliente?->pessoa;
         $telefone = $pessoa?->telefone_1 ?: $pessoa?->telefone_2;
         $veiculo = $nota->veiculosCliente;
-        $itens = $nota->itens;
+        $itens = $nota->itensParaCobranca();
         $pecas = $itens->where('itemable_type', Produto::class);
         $servicos = $itens->where('itemable_type', OrdemServico::class);
         $semEstoque = $nota->status === 'Aberto' && $pecas->contains(fn ($i) =>
@@ -141,7 +149,7 @@ final class NotasVueController extends Controller
         return [
             'id' => $nota->id, 'status' => $nota->status,
             'etapa_id' => $nota->etapa_id, 'etapa' => $nota->etapa?->nome,
-            'total' => (float) $nota->total,
+            'total' => $nota->totaisParaCobranca()['total'],
             'cliente_id' => $nota->cliente_id, 'cliente' => $pessoa?->nome ?: 'Cliente Geral / Balcão',
             'telefone' => $telefone, 'whatsapp' => WhatsappContato::url($telefone),
             'veiculo_cliente_id' => $nota->veiculo_cliente_id,
@@ -168,9 +176,14 @@ final class NotasVueController extends Controller
         $data['km_proxima_troca_oleo'] = $nota->km_proxima_troca_oleo;
         $data['tipo'] = $nota->tipo;
         $data['observacoes'] = $nota->observacoes;
-        $data['subtotal'] = (float) $nota->subtotal;
-        $data['desconto'] = (float) $nota->desconto;
-        $data['itens'] = $nota->itens->map(fn ($i) => [
+        $totais = $nota->totaisParaCobranca();
+        $data['subtotal'] = $totais['subtotal'];
+        $data['desconto'] = $totais['desconto'];
+        $data['os_canceladas'] = $nota->historicoOsCanceladas()->map(fn ($i) => [
+            'id' => $i->itemable_id, 'descricao' => $i->descricao,
+            'data_fechamento' => $i->itemable->data_fechamento?->format('d/m/Y H:i'),
+        ])->values();
+        $data['itens'] = $nota->itensParaCobranca()->map(fn ($i) => [
             'id' => $i->id,
             'itemable_type' => $i->itemable_type,
             'itemable_id' => $i->itemable_id,
@@ -210,7 +223,9 @@ final class NotasVueController extends Controller
             ])->values(),
         ] : null;
         $data['pode_editar'] = $nota->status === 'Aberto';
-        $data['pode_finalizar'] = $nota->status === 'Aberto';
+        $data['financeiro_os_canceladas_pendente'] = $data['os_canceladas']->isNotEmpty() && $conta
+            && round((float) $conta->valor_original * 100) !== round($data['total'] * 100);
+        $data['pode_finalizar'] = $nota->status === 'Aberto' && $nota->itensParaCobranca()->isNotEmpty() && $data['total'] > 0;
         $data['pode_cancelar'] = in_array($nota->status, ['Aberto', 'Finalizado', 'Concluido'], true);
         $data['pode_excluir'] = $nota->status === 'Aberto'
             && ! $conta
@@ -223,7 +238,7 @@ final class NotasVueController extends Controller
             'conta' => $conta ? route('contas-receber.show', $conta) : null,
             // SOS_SHOW_V5_CONTA: acesso ao fluxo oficial, sem finalizar a Nota.
             // A criação real e a proteção contra duplicatas ocorrem no Laravel.
-            'gerar_conta' => ! $conta && $nota->status !== 'Cancelado' && (float) $nota->total > 0
+            'gerar_conta' => ! $conta && $nota->status !== 'Cancelado' && $data['total'] > 0
                 ? route('contas-receber.create', ['nota_id' => $nota->id]) : null,
             'show_legado' => route('notas.show', $nota),
         ];

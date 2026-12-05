@@ -81,6 +81,8 @@ class NotasItemController extends Controller
                 ]);
         }
 
+        $nota->setRelation('itens', $nota->itensParaCobranca());
+
         return view(
             'notas_item.editar_notas_itens',
             compact('nota')
@@ -168,11 +170,11 @@ class NotasItemController extends Controller
             }
             $itemTransacional->delete();
 
-            $notaTransacional->load('itens');
+            $notaTransacional->load('itens.itemable');
 
             $totais = $calculadorTotaisNota
                 ->calcularItens(
-                    $notaTransacional->itens
+                    $notaTransacional->itensParaCobranca()
                 );
 
             $notaTransacional->update([

@@ -30,6 +30,15 @@ class RegistrarRecebimento
                 ]);
             }
 
+            // Legado: nunca aceitar novo recebimento sobre conta que ainda cobra O.S. cancelada.
+            if ($conta->nota_id) {
+                $nota = \App\Models\Nota::query()->with('itens.itemable')->findOrFail($conta->nota_id);
+                if ($nota->historicoOsCanceladas()->isNotEmpty()
+                    && (int) round((float) $conta->valor_original * 100) !== (int) round($nota->totaisParaCobranca()['total'] * 100)) {
+                    throw ValidationException::withMessages(['conta_receber_id' => 'Conta ainda inclui O.S. cancelada. Regularize o total da Nota e da Conta a Receber antes de registrar pagamento.']);
+                }
+            }
+
             $parcela = ParcelaContaReceber::query()
                 ->whereKey($dados['parcela_conta_receber_id'])
                 ->lockForUpdate()

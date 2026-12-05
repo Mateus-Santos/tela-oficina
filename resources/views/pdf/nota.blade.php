@@ -525,7 +525,7 @@
 ============================================================= -->
 
 @php
-    $itens = $nota->itens ?? collect();
+    $itens = $nota->itensParaCobranca();
 
     $calculadorTotaisNota = app(
         \App\Services\Nota\CalculadorTotaisNota::class
@@ -577,10 +577,10 @@
     $brutoGeral = $totaisGerais['subtotal'];
     $totalDescontosItens = $totaisGerais['desconto'];
 
-    // Preserva o valor registrado na Nota.
-    $totalFinal = $nota->total !== null
-        ? (float) $nota->total
-        : $totaisGerais['total'];
+    // O.S. cancelada nao entra em linha, desconto, subtotal ou total do PDF.
+    $totalFinal = $nota->historicoOsCanceladas()->isNotEmpty()
+        ? $totaisGerais['total']
+        : ($nota->total !== null ? (float) $nota->total : $totaisGerais['total']);
 @endphp
 
 

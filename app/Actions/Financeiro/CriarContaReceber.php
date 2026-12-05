@@ -44,6 +44,7 @@ class CriarContaReceber
                     ]);
                 }
 
+                $nota = app(\App\Services\Nota\ReconciliarOsCanceladas::class)->execute($nota);
                 $dados['cliente_id'] = $nota->cliente_id;
             }
 
