@@ -59,6 +59,7 @@ const batchPreview = ref(null), batchBusy = ref(false), batchError = ref('');
 let batchGeneration = 0;
 
 const categoria = ref(''), parcelas = ref([]), formError = ref('');
+const finalizeError = ref('');
 const formDirty = ref(false);
 const urlDuplicar = computed(() => detalhes.value?.id
     ? urlDuplicacaoNota(detalhes.value?.urls?.show_legado, detalhes.value.id, window.location.origin) : '');
@@ -562,6 +563,7 @@ async function deleteNote() {
 }
 async function openFinalizar() {
     if (!detalhes.value?.pode_finalizar) return;
+    finalizeError.value = '';
     finalizeOpen.value=true;
     if (detalhes.value.conta_receber) return;
     pending.value='Carregando categorias financeiras…';
@@ -571,11 +573,12 @@ async function openFinalizar() {
         const hoje = new Date();
         const vencimento = `${hoje.getFullYear()}-${String(hoje.getMonth()+1).padStart(2,'0')}-${String(hoje.getDate()).padStart(2,'0')}`;
         parcelas.value=[{numero:1,valor:Number(detalhes.value.total),data_vencimento:vencimento}];
-    } catch(e) { notify(e.message,true); }
+    } catch(e) { notify(e.message,true); finalizeError.value = e.message; }
     finally { pending.value=''; }
 }
 async function finishNote() {
     if (!detalhes.value || pending.value) return;
+    finalizeError.value = '';
     const body = detalhes.value.conta_receber ? {} : {
         categoria_financeira_id: Number(categoria.value),
         parcelas:parcelas.value.map((p,i) => ({numero:i+1,valor:Number(p.valor),data_vencimento:p.data_vencimento})),
@@ -589,7 +592,7 @@ async function finishNote() {
         await loadBoard(true, {silent:true});
         const atualizado = await get(`${props.api}/${id}`);
         if (modalOpen.value && detalhes.value && String(detalhes.value.id) === String(id)) detalhes.value = atualizado.data;
-    } catch(e) { notify(e.message,true); }
+    } catch(e) { notify(e.message,true); if (finalizeOpen.value) finalizeError.value = e.message; }
     finally { pending.value=''; }
 }
 function handlePopstate() {
@@ -735,6 +738,9 @@ onBeforeUnmount(() => { showPerfStop(); cancelShowRender(); cancelModalForm(); +
                     <button type="button" class="sos-btn sos-btn--secondary" @click="adicionarParcela"><i class="bi bi-plus-circle"/> Adicionar parcela</button>
                     <p :class="{'sos-parcela-error':Math.abs(somaParcelas-Number(detalhes.total))>.001}">Soma das parcelas: <strong>{{ money(somaParcelas) }}</strong> · Total esperado: {{ money(detalhes.total) }}</p></template>
                     <p v-else>Será utilizada a Conta a Receber já vinculada.</p>
+                    <div v-if="finalizeError" class="sos-alert sos-alert--error" role="alert">
+                        <i class="bi bi-exclamation-triangle" aria-hidden="true" /> <strong>Não foi possível continuar a finalização.</strong> {{ finalizeError }}
+                    </div>
                     <div class="sos-modal-actions"><button class="sos-btn sos-btn--quiet" type="button" :disabled="!!pending" @click="finalizeOpen=false">Voltar</button><button class="sos-btn sos-btn--primary" type="button" :disabled="!!pending || (!detalhes.conta_receber && (!categoria || !parcelas.length || parcelas.some(p => !p.data_vencimento || Number(p.valor)<=0) || Math.abs(somaParcelas-Number(detalhes.total))>.001))" @click="finishNote">Confirmar finalização</button></div>
                 </section>
                 <p v-if="['Finalizado','Concluido'].includes(detalhes.status) && etapas.some(e=>e.tipo==='final' && String(e.id)===String(detalhes.etapa_id))" class="sos-detail__finished" role="status"><i class="bi bi-check-circle-fill" /> Nota finalizada · última etapa operacional</p>
