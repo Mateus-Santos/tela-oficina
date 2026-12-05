@@ -56,6 +56,23 @@ class AtualizarNota
                     $dados['itens']
                     ?? [];
 
+                // O.S. canceladas sao historico imutavel: nao participam do payload cobrado.
+                $historicos = $nota->itensCancelados()->get()->keyBy('id');
+                if ($historicos->isNotEmpty() && (
+                    (int) $clienteId !== (int) $nota->cliente_id
+                    || (int) $veiculoClienteId !== (int) $nota->veiculo_cliente_id)) {
+                    throw ValidationException::withMessages(['nota' => 'Nao altere cliente ou veiculo de Nota com historico de O.S.']);
+                }
+                $itens = array_values(array_filter($itens, function (array $item) use ($historicos) {
+                    $original = $historicos->get((int) ($item['id'] ?? 0));
+                    if (!$original) return true;
+                    if (($item['itemable_type'] ?? null) !== OrdemServico::class
+                        || (int) ($item['itemable_id'] ?? 0) !== (int) $original->itemable_id) {
+                        throw ValidationException::withMessages(['itens' => 'Nao e permitido trocar o vinculo da O.S. cancelada.']);
+                    }
+                    return false; // Cliente antigo pode enviar a linha; nunca altera seu historico.
+                }));
+
                 $this->validarClienteVeiculo(
                     $clienteId,
                     $veiculoClienteId
@@ -108,6 +125,7 @@ class AtualizarNota
                         ->values()
                         ->all();
 
+                $idsEnviados = array_values(array_unique(array_merge($idsEnviados, $historicos->keys()->map(fn ($id) => (int) $id)->all())));
                 $osRemovidas = $nota->itens()
                     ->where('itemable_type', OrdemServico::class)
                     ->when(!empty($idsEnviados),
@@ -397,6 +415,7 @@ class AtualizarNota
                     'id',
                     'cliente_id',
                     'veiculo_cliente_id',
+                    'status',
                 ])
                 ->find(
                     $ordemServicoId
@@ -406,6 +425,12 @@ class AtualizarNota
             throw ValidationException::withMessages([
                 "itens.{$index}.itemable_id" =>
                     'A Ordem de Serviço informada não existe.',
+            ]);
+        }
+
+        if ($ordemServico->status === 'cancelada') {
+            throw ValidationException::withMessages([
+                "itens.{$index}.itemable_id" => 'O.S. cancelada nao pode voltar a cobranca. Crie uma nova O.S.',
             ]);
         }
 

@@ -325,6 +325,9 @@ class ContaReceberController extends Controller
             }
         }
 
+        if ($notaSelecionada) {
+            $notaSelecionada->setAttribute('total', $notaSelecionada->totaisParaCobranca()['total']);
+        }
         return view(
             'financeiro.contas_receber.create',
             compact(

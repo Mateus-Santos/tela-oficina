@@ -27,6 +27,11 @@ class NotasClienteController extends Controller
             ->paginate(12)
             ->withQueryString();
 
+        $notas->getCollection()->load('itens.itemable');
+        foreach ($notas as $registro) {
+            $registro->setAttribute('total', $registro->totaisParaCobranca()['total']);
+        }
+
         return view('portal-cliente.notas.index', [
             'notas' => $notas,
             'veiculos' => $consulta->veiculosDoCliente($request->user()),
@@ -44,6 +49,9 @@ class NotasClienteController extends Controller
             ->consulta($request->user())
             ->whereKey($nota)
             ->firstOrFail();
+
+        $registro->load('itens.itemable');
+        $registro->setAttribute('total', $registro->totaisParaCobranca()['total']);
 
         return view('portal-cliente.notas.show', [
             'nota' => $registro,

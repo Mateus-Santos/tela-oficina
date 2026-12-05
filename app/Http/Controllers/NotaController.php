@@ -110,6 +110,11 @@ class NotaController extends Controller
                 ->ativas()
                 ->get();
 
+        // HOTFIX-OS-01 V2: somente leitura; Blade historico permanece intacto.
+        foreach ($notas as $nota) {
+            $nota->setAttribute('total', $nota->totaisParaCobranca()['total']);
+        }
+
         return view(
             'notas_item.listar_notas_itens',
             compact(
@@ -200,23 +205,10 @@ class NotaController extends Controller
             )
             && $podeGerenciar;
 
-        $subtotal =
-            (float) (
-                $nota->subtotal
-                ?? 0
-            );
-
-        $descontoTotal =
-            (float) (
-                $nota->desconto
-                ?? 0
-            );
-
-        $totalNota =
-            (float) (
-                $nota->total
-                ?? 0
-            );
+        $totaisCobraveis = $nota->totaisParaCobranca();
+        $subtotal = $totaisCobraveis['subtotal'];
+        $descontoTotal = $totaisCobraveis['desconto'];
+        $totalNota = $totaisCobraveis['total'];
 
         $cliente =
             $nota
@@ -454,7 +446,7 @@ class NotaController extends Controller
             || $quantidadeInsuficiente > 0;
 
         $itensExibicao =
-            $nota->itens->map(
+            $nota->itensParaCobranca()->map(
                 function ($item) {
                     $quantidade =
                         (float) (

@@ -23,7 +23,7 @@ class DuplicarRegistroController extends Controller
     public function nota(Request $request, Nota $nota)
     {
         $this->validarAdmin($request);
-        $nota->load('itens');
+        $nota->load('itens.itemable');
         return view('duplicacao.nota', compact('nota'));
     }
 
@@ -37,15 +37,15 @@ class DuplicarRegistroController extends Controller
         $request->validate(['confirmar' => ['required', 'accepted']]);
 
         return DB::transaction(function () use ($request, $nota, $criarNota, $criarOrdemServico) {
-            $nota->load('itens');
-            if ($nota->itens->isEmpty()) {
+            $nota->load('itens.itemable');
+            if ($nota->itensParaCobranca()->isEmpty()) {
                 throw ValidationException::withMessages([
                     'nota' => 'Nota sem itens: nao ha o que duplicar.',
                 ]);
             }
 
             $itens = [];
-            foreach ($nota->itens as $item) {
+            foreach ($nota->itensParaCobranca() as $item) {
                 $novoTipo = $item->itemable_type;
                 $novoId = (int) $item->itemable_id;
 

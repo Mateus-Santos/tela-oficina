@@ -74,6 +74,10 @@ class AtualizarContaReceber
                     ]);
                 }
 
+                if ($nota->historicoOsCanceladas()->isNotEmpty()
+                    && $this->paraCentavos($nota->total) !== $this->paraCentavos($nota->totaisParaCobranca()['total'])) {
+                    throw ValidationException::withMessages(['nota_id' => 'Regularize primeiro a Nota: o total gravado ainda inclui O.S. cancelada.']);
+                }
                 $dados['cliente_id'] = $nota->cliente_id;
             }
 

@@ -43,7 +43,7 @@ class NotaContaReceberBuscaController extends Controller
         }
 
         $notas = Nota::query()
-            ->with('cliente.pessoa')
+            ->with(['cliente.pessoa', 'itens.itemable'])
 
             ->where(
                 'status',
@@ -121,7 +121,7 @@ class NotaContaReceberBuscaController extends Controller
                                 ?? 'Venda de balcão',
 
                             'total' =>
-                                (float) $nota->total,
+                                $nota->totaisParaCobranca()['total'],
 
                             'tipo' =>
                                 $nota->tipo,

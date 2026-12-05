@@ -16,6 +16,11 @@ export function fonteAntesP05(path, atual) {
         // A comparacao SHA256 original do P05 permanece obrigatoria.
         let fonte = atual;
         if (path === 'resources/js/notas/vue/NotasApp.vue') {
+            // HOTFIX-OS-01: normalizacao exata da secao historica, sem relaxar o hash P05.
+            const osAntes = "                <div class=\"sos-detail__total\"><span>Total da Nota</span><strong>{{ money(detalhes.total) }}</strong></div>\n";
+            const osDepois = "                <div class=\"sos-detail__total\"><span>Total da Nota</span><strong>{{ money(detalhes.total) }}</strong></div>\n                <p v-if=\"detalhes.financeiro_os_canceladas_pendente\" class=\"sos-alert sos-alert--error\" role=\"alert\">O total cobrável já exclui O.S. canceladas. A Conta a Receber ainda tem valor divergente; regularize a Nota e o financeiro antes de receber.</p>\n                <details v-if=\"detalhes.os_canceladas?.length\" class=\"sos-detail__observations\">\n                    <summary>Histórico · {{ detalhes.os_canceladas.length }} O.S. cancelada(s) — sem cobrança</summary>\n                    <p>Estes serviços permanecem vinculados para auditoria e não compõem os valores da Nota.</p>\n                    <ul><li v-for=\"os in detalhes.os_canceladas\" :key=\"os.id\">O.S. #{{ os.id }} · {{ os.descricao }} <span v-if=\"os.data_fechamento\">· {{ os.data_fechamento }}</span> — Cancelada</li></ul>\n                </details>\n";
+            assert.equal(fonte.split(osDepois).length - 1, 1, `P05 mudou fora do patch aprovado: ${path}`);
+            fonte = fonte.replace(osDepois, () => osAntes);
             const edits = [
   [
     "                    <p v-else>Será utilizada a Conta a Receber já vinculada.</p>\n                    <div class=\"sos-modal-actions\">",

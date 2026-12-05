@@ -318,12 +318,19 @@ class CriarNota
                     'id',
                     'cliente_id',
                     'veiculo_cliente_id',
+                    'status',
                 ])
                 ->find($ordemServicoId);
 
         if (! $ordemServico) {
             throw ValidationException::withMessages([
                 "itens.{$index}.itemable_id" => 'A Ordem de Serviço informada não existe.',
+            ]);
+        }
+
+        if ($ordemServico->status === 'cancelada') {
+            throw ValidationException::withMessages([
+                "itens.{$index}.itemable_id" => 'O.S. cancelada nao pode voltar a cobranca. Crie uma nova O.S.',
             ]);
         }
 

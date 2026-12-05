@@ -66,6 +66,39 @@ class Nota extends Model
         );
     }
 
+    public function itensCobraveis(): HasMany
+    {
+        return $this->itens()->cobraveis();
+    }
+
+    public function itensCancelados(): HasMany
+    {
+        return $this->itens()->canceladas();
+    }
+
+    public function itensParaCobranca(): \Illuminate\Support\Collection
+    {
+        $this->loadMissing('itens.itemable');
+        return $this->itens->reject(fn (NotasItem $item) => $item->osCancelada())->values();
+    }
+
+    public function historicoOsCanceladas(): \Illuminate\Support\Collection
+    {
+        $this->loadMissing('itens.itemable');
+        return $this->itens->filter(fn (NotasItem $item) => $item->osCancelada())->values();
+    }
+
+    /** Projecao somente leitura: nunca regrava uma Nota em um GET ou PDF. */
+    public function totaisParaCobranca(): array
+    {
+        if ($this->historicoOsCanceladas()->isEmpty()) {
+            return ['subtotal' => (float) ($this->getAttributes()['subtotal'] ?? 0),
+                'desconto' => (float) ($this->getAttributes()['desconto'] ?? 0),
+                'total' => (float) ($this->getAttributes()['total'] ?? 0)];
+        }
+        return app(\App\Services\Nota\CalculadorTotaisNota::class)->calcularItens($this->itensParaCobranca());
+    }
+
     public function veiculosCliente(): BelongsTo
     {
         return $this->belongsTo(

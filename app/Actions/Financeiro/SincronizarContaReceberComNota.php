@@ -173,6 +173,10 @@ class SincronizarContaReceberComNota
                             ]);
                         }
 
+                        // Preserva inclusive recebimentos estornados vinculados a esta parcela.
+                        if ($parcela->recebimentos()->exists()) {
+                            throw ValidationException::withMessages(['nota' => 'A reducao eliminaria parcela com historico de recebimentos. Regularize o financeiro sem apagar o historico.']);
+                        }
                         $parcela->delete();
                     } else {
                         $parcela->update([

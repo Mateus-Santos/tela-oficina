@@ -56,6 +56,10 @@ class FinalizarNota
                 );
             }
 
+            // Repara legado somente dentro da transacao; preserva historico e o financeiro.
+            $nota = app(\App\Services\Nota\ReconciliarOsCanceladas::class)->execute($nota);
+            $nota->load(['itens.itemable', 'contaReceber']);
+            $nota->setRelation('itens', $nota->itensParaCobranca());
             if ($nota->itens->isEmpty()) {
                 throw new InvalidArgumentException(
                     'Não é possível finalizar uma nota sem itens.'
@@ -270,7 +274,7 @@ class FinalizarNota
              *
              * O.S. finalizada pode compor a Nota.
              * O.S. aberta será finalizada junto com a Nota.
-             * O.S. cancelada bloqueia a finalização.
+             * O.S. cancelada permanece no historico e nao participa desta lista.
              */
             foreach ($itensOrdensServico as $item) {
                 $ordemServico = OrdemServico::query()

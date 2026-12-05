@@ -870,6 +870,20 @@
 
         <div class="card-body">
 
+            @if($nota->historicoOsCanceladas()->isNotEmpty())
+                @if($contaReceber && round((float) $contaReceber->valor_original * 100) !== round($totalNota * 100))
+                    <p class="alert alert-warning" role="alert">O total cobrável já exclui serviços cancelados. A Conta a Receber precisa ser regularizada antes de receber.</p>
+                @endif
+                <details class="border rounded p-3 mb-3">
+                    <summary>Histórico · {{ $nota->historicoOsCanceladas()->count() }} O.S. cancelada(s) — sem cobrança</summary>
+                    <ul class="mb-0 mt-2">
+                        @foreach($nota->historicoOsCanceladas() as $osHistorica)
+                            <li>O.S. #{{ $osHistorica->itemable_id }} · {{ $osHistorica->descricao }} — Cancelada</li>
+                        @endforeach
+                    </ul>
+                </details>
+            @endif
+
             @if($itensExibicao->isEmpty())
 
                 <div class="alert alert-info mb-0">
